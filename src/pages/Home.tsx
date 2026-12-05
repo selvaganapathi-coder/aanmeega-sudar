@@ -1,0 +1,159 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Seo } from '../components/Seo.tsx'
+import { DeepamDivider, ErrorNote, Kolam, Loading, RasiChip, SampleTag, SectionHead } from '../components/Decor.tsx'
+import { BlogCard, ConsultCard, VideoCard } from '../components/Cards.tsx'
+import { useContent } from '../lib/useContent.ts'
+import { PERIODS, RASIS } from '../content/rasi.ts'
+import type { Period } from '../content/types.ts'
+import { formatTaLong, todayIST } from '../lib/dates.ts'
+import { SITE } from '../config/site.ts'
+import { CONTENT_MODE } from '../content/index.ts'
+
+const PERIOD_LEAD: Record<Period, string> = { daily: 'இன்றைய', weekly: 'இந்த வார', monthly: 'இந்த மாத' }
+
+function Panchangam() {
+  const { data, loading, error } = useContent((r) => r.getTodayPanchangam(), 'pan')
+  return (
+    <section className="panchangam" id="panchangam">
+      <div className="wrap">
+        <p className="kicker">இன்றைய பஞ்சாங்கம்</p>
+        {loading && <Loading />}
+        {error && <ErrorNote message={error} />}
+        {!loading && !error && (
+          <>
+            <p className="date">
+              {formatTaLong(data?.date ?? todayIST())} {data?.isSample && <span className="sample-tag">மாதிரி நாள்</span>}
+            </p>
+            {data ? (
+              <>
+                <div className="pan-grid">
+                  <div className="pan-cell"><div className="k">திதி</div><div className="v">{data.tithi}</div></div>
+                  <div className="pan-cell"><div className="k">நட்சத்திரம்</div><div className="v">{data.nakshatram}</div></div>
+                  <div className="pan-cell"><div className="k">ராகு காலம்</div><div className="v">{data.rahuKalam}</div></div>
+                  <div className="pan-cell"><div className="k">நல்ல நேரம்</div><div className="v">{data.nallaNeram}</div></div>
+                </div>
+                <p className="note">{data.isSample ? 'இவை மாதிரி மதிப்புகள் — மாதிரி உள்ளடக்கம் / Sample content. உண்மையான பஞ்சாங்கம் இங்கே வரும்.' : data.notes}</p>
+              </>
+            ) : (
+              <p className="note">இன்றைய பஞ்சாங்கம் விரைவில் பதிவேற்றப்படும்.</p>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function RasiGrid() {
+  const [period, setPeriod] = useState<Period>('daily')
+  const { data, loading, error } = useContent((r) => r.listRasiPalan(period), `palan-${period}`)
+  return (
+    <section className="block" id="rasi">
+      <div className="wrap">
+        <SectionHead kicker="Today’s palan" title={`${PERIOD_LEAD[period]} ராசி பலன்`} lead="மேஷம் முதல் மீனம் வரை — உங்கள் ராசியைத் தொட்டு முழு பலனைப் படிக்கவும்." />
+        <DeepamDivider />
+        <div className="tabs" role="tablist" aria-label="பலன் காலம்">
+          {PERIODS.map((p) => (
+            <button key={p.key} type="button" role="tab" aria-selected={period === p.key} className={`tab${period === p.key ? ' on' : ''}`} onClick={() => setPeriod(p.key)}>
+              {p.ta}
+            </button>
+          ))}
+        </div>
+        {error && <ErrorNote message={error} />}
+        <div className="rasi-grid" aria-busy={loading}>
+          {RASIS.map((r) => {
+            const p = data?.find((x) => x.rasi === r.slug)
+            return (
+              <Link key={r.slug} className={`rasi-card c-${r.accent}`} to={`/rasi-palan/${r.slug}${period === 'daily' ? '' : `?period=${period}`}`}>
+                <RasiChip icon={r.icon} />
+                <h3>{r.ta}</h3>
+                <p>{p ? excerpt(p.body) : loading ? '…' : 'பலன் விரைவில்'}</p>
+              </Link>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const excerpt = (t: string, n = 70) => (t.length > n ? `${t.slice(0, n).trim()}…` : t)
+
+export default function Home() {
+  const blogs = useContent((r) => r.listBlogPosts({ limit: 3 }), 'blogs3')
+  const videos = useContent((r) => r.listVideos({ limit: 3 }), 'videos3')
+  const services = useContent((r) => r.listServices(), 'services')
+  const featured = (services.data ?? []).filter((s) => s.featured).slice(0, 3)
+  return (
+    <>
+      <Seo path="/" />
+      <section className="hero">
+        <div className="wrap hero-grid">
+          <div className="hero-art">
+            <img src="/brand/hero-art.webp" width="900" height="1131" alt="தீபம், தாமரை, கோபுரம் — ஆன்மீகச் சுடர் சின்னம்" fetchPriority="high" />
+          </div>
+          <div className="hero-copy">
+            {CONTENT_MODE === 'sample' && <span className="badge">மாதிரி உள்ளடக்கம்</span>}
+            <p className="kicker">by {SITE.businessName} · {SITE.businessNameTa}</p>
+            <h1>{SITE.brandTa}</h1>
+            <p className="lead">ராசி பலன், பஞ்சாங்கம், கட்டுரைகள் மற்றும் ஆலோசனை — தமிழில், தெளிவாக.</p>
+            <div className="hero-actions">
+              <Link className="btn btn-primary" to="/rasi-palan">இன்றைய ராசி பலன்</Link>
+              <Link className="btn btn-secondary" to="/consultation">ஆலோசனை பெறுக</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      <Kolam />
+      <Panchangam />
+      <RasiGrid />
+      <section className="block alt" id="blogs">
+        <div className="wrap">
+          <SectionHead kicker="Blogs" title="சமீபத்திய கட்டுரைகள்" />
+          <DeepamDivider />
+          {blogs.loading && <Loading />}
+          {blogs.error && <ErrorNote message={blogs.error} />}
+          <div className="card-grid">{blogs.data?.map((p) => <BlogCard key={p.id} post={p} />)}</div>
+          <p className="more-link"><Link className="btn btn-ghost" to="/blog">அனைத்து கட்டுரைகளும்</Link></p>
+        </div>
+      </section>
+      <section className="block" id="videos">
+        <div className="wrap">
+          <SectionHead kicker="YouTube" title="வீடியோக்கள்" lead={videos.data?.some((v) => v.isSample) ? 'மாதிரி சிறுபடங்கள் — இங்கே வீடியோ தலைப்புகள் வரும்.' : 'எங்கள் YouTube சேனலிலிருந்து சமீபத்திய வீடியோக்கள்.'} />
+          <DeepamDivider />
+          {videos.error && <ErrorNote message={videos.error} />}
+          <div className="card-grid">{videos.data?.map((v) => <VideoCard key={v.id} video={v} />)}</div>
+        </div>
+      </section>
+      <section className="block alt" id="consult">
+        <div className="wrap">
+          <SectionHead kicker="Consultation" title="ஆலோசனை" lead={`அனைத்து சேவைகளும் ஆன்லைனில். வாட்ஸ்அப்: ${SITE.phone}`} />
+          <DeepamDivider />
+          {services.error && <ErrorNote message={services.error} />}
+          <div className="card-grid">{featured.map((s, i) => <ConsultCard key={s.id} service={s} index={i} />)}</div>
+          <p className="more-link"><Link className="btn btn-ghost" to="/pricing">அனைத்து சேவைகளும் கட்டணமும் · Services & Pricing</Link></p>
+        </div>
+      </section>
+      <section className="block" id="about">
+        <div className="wrap about-grid">
+          <img className="hero-mini" src="/brand/hero-art-440.webp" width="440" height="553" alt="ஆன்மீகச் சுடர் சின்னம்" loading="lazy" />
+          <div className="about-copy">
+            <p className="kicker">About</p>
+            <h2>{SITE.businessNameTa}</h2>
+            <p className="lead">
+              {SITE.brandTa} என்பது {SITE.businessNameTa} ({SITE.businessName}) வழங்கும் தமிழ் ஆன்மீக மற்றும் ஜோதிட இணையதளம். ராசி பலன், பஞ்சாங்கம், கட்டுரைகள் மற்றும் ஆன்லைன் ஜோதிட ஆலோசனையை எளிய தமிழில் வழங்குகிறோம்.
+            </p>
+            <div className="hero-actions">
+              <Link className="btn btn-primary" to="/consultation">ஆலோசனை பெறுக</Link>
+              <Link className="btn btn-ghost" to="/about">மேலும் அறிய</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      {CONTENT_MODE === 'sample' && (
+        <p className="wrap sample-footnote"><SampleTag>மாதிரி உள்ளடக்கம் / Sample content</SampleTag> ராசி பலன், பஞ்சாங்கம், கட்டுரை, வீடியோ உரைகள் மாதிரி மட்டும்.</p>
+      )}
+    </>
+  )
+}
