@@ -43,7 +43,7 @@ npx vite preview --port 4173 & node scripts/screenshots.mjs screenshots   # Play
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 | Root directory | `/` |
-| Node version | env var `NODE_VERSION` = `22` (or newer) |
+| Node version | env var `NODE_VERSION` = `24` (needs 22.18+; the postbuild script imports .ts files) |
 | Env vars (preview) | `VITE_NOINDEX=1`, `VITE_SITE_URL=https://aanmeega-sudar.pages.dev` |
 | Env vars (later, Supabase) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (anon/publishable key only) |
 
