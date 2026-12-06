@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Seo, absUrl } from '../components/Seo.tsx'
-import { DeepamDivider, ErrorNote, Loading, PageHero, RasiChip, SampleNotice, WaIcon } from '../components/Decor.tsx'
+import { DeepamDivider, ErrorNote, Loading, PageHero, SampleNotice, WaIcon } from '../components/Decor.tsx'
 import { RasiIcon } from '../components/RasiIcon.tsx'
+import { RasiCard } from '../components/RasiCard.tsx'
+import { rasiArt } from '../content/rasi.ts'
 import { useContent } from '../lib/useContent.ts'
 import { PERIODS, RASIS, RASI_BY_SLUG, isRasiSlug } from '../content/rasi.ts'
 import type { Period, RasiPalan } from '../content/types.ts'
@@ -69,10 +71,25 @@ function Inner({ slug, rasiTa, rasiEn, period, isRoot, setPeriod, copied, setCop
       <section className="block" style={{ paddingTop: 12 }}>
         <div className="wrap">
           <DeepamDivider />
+          {isRoot ? (
+            <>
+              <div className="tabs" role="tablist" aria-label="பலன் காலம்">
+                {PERIODS.map((p) => (
+                  <button key={p.key} type="button" role="tab" aria-selected={period === p.key} className={`tab${period === p.key ? ' on' : ''}`} onClick={() => setPeriod(p.key)}>
+                    {p.ta}
+                  </button>
+                ))}
+              </div>
+              <div className="rasi-grid">
+                {RASIS.map((r) => <RasiCard key={r.slug} rasi={r} period={period} />)}
+              </div>
+            </>
+          ) : (
+          <>
           <nav className="rasi-selector" aria-label="ராசி தேர்வு">
             {RASIS.map((r) => (
               <Link key={r.slug} className={`c-${r.accent}${r.slug === slug ? ' on' : ''}`} to={`/rasi-palan/${r.slug}${period === 'daily' ? '' : `?period=${period}`}`} aria-current={r.slug === slug ? 'page' : undefined}>
-                <RasiChip slug={r.slug} accent={r.accent} size={52} />
+                <img className="rasi-sel-art" src={rasiArt(r.slug, 640)} alt="" width={80} height={80} loading="lazy" />
                 {r.ta}
               </Link>
             ))}
@@ -121,6 +138,8 @@ function Inner({ slug, rasiTa, rasiEn, period, isRoot, setPeriod, copied, setCop
               </a>
             </div>
           </div>
+          </>
+          )}
         </div>
       </section>
     </>

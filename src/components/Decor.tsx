@@ -1,7 +1,6 @@
 export { RasiChip, RasiIcon } from './RasiIcon.tsx'
-import { SAMPLE_LABEL } from '../content/rasi.ts'
+import { SAMPLE_LABEL, rasiArt } from '../content/rasi.ts'
 import type { Accent, RasiSlug } from '../content/rasi.ts'
-import { RasiIcon } from './RasiIcon.tsx'
 
 export function Toranam() {
   return (
@@ -85,12 +84,16 @@ export function PageHero({ kicker, title, lead, badge, rasi }: { kicker: string;
   return (
     <>
       <section className="page-hero">
-        <div className="wrap page-hero-grid">
+        <div className={`wrap page-hero-grid${rasi ? " rasi-hero-layout" : ""}`}>
           <div className="page-hero-art">
             {rasi ? (
-              <span className={`rasi-hero c-${rasi.accent}`}>
-                <RasiIcon slug={rasi.slug} accent={rasi.accent} size={168} framed title={rasi.title} />
-              </span>
+              <img
+                className="rasi-hero-illu"
+                src={rasiArt(rasi.slug)}
+                width={1024}
+                height={1024}
+                alt={rasi.title}
+              />
             ) : (
               <img src="/brand/hero-art-440.webp" width="440" height="553" alt="தீபம், தாமரை, கோபுரம் — ஆன்மீகச் சுடர் சின்னம்" />
             )}

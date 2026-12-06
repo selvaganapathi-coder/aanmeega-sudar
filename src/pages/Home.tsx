@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, ErrorNote, Kolam, Loading, RasiChip, SampleTag, SectionHead } from '../components/Decor.tsx'
+import { DeepamDivider, ErrorNote, Kolam, Loading, SampleTag, SectionHead } from '../components/Decor.tsx'
 import { BlogCard, ConsultCard, VideoCard } from '../components/Cards.tsx'
+import { RasiCard } from '../components/RasiCard.tsx'
 import { useContent } from '../lib/useContent.ts'
 import { PERIODS, RASIS } from '../content/rasi.ts'
 import type { Period } from '../content/types.ts'
@@ -67,13 +68,7 @@ function RasiGrid() {
         <div className="rasi-grid" aria-busy={loading}>
           {RASIS.map((r) => {
             const p = data?.find((x) => x.rasi === r.slug)
-            return (
-              <Link key={r.slug} className={`rasi-card c-${r.accent}`} to={`/rasi-palan/${r.slug}${period === 'daily' ? '' : `?period=${period}`}`}>
-                <RasiChip slug={r.slug} accent={r.accent} />
-                <h3>{r.ta}</h3>
-                <p>{p ? excerpt(p.body) : loading ? '…' : 'பலன் விரைவில்'}</p>
-              </Link>
-            )
+            return <RasiCard key={r.slug} rasi={r} period={period} excerpt={p ? excerpt(p.body) : undefined} loading={loading} />
           })}
         </div>
       </div>

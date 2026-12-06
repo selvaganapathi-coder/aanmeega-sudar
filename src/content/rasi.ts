@@ -38,3 +38,8 @@ export const PERIODS: { key: Period; ta: string; heading: string; en: string }[]
 ]
 
 export const SAMPLE_LABEL = 'மாதிரி உள்ளடக்கம் / Sample content'
+
+/** Illustrated rasi art: full (hero) or 640px (cards, lazy-loaded). */
+export const rasiArt = (slug: RasiSlug, size: 640 | 'full' = 'full') =>
+  size === 640 ? `/images/rasi-${slug}-640.webp` : `/images/rasi-${slug}.webp`
+

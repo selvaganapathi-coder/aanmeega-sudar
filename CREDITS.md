@@ -23,6 +23,23 @@ are not licensed for reuse as stock.
 | `public/brand/hero-art.webp` | Hero and page art, from the approved design pack (Theme 1 Original, illustrated logo A) |
 | `public/images/blog-temple.webp`, `blog-pooja.webp`, `blog-planets.webp`, `blog-remedies.webp`, `consult-jathagam.webp`, `consult-wedding.webp`, `consult-naming.webp`, `hero-deepam.webp`, `video-festival-lamps.webp` | From the approved design pack (`/workspace/aanmeega-sudar/designs/colourful-v2/images/`), made for this project |
 
+
+## Illustrated rasi paintings (6 December 2026)
+
+Twelve matching medallion paintings — Mesham through Meenam — were generated as new
+artwork for this site, in the Theme 1 Original colours (cream, teal, gold, lotus pink,
+deepam orange). They follow traditional Tamil / Vedic symbols, contain no text, and
+are not copies of a stock zodiac set. Files live at `public/images/rasi-<slug>.webp`
+with a 640px variant for cards:
+
+`rasi-mesham`, `rasi-rishabam`, `rasi-mithunam`, `rasi-kadagam`, `rasi-simmam`,
+`rasi-kanni`, `rasi-thulam`, `rasi-viruchigam`, `rasi-dhanusu`, `rasi-magaram`,
+`rasi-kumbam`, `rasi-meenam`.
+
+They appear as the large cards on the home palan grid and on `/rasi-palan`, and as
+the hero on each `/rasi-palan/<rasi>` page. The original line icons in
+`src/components/RasiIcon.tsx` remain as a small badge on those cards.
+
 ## Rasi icons
 
 The 12 rasi icons in `src/components/RasiIcon.tsx` are original SVG drawings made for
