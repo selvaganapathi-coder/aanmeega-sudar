@@ -5,8 +5,13 @@ This file describes the Supabase contract the frontend uses. It follows Backend'
 migrations copied into `supabase/migrations/` (source of truth: Backend's repo). Frontend code:
 `src/content/supabaseAdapter.ts`.
 
-**Status (6 Dec 2026):** no Supabase project exists yet. The site runs on the built-in **sample
-adapter** (`src/content/sampleAdapter.ts`) until both env vars below are set.
+**Status (6 Dec 2026, evening):** Backend's project is live at
+`https://wniriysjehrkypcodnuz.supabase.co` (free tier, `ap-south-1`). This frontend still
+defaults to the **sample adapter** until Cloudflare Pages is given both env vars below.
+Do not put the service role key, the database password, or the test admin password in
+Pages, git, or chat. The publishable / anon key only.
+
+Live contract: `aanmeega-sudar-backend/docs/API.md` (also `/workspace/share/aanmeega-sudar-backend/API.md`).
 
 ## Switching adapters
 

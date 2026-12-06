@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Seo, absUrl } from '../components/Seo.tsx'
 import { DeepamDivider, ErrorNote, Loading, PageHero, RasiChip, SampleNotice, WaIcon } from '../components/Decor.tsx'
+import { RasiIcon } from '../components/RasiIcon.tsx'
 import { useContent } from '../lib/useContent.ts'
 import { PERIODS, RASIS, RASI_BY_SLUG, isRasiSlug } from '../content/rasi.ts'
 import type { Period, RasiPalan } from '../content/types.ts'
@@ -63,6 +64,7 @@ function Inner({ slug, rasiTa, rasiEn, period, isRoot, setPeriod, copied, setCop
         kicker={`Rasi palan · ${SITE.businessNameTa}`}
         title={isRoot ? 'ராசி பலன்' : `${rasiTa} ராசி பலன்`}
         lead="மேஷம் முதல் மீனம் வரை — ஒரு ராசியைத் தேர்ந்தெடுக்கவும். தினசரி, வார, மாத பலன்களை இங்கே படிக்கலாம்."
+        rasi={!isRoot ? { slug, accent: RASI_BY_SLUG[slug].accent, title: `${rasiTa} · ${rasiEn}` } : undefined}
       />
       <section className="block" style={{ paddingTop: 12 }}>
         <div className="wrap">
@@ -70,7 +72,7 @@ function Inner({ slug, rasiTa, rasiEn, period, isRoot, setPeriod, copied, setCop
           <nav className="rasi-selector" aria-label="ராசி தேர்வு">
             {RASIS.map((r) => (
               <Link key={r.slug} className={`c-${r.accent}${r.slug === slug ? ' on' : ''}`} to={`/rasi-palan/${r.slug}${period === 'daily' ? '' : `?period=${period}`}`} aria-current={r.slug === slug ? 'page' : undefined}>
-                <RasiChip icon={r.icon} />
+                <RasiChip slug={r.slug} accent={r.accent} size={52} />
                 {r.ta}
               </Link>
             ))}
@@ -91,7 +93,8 @@ function Inner({ slug, rasiTa, rasiEn, period, isRoot, setPeriod, copied, setCop
                   const e = data[k]
                   return (
                     <div key={k} className="palan-entry">
-                      <p>
+                      <p className="palan-heading">
+                        {i === 0 && <RasiIcon slug={slug} accent={RASI_BY_SLUG[slug].accent} size={36} title={`${rasiTa} சின்னம்`} />}
                         <strong>{i === 0 ? `${pInfo(k).heading} · ${rasiTa}` : pInfo(k).heading}</strong>{' '}
                         {e && <span className="palan-date">{formatTa(e.periodStart)}</span>}
                         {e?.isSample && <SampleNotice />}
