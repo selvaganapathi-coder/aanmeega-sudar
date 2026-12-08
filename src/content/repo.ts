@@ -1,0 +1,51 @@
+import type { AdminSession, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
+
+/** Read side used by the public site. */
+export interface ContentReader {
+  readonly mode: 'sample' | 'supabase'
+  /** Latest published palan (period_start ≤ today) for every rasi, for one period. */
+  listRasiPalan(period: Period): Promise<RasiPalan[]>
+  /** Latest daily, weekly and monthly palan for one rasi. */
+  getRasiPalan(rasi: RasiSlug): Promise<Record<Period, RasiPalan | null>>
+  /** Panchangam for today (IST), or the most recent earlier entry. */
+  getTodayPanchangam(): Promise<Panchangam | null>
+  listBlogPosts(opts?: { limit?: number }): Promise<BlogPost[]>
+  getBlogPost(slug: string): Promise<BlogPost | null>
+  listVideos(opts?: { limit?: number }): Promise<Video[]>
+  listServices(): Promise<ConsultationService[]>
+}
+
+/** Write side used by the admin panel. Writes are allowed only for an admin session (RLS-enforced on Supabase). */
+export interface ContentWriter {
+  /** Entries for one period and period start, all 12 rasis. */
+  getRasiPalanFor(period: Period, periodStart: string): Promise<RasiPalan[]>
+  saveRasiPalan(entries: RasiPalan[]): Promise<void>
+  listPanchangam(): Promise<Panchangam[]>
+  savePanchangam(p: Panchangam): Promise<Panchangam>
+  deletePanchangam(id: string): Promise<void>
+  listAllBlogPosts(): Promise<BlogPost[]>
+  getBlogPostById(id: string): Promise<BlogPost | null>
+  saveBlogPost(p: BlogPost): Promise<BlogPost>
+  deleteBlogPost(id: string): Promise<void>
+  /** Uploads a blog cover image and returns its public URL. */
+  uploadCover(file: Blob, filename: string): Promise<string>
+  listAllVideos(): Promise<Video[]>
+  saveVideo(v: Video): Promise<Video>
+  deleteVideo(id: string): Promise<void>
+  listAllServices(): Promise<ConsultationService[]>
+  saveService(s: ConsultationService): Promise<ConsultationService>
+  deleteService(id: string): Promise<void>
+}
+
+export interface AuthAdapter {
+  getSession(): Promise<AdminSession | null>
+  signIn(email: string, password: string): Promise<AdminSession>
+  signOut(): Promise<void>
+}
+
+export type ContentRepo = ContentReader & ContentWriter & { auth: AuthAdapter }
+
+export const newId = (): string =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`

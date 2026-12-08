@@ -1,0 +1,16 @@
+{
+  "name": "ஆன்மீகச் சுடர் · Mokshitha Jothidam",
+  "short_name": "ஆன்மீகச் சுடர்",
+  "description": "ராசி பலன், பஞ்சாங்கம், கட்டுரைகள் மற்றும் ஆன்லைன் ஜோதிட ஆலோசனை — Mokshitha Jothidam",
+  "lang": "ta",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF8EC",
+  "theme_color": "#8B0000",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
