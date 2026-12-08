@@ -1,5 +1,6 @@
-import type { Accent } from '../content/rasi.ts'
-import { SAMPLE_LABEL } from '../content/rasi.ts'
+export { RasiChip, RasiIcon } from './RasiIcon.tsx'
+import { SAMPLE_LABEL, rasiArt } from '../content/rasi.ts'
+import type { Accent, RasiSlug } from '../content/rasi.ts'
 
 export function Toranam() {
   return (
@@ -52,14 +53,6 @@ export function DeepamDivider() {
   )
 }
 
-export function RasiChip({ icon }: { icon: string; accent?: Accent }) {
-  return (
-    <span className="chip" aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: icon }} />
-    </span>
-  )
-}
-
 export function WaIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -87,13 +80,23 @@ export function SectionHead({ kicker, title, lead }: { kicker: string; title: st
   )
 }
 
-export function PageHero({ kicker, title, lead, badge }: { kicker: string; title: string; lead?: string; badge?: string }) {
+export function PageHero({ kicker, title, lead, badge, rasi }: { kicker: string; title: string; lead?: string; badge?: string; rasi?: { slug: RasiSlug; accent: Accent; title: string } }) {
   return (
     <>
       <section className="page-hero">
-        <div className="wrap page-hero-grid">
+        <div className={`wrap page-hero-grid${rasi ? " rasi-hero-layout" : ""}`}>
           <div className="page-hero-art">
-            <img src="/brand/hero-art-440.webp" width="440" height="553" alt="தீபம், தாமரை, கோபுரம் — ஆன்மீகச் சுடர் சின்னம்" />
+            {rasi ? (
+              <img
+                className="rasi-hero-illu"
+                src={rasiArt(rasi.slug)}
+                width={1024}
+                height={1024}
+                alt={rasi.title}
+              />
+            ) : (
+              <img src="/brand/hero-art-440.webp" width="440" height="553" alt="தீபம், தாமரை, கோபுரம் — ஆன்மீகச் சுடர் சின்னம்" />
+            )}
           </div>
           <div className="page-hero-copy">
             {badge && <span className="badge">{badge}</span>}

@@ -60,6 +60,9 @@ export function sampleBlogPosts(today = todayIST()): BlogPost[] {
     { ...base, id: 'sample-2', slug: 'sample-article-pooja', title: 'மாதிரிக் கட்டுரை — இரண்டாம் தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('இரண்டாம்'), coverUrl: '/images/blog-pooja.webp', coverAlt: 'பூஜை அலங்காரம் — விளக்குகளும் பூக்களும், மாதிரி படம்', category: 'பஞ்சாங்கம்', publishedAt: addDays(today, -3) },
     { ...base, id: 'sample-3', slug: 'sample-article-planets', title: 'மாதிரிக் கட்டுரை — மூன்றாம் தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('மூன்றாம்'), coverUrl: '/images/blog-planets.webp', coverAlt: 'நவக்கிரகத் தோற்றம் — பொன் கோள்கள், மாதிரி படம்', category: 'ஆலோசனை', publishedAt: addDays(today, -7) },
     { ...base, id: 'sample-4', slug: 'sample-article-remedies', title: 'மாதிரிக் கட்டுரை — நான்காம் தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('நான்காம்'), coverUrl: '/images/blog-remedies.webp', coverAlt: 'பரிகாரப் பொருட்கள் — மாதிரி படம்', category: 'பரிகாரம்', publishedAt: addDays(today, -15) },
+    { ...base, id: 'sample-5', slug: 'sample-article-kolam', title: 'மாதிரிக் கட்டுரை — கோலம் பற்றிய தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('ஐந்தாம்'), coverUrl: '/images/blog-kolam.webp', coverAlt: 'காலைக் கோலமும் விளக்கும் — மாதிரி படம், அசல் சித்திரம்', category: 'பஞ்சாங்கம்', publishedAt: addDays(today, -20) },
+    { ...base, id: 'sample-6', slug: 'sample-article-lamps', title: 'மாதிரிக் கட்டுரை — தீபங்கள் பற்றிய தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('ஆறாம்'), coverUrl: '/images/blog-river-lamps.webp', coverAlt: 'ஆற்றில் மிதக்கும் விளக்குகள் — மாதிரி படம், அசல் சித்திரம்', category: 'கட்டுரை', publishedAt: addDays(today, -25) },
+
   ]
 }
 

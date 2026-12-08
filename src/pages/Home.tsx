@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, ErrorNote, Kolam, Loading, RasiChip, SampleTag, SectionHead } from '../components/Decor.tsx'
+import { DeepamDivider, ErrorNote, Kolam, Loading, SampleTag, SectionHead } from '../components/Decor.tsx'
 import { BlogCard, ConsultCard, VideoCard } from '../components/Cards.tsx'
+import { RasiCard } from '../components/RasiCard.tsx'
 import { useContent } from '../lib/useContent.ts'
 import { PERIODS, RASIS } from '../content/rasi.ts'
 import type { Period } from '../content/types.ts'
@@ -21,24 +22,27 @@ function Panchangam() {
         {loading && <Loading />}
         {error && <ErrorNote message={error} />}
         {!loading && !error && (
-          <>
-            <p className="date">
-              {formatTaLong(data?.date ?? todayIST())} {data?.isSample && <span className="sample-tag">மாதிரி நாள்</span>}
-            </p>
-            {data ? (
-              <>
-                <div className="pan-grid">
-                  <div className="pan-cell"><div className="k">திதி</div><div className="v">{data.tithi}</div></div>
-                  <div className="pan-cell"><div className="k">நட்சத்திரம்</div><div className="v">{data.nakshatram}</div></div>
-                  <div className="pan-cell"><div className="k">ராகு காலம்</div><div className="v">{data.rahuKalam}</div></div>
-                  <div className="pan-cell"><div className="k">நல்ல நேரம்</div><div className="v">{data.nallaNeram}</div></div>
-                </div>
-                <p className="note">{data.isSample ? 'இவை மாதிரி மதிப்புகள் — மாதிரி உள்ளடக்கம் / Sample content. உண்மையான பஞ்சாங்கம் இங்கே வரும்.' : data.notes}</p>
-              </>
-            ) : (
-              <p className="note">இன்றைய பஞ்சாங்கம் விரைவில் பதிவேற்றப்படும்.</p>
-            )}
-          </>
+          <div className="pan-layout">
+            <div>
+              <p className="date">
+                {formatTaLong(data?.date ?? todayIST())} {data?.isSample && <span className="sample-tag">மாதிரி நாள்</span>}
+              </p>
+              {data ? (
+                <>
+                  <div className="pan-grid">
+                    <div className="pan-cell"><div className="k">திதி</div><div className="v">{data.tithi}</div></div>
+                    <div className="pan-cell"><div className="k">நட்சத்திரம்</div><div className="v">{data.nakshatram}</div></div>
+                    <div className="pan-cell"><div className="k">ராகு காலம்</div><div className="v">{data.rahuKalam}</div></div>
+                    <div className="pan-cell"><div className="k">நல்ல நேரம்</div><div className="v">{data.nallaNeram}</div></div>
+                  </div>
+                  <p className="note">{data.isSample ? 'இவை மாதிரி மதிப்புகள் — மாதிரி உள்ளடக்கம் / Sample content. உண்மையான பஞ்சாங்கம் இங்கே வரும்.' : data.notes}</p>
+                </>
+              ) : (
+                <p className="note">இன்றைய பஞ்சாங்கம் விரைவில் பதிவேற்றப்படும்.</p>
+              )}
+            </div>
+            <img className="pan-art" loading="lazy" src="/images/panchangam-sky-640.webp" alt="பிறை நிலவும் விளக்கும் — பஞ்சாங்கச் சித்திரம்" width="640" height="360" />
+          </div>
         )}
       </div>
     </section>
@@ -64,13 +68,7 @@ function RasiGrid() {
         <div className="rasi-grid" aria-busy={loading}>
           {RASIS.map((r) => {
             const p = data?.find((x) => x.rasi === r.slug)
-            return (
-              <Link key={r.slug} className={`rasi-card c-${r.accent}`} to={`/rasi-palan/${r.slug}${period === 'daily' ? '' : `?period=${period}`}`}>
-                <RasiChip icon={r.icon} />
-                <h3>{r.ta}</h3>
-                <p>{p ? excerpt(p.body) : loading ? '…' : 'பலன் விரைவில்'}</p>
-              </Link>
-            )
+            return <RasiCard key={r.slug} rasi={r} period={period} excerpt={p ? excerpt(p.body) : undefined} loading={loading} />
           })}
         </div>
       </div>
@@ -106,6 +104,9 @@ export default function Home() {
         </div>
       </section>
       <Kolam />
+      <div className="hero-frieze wrap">
+        <img src="/images/hero-frieze.webp" alt="தாமரைகளும் விளக்குகளும் — ஆன்மீகச் சுடர் சித்திரம்" width="1600" height="900" />
+      </div>
       <Panchangam />
       <RasiGrid />
       <section className="block alt" id="blogs">

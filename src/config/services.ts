@@ -12,7 +12,7 @@ export const PRICE_LIST: PricedService[] = [
     descTa: 'வேலை / திருமணம் / பணம் / ஆரோக்கியம் — இவற்றில் ஏதேனும் ஒரு கேள்விக்கு ஜாதக அடிப்படையில் பதில்.',
     descEn: 'An answer, based on your horoscope, to one question about job, marriage, money or health.',
     deliverableTa: 'வாட்ஸ்அப் அல்லது மின்னஞ்சலில் எழுத்துப் பதில்', deliverableEn: 'Written reply on WhatsApp or email',
-    deliveryModes: ['whatsapp', 'email'], imageUrl: '/images/consult-naming-640.webp',
+    deliveryModes: ['whatsapp', 'email'], imageUrl: '/images/service-question-640.webp',
   },
   {
     slug: 'horoscope-report', featured: true, priceInr: 200,
@@ -28,7 +28,7 @@ export const PRICE_LIST: PricedService[] = [
     descTa: '2027 ஆம் ஆண்டுக்கான உங்கள் ஜாதக அடிப்படையிலான வருட பலன்.',
     descEn: 'Your personal yearly forecast for 2027, based on your horoscope.',
     deliverableTa: 'வாட்ஸ்அப் அல்லது மின்னஞ்சலில் அறிக்கை', deliverableEn: 'Report on WhatsApp or email',
-    deliveryModes: ['whatsapp', 'email'], imageUrl: '/images/blog-planets-640.webp',
+    deliveryModes: ['whatsapp', 'email'], imageUrl: '/images/service-yearly-640.webp',
   },
   {
     slug: 'marriage-matching', featured: true, priceInr: 400,
@@ -44,7 +44,7 @@ export const PRICE_LIST: PricedService[] = [
     descTa: 'கணவன், மனைவி இருவருக்கும் முழு ஜாதக அறிக்கை மற்றும் உறவு ஆய்வு.',
     descEn: 'Full horoscope reports for both partners, plus an analysis of the relationship.',
     deliverableTa: 'வாட்ஸ்அப் அல்லது மின்னஞ்சலில் அறிக்கை', deliverableEn: 'Report on WhatsApp or email',
-    deliveryModes: ['whatsapp', 'email'], imageUrl: '/images/blog-pooja-640.webp',
+    deliveryModes: ['whatsapp', 'email'], imageUrl: '/images/service-couple-640.webp',
   },
   {
     slug: 'live-consultation', featured: true, priceInr: 1000,

@@ -38,6 +38,10 @@ export default function About() {
                 </>
               }
             />
+            <div className="about-media">
+              <img src="/brand/hero-art-440.webp" width="440" height="553" alt="தீபம், தாமரை, கோபுரம் — ஆன்மீகச் சுடர் சின்னம்" loading="lazy" />
+              <img src="/images/about-manuscripts.webp" width="1152" height="864" alt="சுவடிகளும் விளக்கும் — மோக்ஷிதா ஜோதிடம், அசல் சித்திரம்" loading="lazy" />
+            </div>
             <h2 className="biz-head">வணிக விவரங்கள் · Business details</h2>
             <BusinessDetails />
           </div>

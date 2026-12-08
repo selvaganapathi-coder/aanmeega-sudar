@@ -94,13 +94,13 @@ export function createSupabaseRepo(url: string, anonKey: string): ContentRepo {
   return {
     mode: 'supabase',
     async listRasiPalan(period) {
-      const list = rows(await sb.from('rasi_palan').select('*').eq('period', period).lte('start_date', today()).order('start_date', { ascending: false }).limit(120)).map(toPalan)
+      const list = rows(await sb.from('rasi_palan').select('*').eq('published', true).eq('period', period).lte('start_date', today()).order('start_date', { ascending: false }).limit(120)).map(toPalan)
       const seen = new Map<string, RasiPalan>()
       for (const r of list) if (!seen.has(r.rasi)) seen.set(r.rasi, r)
       return [...seen.values()]
     },
     async getRasiPalan(rasi) {
-      const list = rows(await sb.from('rasi_palan').select('*').eq('rasi', rasi).lte('start_date', today()).order('start_date', { ascending: false }).limit(40)).map(toPalan)
+      const list = rows(await sb.from('rasi_palan').select('*').eq('published', true).eq('rasi', rasi).lte('start_date', today()).order('start_date', { ascending: false }).limit(40)).map(toPalan)
       const pick = (p: Period) => list.find((r) => r.period === p) ?? null
       return { daily: pick('daily'), weekly: pick('weekly'), monthly: pick('monthly') }
     },
