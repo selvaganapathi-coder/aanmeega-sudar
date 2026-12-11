@@ -106,3 +106,29 @@ export interface AdminSession {
   email: string
   isAdmin: boolean
 }
+
+export type InquiryStatus = 'new' | 'contacted' | 'completed' | 'cancelled'
+
+/** A booking inquiry from the public Consultation form (Supabase table `consultation_inquiries`). */
+export interface ConsultationInquiry {
+  id: string
+  customerName: string
+  phone: string
+  email?: string
+  serviceName: string
+  birthDetails?: string
+  message?: string
+  status: InquiryStatus
+  createdAt: string
+}
+
+export type NewInquiry = Omit<ConsultationInquiry, 'id' | 'status' | 'createdAt'>
+
+/** Single-row site settings (Supabase table `site_settings`). */
+export interface SiteSettings {
+  siteName: string
+  tagline: string
+  whatsappNumber: string
+  socialLinks: { youtube?: string; instagram?: string; facebook?: string }
+  footerText: string
+}

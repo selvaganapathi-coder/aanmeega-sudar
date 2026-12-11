@@ -11,6 +11,8 @@ import BlogsAdmin from './BlogsAdmin.tsx'
 import BlogEditor from './BlogEditor.tsx'
 import VideosAdmin from './VideosAdmin.tsx'
 import ConsultationAdmin from './ConsultationAdmin.tsx'
+import InquiriesAdmin from './InquiriesAdmin.tsx'
+import SettingsAdmin from './SettingsAdmin.tsx'
 import '../styles/admin.css'
 
 interface AuthCtx {
@@ -51,6 +53,8 @@ const TABS = [
   { to: '/admin/blogs', label: 'கட்டுரை', en: 'Blogs' },
   { to: '/admin/videos', label: 'வீடியோ', en: 'Videos' },
   { to: '/admin/consultation', label: 'ஆலோசனை', en: 'Consult' },
+  { to: '/admin/inquiries', label: 'முன்பதிவு', en: 'Inquiries' },
+  { to: '/admin/settings', label: 'அமைப்பு', en: 'Settings' },
 ]
 
 function Shell() {
@@ -120,6 +124,8 @@ export default function AdminApp() {
           <Route path="blogs/:id" element={<BlogEditor />} />
           <Route path="videos" element={<VideosAdmin />} />
           <Route path="consultation" element={<ConsultationAdmin />} />
+          <Route path="inquiries" element={<InquiriesAdmin />} />
+          <Route path="settings" element={<SettingsAdmin />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Routes>

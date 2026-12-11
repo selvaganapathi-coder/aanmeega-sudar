@@ -3,6 +3,7 @@ import { Seo } from '../components/Seo.tsx'
 import { DeepamDivider, ErrorNote, Loading, PageHero } from '../components/Decor.tsx'
 import { ConsultCard } from '../components/Cards.tsx'
 import { HowToBook } from '../components/HowToBook.tsx'
+import { InquiryForm } from '../components/InquiryForm.tsx'
 import { useContent } from '../lib/useContent.ts'
 import { SITE } from '../config/site.ts'
 
@@ -19,6 +20,7 @@ export default function Consultation() {
           {error && <ErrorNote message={error} />}
           <div className="card-grid">{data?.map((s, i) => <ConsultCard key={s.id} service={s} index={i} />)}</div>
           <p className="more-link"><Link className="btn btn-primary" to="/pricing">முழு கட்டணப் பட்டியல் · Services & Pricing</Link></p>
+          <div id="book"><InquiryForm /></div>
           <div className="palan-panel"><HowToBook /></div>
         </div>
       </section>

@@ -136,3 +136,11 @@ footer.site ul li{font-size:16px}
 @media (max-width:520px){
   .rasi-grid{grid-template-columns:repeat(2,1fr);gap:12px}
 }
+
+/* Booking inquiry form (Consultation page) */
+.inquiry-card { margin: 28px auto; max-width: 760px; background: #fffaf0; border: 2px solid #e8b04a; border-radius: 18px; padding: 22px; display: grid; gap: 12px; box-shadow: 0 8px 24px rgba(140, 40, 0, 0.08); }
+.inquiry-card h2 { margin: 0; color: #8a1c0a; }
+.inquiry-card label { display: grid; gap: 4px; font-weight: 600; font-size: 0.95rem; }
+.inquiry-card input, .inquiry-card select, .inquiry-card textarea { font: inherit; padding: 10px 12px; border: 1px solid #d9b98a; border-radius: 10px; background: #fff; }
+.inq-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.inquiry-card .btn { justify-self: start; }

@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { ContentRepo } from './repo.ts'
-import type { BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
+import type { ConsultationInquiry, SiteSettings, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
 import { addDays, todayIST } from '../lib/dates.ts'
 import { SITE } from '../config/site.ts'
 
@@ -124,6 +124,41 @@ export function createSupabaseRepo(url: string, anonKey: string): ContentRepo {
     },
     async listServices() {
       return rows(await sb.from('consultations').select('*').eq('published', true).order('sort_order')).map(toService)
+    },
+
+    async submitInquiry(i) {
+      // Insert only: visitors cannot read inquiries back (RLS), so no .select().
+      check(await sb.from('consultation_inquiries').insert({
+        customer_name: i.customerName.trim(), phone: i.phone.trim(), email: nul(i.email), service_name: i.serviceName,
+        birth_details: nul(i.birthDetails), message: nul(i.message),
+      }))
+    },
+    async getSiteSettings() {
+      const r = one(await sb.from('site_settings').select('*').limit(1))
+      if (!r) return null
+      return {
+        siteName: s(r.site_name), tagline: s(r.tagline), whatsappNumber: s(r.whatsapp_number),
+        socialLinks: (r.social_links as SiteSettings['socialLinks'] | null) ?? {}, footerText: s(r.footer_text),
+      }
+    },
+    async listInquiries() {
+      return rows(await sb.from('consultation_inquiries').select('*').order('created_at', { ascending: false }).limit(500)).map(
+        (r): ConsultationInquiry => ({
+          id: s(r.id), customerName: s(r.customer_name), phone: s(r.phone), email: so(r.email), serviceName: s(r.service_name),
+          birthDetails: so(r.birth_details), message: so(r.message), status: r.status as ConsultationInquiry['status'], createdAt: s(r.created_at),
+        }),
+      )
+    },
+    async updateInquiryStatus(id, status) {
+      check(await sb.from('consultation_inquiries').update({ status }).eq('id', id))
+    },
+    async deleteInquiry(id) {
+      check(await sb.from('consultation_inquiries').delete().eq('id', id))
+    },
+    async saveSiteSettings(v) {
+      check(await sb.from('site_settings').update({
+        site_name: v.siteName, tagline: nul(v.tagline), whatsapp_number: nul(v.whatsappNumber), social_links: v.socialLinks, footer_text: nul(v.footerText),
+      }).eq('id', true))
     },
 
     async getRasiPalanFor(period, periodStart) {

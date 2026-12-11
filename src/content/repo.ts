@@ -1,4 +1,4 @@
-import type { AdminSession, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
+import type { AdminSession, ConsultationInquiry, InquiryStatus, NewInquiry, SiteSettings, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
 
 /** Read side used by the public site. */
 export interface ContentReader {
@@ -13,6 +13,9 @@ export interface ContentReader {
   getBlogPost(slug: string): Promise<BlogPost | null>
   listVideos(opts?: { limit?: number }): Promise<Video[]>
   listServices(): Promise<ConsultationService[]>
+  /** Public booking inquiry (insert-only for visitors). */
+  submitInquiry(i: NewInquiry): Promise<void>
+  getSiteSettings(): Promise<SiteSettings | null>
 }
 
 /** Write side used by the admin panel. Writes are allowed only for an admin session (RLS-enforced on Supabase). */
@@ -35,6 +38,10 @@ export interface ContentWriter {
   listAllServices(): Promise<ConsultationService[]>
   saveService(s: ConsultationService): Promise<ConsultationService>
   deleteService(id: string): Promise<void>
+  listInquiries(): Promise<ConsultationInquiry[]>
+  updateInquiryStatus(id: string, status: InquiryStatus): Promise<void>
+  deleteInquiry(id: string): Promise<void>
+  saveSiteSettings(s: SiteSettings): Promise<void>
 }
 
 export interface AuthAdapter {

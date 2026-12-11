@@ -10,6 +10,8 @@ const ITEMS = [
   { to: '/admin/blogs/new', t: 'புதிய கட்டுரை', e: 'Write a new post' },
   { to: '/admin/videos', t: 'வீடியோக்கள்', e: 'YouTube links' },
   { to: '/admin/consultation', t: 'ஆலோசனை', e: 'Consultation cards & WhatsApp text' },
+  { to: '/admin/inquiries', t: 'முன்பதிவுகள்', e: 'Booking inquiries from the website' },
+  { to: '/admin/settings', t: 'அமைப்புகள்', e: 'Site name, tagline, WhatsApp, social links' },
 ]
 
 export default function Dashboard() {

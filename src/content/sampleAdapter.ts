@@ -1,6 +1,6 @@
 import type { ContentRepo } from './repo.ts'
 import { newId } from './repo.ts'
-import type { BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
+import type { ConsultationInquiry, SiteSettings, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
 import { sampleConsultations, sampleBlogPosts, samplePanchangam, sampleRasiPalan, sampleVideos } from './sampleData.ts'
 import { todayIST } from '../lib/dates.ts'
 
@@ -10,6 +10,22 @@ import { todayIST } from '../lib/dates.ts'
  * without a backend. Nothing is sent anywhere.
  */
 const KEY = 'aanmeega-sudar:sample:v1'
+const INQ_KEY = 'aanmeega-sudar:sample:inquiries'
+const SETTINGS_KEY = 'aanmeega-sudar:sample:settings'
+const readJson = <T,>(k: string, d: T): T => {
+  try {
+    return typeof localStorage === 'undefined' ? d : ((JSON.parse(localStorage.getItem(k) ?? 'null') as T | null) ?? d)
+  } catch {
+    return d
+  }
+}
+const writeJson = (k: string, v: unknown) => {
+  if (typeof localStorage !== 'undefined') localStorage.setItem(k, JSON.stringify(v))
+}
+const DEFAULT_SETTINGS: SiteSettings = {
+  siteName: 'ஆன்மீகச் சுடர்', tagline: 'by மோக்ஷிதா ஜோதிடம் (Mokshitha Jothidam)', whatsappNumber: '9894958643', socialLinks: {},
+  footerText: 'ஆன்மீகச் சுடர் · மோக்ஷிதா ஜோதிடம்',
+}
 const SESSION_KEY = 'aanmeega-sudar:sample-session'
 
 interface Store {
@@ -187,6 +203,25 @@ export function createSampleRepo(): ContentRepo {
     async deleteService(id) {
       store.services = store.services.filter((x) => x.id !== id)
       persist()
+    },
+    async submitInquiry(i) {
+      const list = readJson<ConsultationInquiry[]>(INQ_KEY, [])
+      writeJson(INQ_KEY, [{ ...i, id: newId(), status: 'new', createdAt: new Date().toISOString() }, ...list])
+    },
+    async getSiteSettings() {
+      return readJson<SiteSettings>(SETTINGS_KEY, DEFAULT_SETTINGS)
+    },
+    async listInquiries() {
+      return readJson<ConsultationInquiry[]>(INQ_KEY, [])
+    },
+    async updateInquiryStatus(id, status) {
+      writeJson(INQ_KEY, readJson<ConsultationInquiry[]>(INQ_KEY, []).map((x) => (x.id === id ? { ...x, status } : x)))
+    },
+    async deleteInquiry(id) {
+      writeJson(INQ_KEY, readJson<ConsultationInquiry[]>(INQ_KEY, []).filter((x) => x.id !== id))
+    },
+    async saveSiteSettings(v) {
+      writeJson(SETTINGS_KEY, v)
     },
     auth: {
       async getSession() {
