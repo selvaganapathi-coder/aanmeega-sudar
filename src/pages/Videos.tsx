@@ -36,7 +36,7 @@ export default function Videos() {
           {loading && <Loading />}
           {error && <ErrorNote message={error} />}
           {data && data.length === 0 && <p className="empty">வீடியோக்கள் விரைவில்.</p>}
-          <div className="card-grid">{data?.map((v) => <VideoCard key={v.id} video={v} onPlay={(x) => { setPlaying(x); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />)}</div>
+          <div className="card-grid">{data?.map((v, i) => <VideoCard key={v.id} video={v} index={i} onPlay={(x) => { setPlaying(x); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />)}</div>
         </div>
       </section>
     </>

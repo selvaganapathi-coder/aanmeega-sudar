@@ -16,7 +16,7 @@ const PERIOD_LEAD: Record<Period, string> = { daily: 'இன்றைய', weekl
 function Panchangam() {
   const { data, loading, error } = useContent((r) => r.getTodayPanchangam(), 'pan')
   return (
-    <section className="panchangam" id="panchangam">
+    <section className="panchangam ornate" id="panchangam">
       <div className="wrap">
         <p className="kicker">இன்றைய பஞ்சாங்கம்</p>
         {loading && <Loading />}
@@ -30,7 +30,7 @@ function Panchangam() {
               {data ? (
                 <>
                   <div className="pan-grid">
-                    <div className="pan-cell"><div className="k">திதி</div><div className="v">{data.tithi}</div></div>
+                    <div className="pan-cell"><div className="k">திதி</div><div className="v">{data.tithi.replace(/^\s*\[மாதிரி\s*\/\s*SAMPLE\]\s*/, '')}</div></div>
                     <div className="pan-cell"><div className="k">நட்சத்திரம்</div><div className="v">{data.nakshatram}</div></div>
                     <div className="pan-cell"><div className="k">ராகு காலம்</div><div className="v">{data.rahuKalam}</div></div>
                     <div className="pan-cell"><div className="k">நல்ல நேரம்</div><div className="v">{data.nallaNeram}</div></div>
@@ -105,7 +105,16 @@ export default function Home() {
       </section>
       <Kolam />
       <div className="hero-frieze wrap">
-        <img src="/images/hero-frieze.webp" alt="தாமரைகளும் விளக்குகளும் — ஆன்மீகச் சுடர் சித்திரம்" width="1600" height="900" />
+        <img src="/images/hero-frieze.webp" alt="" width="1600" height="900" />
+        <div className="frieze-overlay">
+          <p className="frieze-quote">“தீபம் போல் ஒளிரட்டும் உங்கள் வாழ்க்கை — நம்பிக்கையுடன் ஒவ்வொரு நாளும்.”</p>
+          <p className="frieze-sub">May your life glow like the sacred lamp · தெளிவான தமிழ் ஜோதிட வழிகாட்டல்</p>
+          <div className="frieze-pills">
+            <Link to="/#panchangam">🪔 இன்றைய பஞ்சாங்கம்</Link>
+            <Link to="/rasi-palan">✨ 12 ராசி பலன்கள்</Link>
+            <Link to="/consultation">📞 நேரடி ஆலோசனை</Link>
+          </div>
+        </div>
       </div>
       <Panchangam />
       <RasiGrid />
@@ -124,7 +133,7 @@ export default function Home() {
           <SectionHead kicker="YouTube" title="வீடியோக்கள்" lead={videos.data?.some((v) => v.isSample) ? 'மாதிரி சிறுபடங்கள் — இங்கே வீடியோ தலைப்புகள் வரும்.' : 'எங்கள் YouTube சேனலிலிருந்து சமீபத்திய வீடியோக்கள்.'} />
           <DeepamDivider />
           {videos.error && <ErrorNote message={videos.error} />}
-          <div className="card-grid">{videos.data?.map((v) => <VideoCard key={v.id} video={v} />)}</div>
+          <div className="card-grid">{videos.data?.map((v, i) => <VideoCard key={v.id} video={v} index={i} />)}</div>
         </div>
       </section>
       <section className="block alt" id="consult">
@@ -138,7 +147,15 @@ export default function Home() {
       </section>
       <section className="block" id="about">
         <div className="wrap about-grid">
-          <img className="hero-mini" src="/brand/hero-art-440.webp" width="440" height="553" alt="ஆன்மீகச் சுடர் சின்னம்" loading="lazy" />
+          <div className="about-showcase">
+            <span className="showcase-arch" aria-hidden="true" />
+            <img className="hero-mini" src="/brand/hero-art-440.webp" width="440" height="553" alt="ஆன்மீகச் சுடர் சின்னம் — தீபம், தாமரை, கோபுரம்" loading="lazy" />
+            <ul className="trust-list">
+              <li><span>📜</span><div><b>100% ஆன்லைன் தமிழ் அறிக்கைகள்</b><small>Online Tamil PDF reports</small></div></li>
+              <li><span>⏱</span><div><b>2 மணி நேரத்தில் பதில்</b><small>Reply within 2 hours of payment confirmation</small></div></li>
+              <li><span>💍</span><div><b>10 பொருத்தம் & முழு ஜாதகம்</b><small>Marriage matching & full horoscope</small></div></li>
+            </ul>
+          </div>
           <div className="about-copy">
             <p className="kicker">About</p>
             <h2>{SITE.businessNameTa}</h2>
