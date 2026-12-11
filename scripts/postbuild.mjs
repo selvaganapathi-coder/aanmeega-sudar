@@ -79,6 +79,19 @@ for (const m of all) write(m.path, render(m))
 // Admin and 404 fallback keep the generic shell (noindex for admin always).
 write('/admin', render({ path: '/admin', title: `நிர்வாகம் · ${SITE.brandTa}`, description: 'Admin', image: '/og-default.jpg' }).replace('<!--robots-->', '').replace(/<meta name="robots"[^>]*>/, '') .replace('</title>', '</title>\n    <meta name="robots" content="noindex, nofollow" />'))
 
+// Render static hosting (RENDER=true during its builds) has no clean-URL lookup of about.html, so also write
+// about/index.html, and give the client-side admin routes their own shell copies.
+if (process.env.RENDER) {
+  const copy = (path, html) => {
+    const file = join(dist, path.slice(1), 'index.html')
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, html)
+  }
+  for (const m of all) if (m.path !== '/') copy(m.path, render(m))
+  const adminShell = readFileSync(join(dist, 'admin.html'), 'utf8')
+  for (const a of ['/admin', '/admin/login', '/admin/rasi-palan', '/admin/panchangam', '/admin/blogs', '/admin/blogs/new', '/admin/videos', '/admin/consultation', '/admin/inquiries', '/admin/settings']) copy(a, adminShell)
+}
+
 const today = new Date().toISOString().slice(0, 10)
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
