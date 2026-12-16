@@ -313,6 +313,7 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; ready: boole
         <textarea value={q} onChange={(e) => setQ(e.target.value)} rows={2} maxLength={500} placeholder="உங்கள் கேள்வியை எழுதுங்கள்…" aria-label="கேள்வி" />
         <button className="btn btn-primary" disabled={busy || !props.ready} type="submit">கேள்</button>
       </form>
+      <p className="aj-disclaimer" data-testid="aj-disclaimer">⚠️ AI ஜோதிடர் பதில்கள், மென்பொருள் கணித்த உங்கள் ஜாதகத்தின் அடிப்படையில் Google Gemini AI உதவியுடன் எழுதப்படும் ஜோதிட வழிகாட்டல் மட்டுமே — உத்தரவாதம் அல்ல. உடல்நலம், சட்டம், பண முதலீடு போன்ற முடிவுகளுக்கு உரிய நிபுணரை அணுகவும். / AI answers are astrological guidance only, not a guarantee.</p>
     </div>
   )
 }

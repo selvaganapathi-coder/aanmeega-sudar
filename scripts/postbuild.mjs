@@ -89,6 +89,10 @@ for (const m of all) write(m.path, render(m))
 // Admin and 404 fallback keep the generic shell (noindex for admin always).
 write('/admin', render({ path: '/admin', title: `நிர்வாகம் · ${SITE.brandTa}`, description: 'Admin', image: '/og-default.jpg' }).replace('<!--robots-->', '').replace(/<meta name="robots"[^>]*>/, '') .replace('</title>', '</title>\n    <meta name="robots" content="noindex, nofollow" />'))
 
+// Real 404 on Cloudflare Pages: unknown URLs get dist/404.html with HTTP 404 (the SPA still renders the not-found view).
+const noindex = (html) => html.replace('<!--robots-->', '').replace(/<meta name="robots"[^>]*>/, '').replace('</title>', '</title>\n    <meta name="robots" content="noindex, nofollow" />')
+write('/404', noindex(render({ path: '/404', title: `பக்கம் கிடைக்கவில்லை · ${SITE.brandTa}`, description: 'Page not found', image: '/og-default.jpg' })))
+
 // Render static hosting (RENDER=true during its builds) has no clean-URL lookup of about.html, so also write
 // about/index.html, and give the client-side admin routes their own shell copies.
 if (process.env.RENDER) {

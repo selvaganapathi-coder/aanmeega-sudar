@@ -128,3 +128,4 @@
   .aj-row{grid-template-columns:1fr}
 }
 .aj-popular .price-tag{padding-top:36px}
+.aj-disclaimer { margin: 0.6rem 0 0; font-size: 0.82rem; line-height: 1.5; color: var(--muted, #6b5b4b); background: rgba(255, 244, 214, 0.6); border-left: 3px solid #d9a441; padding: 0.5rem 0.7rem; border-radius: 6px; }

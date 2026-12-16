@@ -203,14 +203,15 @@ export function createSupabaseBackend(): Backend {
     async myOrders() { return (check(await sb.from('aj_orders').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(50)) as Row[]).map(toOrder) },
     async reserveQuestion(profileName, question, lang, topic) {
       const r = check(await sb.rpc('aj_reserve_question', { p_profile_name: profileName, p_question: question, p_lang: lang, p_topic: topic })) as Row
-      return { qid: s(r.question_id), source: r.source as Reserved['source'], aiAllowed: !!r.ai_allowed }
+      return { qid: s(r.qid ?? r.question_id), source: r.source as Reserved['source'], aiAllowed: !!r.ai_allowed }
     },
     async saveAnswer(qid, a, log) { check(await sb.rpc('aj_save_answer', { p_question_id: qid, p_answer_text: a.answerText, p_answer: JSON.parse(a.answer), p_engine: a.engine, p_log: log })) },
     async myQuestions() { return (check(await sb.from('aj_questions').select('*').eq('user_id', uid).order('created_at', { ascending: true }).limit(100)) as Row[]).map(toQ) },
     async claimMonthlyCredits() { return Number(check(await sb.rpc('aj_claim_monthly_credits')) ?? 0) },
     async usePdf() { return !!check(await sb.rpc('aj_use_pdf')) },
-    async invokeAi(qid, system, user) {
-      const { data, error } = await sb.functions.invoke('ai-jothidar', { body: { questionId: qid, system, user } })
+    async invokeAi(qid, _system, user) {
+      // The system prompt lives in the Edge Function; only the computed chart facts are sent.
+      const { data, error } = await sb.functions.invoke('ai-jothidar', { body: { questionId: qid, user } })
       if (error) throw new Error(error.message)
       return s((data as Row).text)
     },

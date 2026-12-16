@@ -29,13 +29,14 @@ admin shell copy in `scripts/postbuild.mjs`, deps `astronomy-engine`, `jspdf`, `
 - Auto-debit later: swap `SUBSCRIPTION_PROVIDER` in `subscriptions.ts` to Razorpay Subscriptions and call
   `aj_approve_order` from the webhook.
 
-## Setup (owner)
-1. Apply `supabase/migrations/20261216170000_ai_jothidar.sql`.
-2. Enable **Anonymous sign-ins** (and Google if wanted) in Supabase Auth.
-3. `supabase secrets set GEMINI_API_KEY=...` then `supabase functions deploy ai-jothidar`.
-4. Payment buttons: `VITE_AJ_RAZORPAY_ME_URL` (default https://razorpay.me/@onservice; set empty to hide) and `VITE_AJ_UPI_ID` (UPI intent button). WhatsApp booking is always shown.
+## Setup / live status (16 Dec 2026)
+Done on Supabase project `wniriysjehrkypcodnuz` (preview testing; the public site does not link to it until merge):
+1. Migration `supabase/migrations/20261216180000_ai_jothidar.sql` applied (also in the backend repo; recorded in `supabase_migrations.schema_migrations`). It only adds `aj_*` tables/functions.
+2. Auth: **Anonymous sign-ins on**, "Allow new users to sign up" on (required by Supabase for anonymous users). Email sign-ups still need email confirmation, and every existing table's writes stay admin-only (`private.is_admin()`).
+3. Edge Function `ai-jothidar` deployed (verify_jwt on). Secrets: `GEMINI_API_KEY`, `GEMINI_MODEL` (gemini-3.5-flash, thinking level low), `GEMINI_FALLBACK_MODEL` (gemini-3.5-flash-lite), `AJ_AI_PER_MINUTE` (4). gemini-2.5-flash is not available to new keys.
+4. Payment buttons: `VITE_AJ_RAZORPAY_ME_URL` (default https://razorpay.me/@onservice — Chairman to confirm) and `VITE_AJ_UPI_ID` (empty → UPI button hidden). WhatsApp booking is always shown. Approval is manual (UTR); Razorpay Subscriptions auto-debit is a later step the Chairman manages.
 
-Without Supabase env vars the page runs in sample mode (browser-only data) like the rest of the site.
+Edge Function design: the Tamil system prompt is fixed on the server; the browser sends only the computed chart facts; the question text and language are read from the reserved `aj_questions` row; each question can use Gemini once; at most `AJ_AI_PER_MINUTE` AI answers per user per minute; CORS is limited to the Pages site, its previews and localhost; Gemini 429/5xx/timeouts are retried (primary → fallback → primary within 40 s), then the browser shows the rule-based answer (it waits up to 50 s).
 
 ## Tests
 - SQL: `psql -f supabase/tests/002_ai_jothidar.sql` after migrations (plans, IST reset, stacking, fair-use cap, PDF allowance, RLS).

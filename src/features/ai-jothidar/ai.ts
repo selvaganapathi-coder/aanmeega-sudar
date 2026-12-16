@@ -56,7 +56,7 @@ export async function generateAnswer(b: Backend, qid: string, f: Facts, aiAllowe
   let error: string | undefined = aiAllowed ? undefined : 'global daily AI cap reached'
   if (p) {
     try {
-      const raw = await Promise.race([p.generate(qid, SYSTEM_PROMPT, userJson), new Promise<string>((_, rej) => setTimeout(() => rej(new Error('timeout')), 45000))])
+      const raw = await Promise.race([p.generate(qid, SYSTEM_PROMPT, userJson), new Promise<string>((_, rej) => setTimeout(() => rej(new Error('timeout')), 50000))])
       const v = validateBody(parseJson(raw), f)
       return { body: v.body, engine: 'ai', model: p.id + ':' + p.model, promptFacts, removed: v.removed }
     } catch (e) { error = String((e as Error)?.message ?? e).slice(0, 300); console.warn('AI failed, using rules', e) }

@@ -19,7 +19,7 @@ npx vite preview --port 4173 & node scripts/screenshots.mjs screenshots   # Play
 
 | Path | What |
 | --- | --- |
-| `src/config/site.ts` | Business name, legal name, address, email, phone/WhatsApp, delivery & refund terms. **Placeholders `[ADDRESS]`, `[LEGAL NAME]` live here.** |
+| `src/config/site.ts` | Business name, legal name, address, email, phone/WhatsApp, delivery & refund terms. Legal name: Mokshitha Jothidam (மோக்ஷிதா ஜோதிடம்); no postal address is published. |
 | `src/config/services.ts` | Owner's price list (INR) for Services & Pricing and the policy pages. |
 | `src/content/policies.ts` | Full Tamil + English text of Terms, Privacy, Refund & Cancellation, Service Delivery, Disclaimer. |
 | `src/content/` | Typed content repo: `repo.ts` (interfaces), `sampleAdapter.ts` (default), `supabaseAdapter.ts`. |
@@ -44,7 +44,7 @@ npx vite preview --port 4173 & node scripts/screenshots.mjs screenshots   # Play
 | Build output directory | `dist` |
 | Root directory | `/` |
 | Node version | env var `NODE_VERSION` = `24` (needs 22.18+; the postbuild script imports .ts files) |
-| Env vars (production) | `VITE_NOINDEX=0` (or unset), `VITE_SITE_URL=https://aanmeega-sudar.pages.dev` |
+| Env vars (production) | `VITE_NOINDEX` unset (production is the default), `VITE_SITE_URL=https://aanmeega-sudar.pages.dev` |
 | Env vars (preview only) | `VITE_NOINDEX=1` |
 | Env vars (later, Supabase) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (anon/publishable key only) |
 

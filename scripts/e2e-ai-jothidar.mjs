@@ -38,8 +38,9 @@ try {
   ok('no plan quota', (await page.locator('[data-testid=aj-quota]').innerText()).includes('சந்தா இல்லை'))
   await page.fill('.aj-askform textarea', 'எனக்கு எப்போது அரசு வேலை கிடைக்கும்?')
   await page.click('.aj-askform button')
-  await page.waitForSelector('.aj-limit')
-  ok('limit shown without plan', true)
+  const lim = await page.waitForSelector('.aj-limit', { timeout: 15000 }).catch(() => null)
+  const limText = lim ? await lim.textContent() : ''
+  ok('limit shown without plan', !!lim && /₹\s*\d+/.test(limText) && /திட்ட/.test(limText))
 
   await page.click('button.tab:has-text("சந்தா திட்டங்கள்")')
   await page.waitForSelector('.aj-plan')
