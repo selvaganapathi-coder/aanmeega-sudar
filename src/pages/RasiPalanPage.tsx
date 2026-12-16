@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Seo, absUrl } from '../components/Seo.tsx'
-import { DeepamDivider, ErrorNote, Loading, PageHero, SampleNotice, WaIcon } from '../components/Decor.tsx'
+import { DeepamDivider, ErrorNote, Loading, PageHero, SampleNotice } from '../components/Decor.tsx'
+import { ShareButtons } from '../components/ShareButtons.tsx'
+import { getRepo } from '../content/index.ts'
 import { RasiIcon } from '../components/RasiIcon.tsx'
 import { RasiCard } from '../components/RasiCard.tsx'
 import { rasiArt } from '../content/rasi.ts'
@@ -37,15 +39,6 @@ function Inner({ slug, rasiTa, rasiEn, period, isRoot, setPeriod, copied, setCop
   const ordered = [period, ...PERIODS.map((p) => p.key).filter((k) => k !== period)]
   const main: RasiPalan | null | undefined = data?.[period]
   const pInfo = (k: Period) => PERIODS.find((p) => p.key === k)!
-  const shareText = `${rasiTa} ராசி பலன் — ${SITE.brandTa}\n${shareUrl}`
-
-  const share = async () => {
-    if (navigator.share) {
-      try { await navigator.share({ title: `${rasiTa} ராசி பலன்`, text: `${rasiTa} ராசி பலன் — ${SITE.brandTa}`, url: shareUrl }) } catch { /* cancelled */ }
-    } else {
-      await copy()
-    }
-  }
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl)
@@ -81,7 +74,18 @@ function Inner({ slug, rasiTa, rasiEn, period, isRoot, setPeriod, copied, setCop
                 ))}
               </div>
               <div className="rasi-grid">
-                {RASIS.map((r) => <RasiCard key={r.slug} rasi={r} period={period} />)}
+                {RASIS.map((r) => (
+                  <div key={r.slug} className="rasi-grid-item">
+                    <RasiCard rasi={r} period={period} />
+                    <ShareButtons
+                      compact
+                      rasi={r}
+                      period={period}
+                      url={absUrl(`/rasi-palan/${r.slug}`)}
+                      getEntry={async () => (await (await getRepo()).getRasiPalan(r.slug))[period] ?? null}
+                    />
+                  </div>
+                ))}
               </div>
             </>
           ) : (
@@ -129,13 +133,9 @@ function Inner({ slug, rasiTa, rasiEn, period, isRoot, setPeriod, copied, setCop
                 )}
               </>
             )}
+            <ShareButtons rasi={RASI_BY_SLUG[slug]} period={period} entry={main} url={shareUrl} />
             <div className="share-row">
-              <span>பகிர்க</span>
-              <button type="button" className="btn btn-ghost" onClick={share}>பகிர்</button>
-              <button type="button" className="btn btn-ghost" onClick={copy} aria-live="polite">{copied ? 'நகலெடுக்கப்பட்டது ✓' : 'நகலெடு'}</button>
-              <a className="btn btn-wa" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener">
-                <WaIcon /> வாட்ஸ்அப்
-              </a>
+              <button type="button" className="btn btn-ghost" onClick={copy} aria-live="polite">{copied ? 'நகலெடுக்கப்பட்டது ✓' : 'இணைப்பை நகலெடு'}</button>
             </div>
           </div>
           </>

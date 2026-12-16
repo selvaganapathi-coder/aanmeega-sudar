@@ -30,6 +30,10 @@ export function Seo({ title, description, image, path, type = 'website' }: { tit
     setMeta('property', 'og:url', absUrl(path))
     setMeta('property', 'og:image', img)
     setMeta('name', 'twitter:card', 'summary_large_image')
+    setMeta('name', 'twitter:title', t)
+    setMeta('name', 'twitter:description', d)
+    setMeta('name', 'twitter:image', img)
+    setMeta('property', 'og:image:alt', t)
     let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!link) {
       link = document.createElement('link')
