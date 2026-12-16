@@ -1,6 +1,7 @@
 // Post-build: writes per-route index.html files with route-specific <title>, description,
 // canonical and Open Graph tags (so link previews and crawlers see them without JS),
-// plus sitemap.xml and robots.txt. Preview builds (VITE_NOINDEX != "0") get noindex + Disallow: /.
+// plus sitemap.xml and robots.txt. Production (public, indexable) is the default; preview builds set VITE_NOINDEX=1
+// and get noindex + Disallow: /. Admin pages are always noindex.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,7 +26,7 @@ function loadEnv() {
 }
 const env = loadEnv()
 const ORIGIN = (env.VITE_SITE_URL || SITE.siteUrl).replace(/\/$/, '')
-const NOINDEX = env.VITE_NOINDEX !== '0'
+const NOINDEX = env.VITE_NOINDEX === '1'
 const abs = (p) => (/^https?:/.test(p) ? p : ORIGIN + p)
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 

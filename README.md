@@ -44,14 +44,16 @@ npx vite preview --port 4173 & node scripts/screenshots.mjs screenshots   # Play
 | Build output directory | `dist` |
 | Root directory | `/` |
 | Node version | env var `NODE_VERSION` = `24` (needs 22.18+; the postbuild script imports .ts files) |
-| Env vars (preview) | `VITE_NOINDEX=1`, `VITE_SITE_URL=https://aanmeega-sudar.pages.dev` |
+| Env vars (production) | `VITE_NOINDEX=0` (or unset), `VITE_SITE_URL=https://aanmeega-sudar.pages.dev` |
+| Env vars (preview only) | `VITE_NOINDEX=1` |
 | Env vars (later, Supabase) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (anon/publishable key only) |
 
 - SPA fallback: `public/_redirects` → `/*  /index.html  200` (prerendered `*.html` files are served first).
 - Headers: `public/_headers` (cache rules; preview builds add `X-Robots-Tag: noindex`).
-- Preview builds (`VITE_NOINDEX` unset or `1`) add `<meta name="robots" content="noindex, nofollow">`
-  and `robots.txt` → `Disallow: /`. Set `VITE_NOINDEX=0` only when the site is approved to go public
-  on its own domain.
+- **Production mode is live since 16 Dec 2026** (approved by the Chairman): public pages are indexable, `robots.txt` allows
+  crawling (except `/admin`) and points to `sitemap.xml`. Admin pages always carry `noindex` (meta + `X-Robots-Tag`).
+- Preview builds (`VITE_NOINDEX=1`) add `<meta name="robots" content="noindex, nofollow">`, `X-Robots-Tag: noindex`
+  and `robots.txt` → `Disallow: /`.
 - Manual deploy alternative: `npx wrangler pages deploy dist --project-name aanmeega-sudar` (needs a
   logged-in Cloudflare account or `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`).
 
