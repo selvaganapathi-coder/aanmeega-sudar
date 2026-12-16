@@ -38,6 +38,7 @@ export function staticRoutes(): RouteMeta[] {
     r('/videos', 'வீடியோக்கள்', 'ஆன்மீகச் சுடர் YouTube வீடியோக்கள்.', 0.6, 'weekly'),
     r('/consultation', 'ஆலோசனை · Consultation', `Online astrology consultation with ${SITE.businessName} on WhatsApp, email and phone.`, 0.8, 'monthly'),
     r('/pricing', 'சேவைகள் & கட்டணம் · Services & Pricing', `Online astrology services and prices in INR from ${SITE.businessName}: ${PRICE_LIST.map((s) => `${s.titleEn} ₹${s.priceInr}`).join(', ')}.`, 0.8, 'monthly'),
+    r('/ai-jothidar', 'AI ஜோதிடர் · AI Jothidar', `AI Jothidar by ${SITE.businessName}: exact Lahiri (sidereal) Tamil horoscope chart, dasa-bhukti, transits, answers to your questions in Tamil, Jathagam PDF and monthly plans from ₹99.`, 0.8, 'weekly'),
     r('/about', 'எங்களைப் பற்றி · About Us', `About ${SITE.businessName} (${SITE.businessNameTa}) — Tamil astrology guidance and online consultations.`, 0.6, 'yearly'),
     r('/contact', 'தொடர்பு · Contact Us', `Contact ${SITE.businessName}: email ${SITE.email}, WhatsApp / phone ${SITE.phone}.`, 0.6, 'yearly'),
     ...Object.values(POLICIES).map((p) => r(p.path, `${p.titleTa} · ${p.titleEn}`, p.descriptionEn, 0.3, 'yearly')),

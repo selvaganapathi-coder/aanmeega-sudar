@@ -15,6 +15,7 @@ import PolicyPage from './pages/PolicyPage.tsx'
 import NotFound from './pages/NotFound.tsx'
 
 const AdminApp = lazy(() => import('./admin/AdminApp.tsx'))
+const AiJothidarPage = lazy(() => import('./features/ai-jothidar/AiJothidarPage.tsx'))
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="videos" element={<Videos />} />
           <Route path="consultation" element={<Consultation />} />
           <Route path="pricing" element={<Pricing />} />
+          <Route path="ai-jothidar" element={<Suspense fallback={<Loading />}><AiJothidarPage /></Suspense>} />
           <Route path="about" element={<About />} />
           <Route path="contact" element={<Contact />} />
           <Route path="terms" element={<PolicyPage id="terms" />} />

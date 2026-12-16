@@ -90,7 +90,7 @@ if (process.env.RENDER) {
   }
   for (const m of all) if (m.path !== '/') copy(m.path, render(m))
   const adminShell = readFileSync(join(dist, 'admin.html'), 'utf8')
-  for (const a of ['/admin', '/admin/login', '/admin/rasi-palan', '/admin/panchangam', '/admin/blogs', '/admin/blogs/new', '/admin/videos', '/admin/consultation', '/admin/inquiries', '/admin/settings']) copy(a, adminShell)
+  for (const a of ['/admin', '/admin/login', '/admin/rasi-palan', '/admin/panchangam', '/admin/blogs', '/admin/blogs/new', '/admin/videos', '/admin/consultation', '/admin/inquiries', '/admin/ai-jothidar', '/admin/settings']) copy(a, adminShell)
 }
 
 const today = new Date().toISOString().slice(0, 10)

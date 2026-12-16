@@ -13,6 +13,7 @@ const NAV = [
   { to: '/blog', label: 'கட்டுரைகள்' },
   { to: '/videos', label: 'வீடியோக்கள்' },
   { to: '/consultation', label: 'ஆலோசனை' },
+  { to: '/ai-jothidar', label: 'AI ஜோதிடர்' },
   { to: '/contact', label: 'தொடர்பு' },
 ]
 
@@ -189,6 +190,7 @@ export function Footer() {
             <li><Link to="/blog">கட்டுரைகள்</Link></li>
             <li><Link to="/videos">வீடியோக்கள்</Link></li>
             <li><Link to="/consultation">ஆலோசனை</Link></li>
+            <li><Link to="/ai-jothidar">AI ஜோதிடர்</Link></li>
           </ul>
         </div>
         <div>
