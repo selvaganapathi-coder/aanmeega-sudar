@@ -1,7 +1,6 @@
 /**
  * Business details shown on every page (header, footer, Contact, Pricing and the policy pages).
- * Edit this one file to change them. Values in [SQUARE BRACKETS] are placeholders still to be
- * supplied by the business owner.
+ * Edit this one file to change them. No postal address is published (owner's decision, 16 Dec 2026).
  *
  * Do NOT add a GST number (the business is not GST-registered), a UPI ID or a payment link here.
  */
@@ -13,9 +12,8 @@ export const SITE = {
   businessName: 'Mokshitha Jothidam',
   businessNameTa: 'மோக்ஷிதா ஜோதிடம்',
   /** Registered legal name of the proprietor / entity. */
-  legalName: '[LEGAL NAME]',
-  /** Full postal address of the place of business. */
-  address: '[ADDRESS]',
+  legalName: 'Mokshitha Jothidam',
+  legalNameTa: 'மோக்ஷிதா ஜோதிடம்',
   email: 'selvaganapathi.consultant@gmail.com',
   /** Display phone (also the WhatsApp number). */
   phone: '+91 98949 58643',

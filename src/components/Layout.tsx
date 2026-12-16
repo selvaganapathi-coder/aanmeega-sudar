@@ -179,7 +179,6 @@ export function Footer() {
           <p>
             மின்னஞ்சல்: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           </p>
-          <p>முகவரி / Address: {SITE.address}</p>
         </div>
         <div>
           <h3>பக்கங்கள்</h3>
