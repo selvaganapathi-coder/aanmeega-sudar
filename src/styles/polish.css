@@ -161,3 +161,34 @@ body.nav-open{overflow:hidden}
   .float-utils{right:12px;bottom:12px}
   .wa-float{width:54px;height:54px}
 }
+
+/* Rasi palan social share buttons (WhatsApp, Instagram, Facebook) with designed image card. */
+.social-share{display:flex;flex-direction:column;gap:10px;padding-top:18px;margin-top:18px;border-top:1px solid var(--line)}
+.social-share-label{font-family:var(--ui);font-weight:700;color:var(--heading)}
+.social-share-btns{display:flex;flex-wrap:wrap;gap:10px}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;
+  border:2px solid #D4A017;color:#fff;font-family:var(--ui);font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 2px 6px rgba(60,10,10,.18);
+  transition:transform .15s ease,filter .15s ease}
+.share-btn svg{width:22px;height:22px;flex:none}
+.share-btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.share-btn:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}
+.share-btn:disabled{opacity:.7;cursor:progress}
+.share-wa{background:#1FA855}
+.share-ig{background:linear-gradient(135deg,#F58529 0%,#DD2A7B 50%,#8134AF 100%)}
+.share-fb{background:#1877F2}
+.share-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;max-width:min(92vw,560px);
+  background:#2A1A12;color:#FFF1D6;border:1px solid #D4A017;border-radius:14px;padding:12px 18px;font-family:var(--ui);font-weight:600;
+  font-size:15px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center}
+.rasi-grid-item{display:flex;flex-direction:column;gap:8px}
+.rasi-grid-item .rasi-card{flex:1}
+.social-share.compact{padding:0;margin:0;border:0;align-items:center}
+.social-share.compact .social-share-btns{gap:8px;justify-content:center;flex-wrap:nowrap}
+.social-share.compact .share-btn{min-height:40px;width:40px;padding:0;border-width:1.5px}
+.social-share.compact .share-btn svg{width:20px;height:20px}
+@media (max-width:560px){.social-share:not(.compact) .social-share-btns{flex-wrap:nowrap}.social-share:not(.compact) .share-btn{flex:1 1 0;padding:10px 8px;font-size:15px;gap:6px}}
+@media (max-width:360px){.social-share:not(.compact) .share-btn{font-size:13.5px}.social-share:not(.compact) .share-btn svg{width:18px;height:18px}}
+.share-toast{top:84px;bottom:auto}
+.social-share-btns .share-btn{min-width:0}
+@media (max-width:560px){.social-share:not(.compact) .share-btn{white-space:nowrap;overflow:hidden}}
+@media (max-width:560px){.social-share:not(.compact) .share-btn{flex-direction:column;gap:2px;padding:8px 4px;font-size:14px;border-radius:18px}
+.social-share:not(.compact) .share-btn svg{width:22px;height:22px}}

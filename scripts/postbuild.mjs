@@ -58,6 +58,15 @@ function render(meta) {
   set(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${esc(meta.description)}" />`)
   set(/<meta property="og:type" content="[^"]*" \/>/, `<meta property="og:type" content="${meta.type || 'website'}" />`)
   set(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${esc(abs(meta.image))}" />\n    <meta property="og:url" content="${esc(abs(meta.path))}" />\n    <link rel="canonical" href="${esc(abs(meta.path))}" />`)
+  // Twitter cards fall back to og:* — add explicit title/description/image for rasi and other pages.
+  if (!/<meta name="twitter:title"/.test(html)) {
+    html = html.replace('<meta name="twitter:card" content="summary_large_image" />',
+      `<meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${esc(meta.title)}" />
+    <meta name="twitter:description" content="${esc(meta.description)}" />
+    <meta name="twitter:image" content="${esc(abs(meta.image))}" />`)
+  }
+  html = html.replace(/(<meta property="og:image" content="[^"]*" \/>)/, '$1\n    <meta property="og:image:alt" content="' + esc(meta.title) + '" />')
   set('<!--robots-->', NOINDEX ? '<meta name="robots" content="noindex, nofollow" />' : '')
   return html
 }
