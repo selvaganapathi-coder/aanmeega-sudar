@@ -25,11 +25,20 @@
 .aj-seg{display:flex;gap:16px}
 .aj-seg label{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--ink)}
 .aj-seg input{width:auto}
-.aj-place{position:relative}
-.aj-sugg{position:absolute;top:100%;left:0;right:0;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);max-height:300px;overflow:auto}
-.aj-sugg button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-family:var(--body);color:var(--ink);cursor:pointer}
+.aj-place{position:relative;display:grid;gap:6px}
+.aj-place>label{display:grid;font-family:var(--ui);font-weight:700;font-size:14px;color:var(--muted)}
+.aj-sugg{position:relative;z-index:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);max-height:300px;overflow:auto}
+.aj-sugg button{display:block;width:100%;min-height:56px;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-family:var(--body);font-size:19px;line-height:1.35;color:var(--ink);cursor:pointer}
+.aj-sugg-en{font-size:16px;color:var(--muted)}
 .aj-sugg button:hover,.aj-sugg button:focus{background:var(--chip)}
-.aj-sugg small{display:block;color:var(--muted);font-size:12px}
+.aj-sugg small{display:block;color:var(--muted);font-size:15.5px}
+.aj-picked{margin:2px 0 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--wa) 12%,var(--panel));color:var(--ink);font-size:17px}
+.aj-place-msg{margin:2px 0 0;font-size:16px}
+.aj-place-hint{margin:0;font-size:15px}
+.aj-linkbtn{justify-self:start;background:none;border:0;padding:8px 0;min-height:44px;font:inherit;font-size:16px;color:var(--teal-dark);text-decoration:underline;cursor:pointer}
+.aj-help{background:var(--chip);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:16.5px;line-height:1.5}
+.aj-help p{margin:0 0 8px}
+.aj-form label small.note{font-weight:400;font-size:14px}
 /* chart */
 .aj-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
 .aj-head h2{margin:0}

@@ -1,6 +1,6 @@
 // /ai-jothidar — AI ஜோதிடர்: birth details → exact Lahiri chart → paid Q&A in the owner's answer format,
 // Jathagam PDF, one-time services and subscription plans. Uses the site's layout, components and theme.
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Seo } from '../../components/Seo.tsx'
 import { DeepamDivider, PageHero, WaIcon } from '../../components/Decor.tsx'
@@ -108,26 +108,76 @@ type Place = [string, string, number, number, number, string]
 let placesCache: Promise<Place[]> | null = null
 const loadPlaces = () => (placesCache ??= fetch(AJ_CONFIG.placesUrl).then((r) => r.json() as Promise<Place[]>))
 
+// Indian states / union territories in Tamil, for plain-language place lists (display only).
+const STATE_TA: Record<string, string> = {
+  'Andaman and Nicobar': 'அந்தமான் நிக்கோபார்', 'Andhra Pradesh': 'ஆந்திரப் பிரதேசம்', 'Arunachal Pradesh': 'அருணாச்சலப் பிரதேசம்', Assam: 'அசாம்', Bihar: 'பீகார்', Chandigarh: 'சண்டிகர்',
+  Chhattisgarh: 'சத்தீஸ்கர்', 'Dadra and Nagar Haveli and Daman and Diu': 'தாத்ரா & நகர் ஹவேலி, தமன் & தியூ', Delhi: 'தில்லி', Goa: 'கோவா', Gujarat: 'குஜராத்', Haryana: 'ஹரியானா',
+  'Himachal Pradesh': 'இமாச்சலப் பிரதேசம்', 'Jammu and Kashmir': 'ஜம்மு காஷ்மீர்', Jharkhand: 'ஜார்கண்ட்', Karnataka: 'கர்நாடகா', Kerala: 'கேரளா', Ladakh: 'லடாக்', Lakshadweep: 'லட்சத்தீவு',
+  'Madhya Pradesh': 'மத்தியப் பிரதேசம்', Maharashtra: 'மகாராஷ்டிரா', Manipur: 'மணிப்பூர்', Meghalaya: 'மேகாலயா', Mizoram: 'மிசோரம்', Nagaland: 'நாகாலாந்து', Odisha: 'ஒடிசா', Puducherry: 'புதுச்சேரி',
+  Punjab: 'பஞ்சாப்', Rajasthan: 'ராஜஸ்தான்', Sikkim: 'சிக்கிம்', 'Tamil Nadu': 'தமிழ்நாடு', Telangana: 'தெலங்கானா', Tripura: 'திரிபுரா', 'Uttar Pradesh': 'உத்தரப் பிரதேசம்', Uttarakhand: 'உத்தரகண்ட்', 'West Bengal': 'மேற்கு வங்காளம்',
+}
+const stateTa = (s: string) => STATE_TA[s] || s
+// Saved place text stays exactly as before ("Madurai, Tamil Nadu") so stored profiles and the chart header do not change.
+const placeValue = (p: Place) => p[0] + (p[1] ? ', ' + p[1] : '')
+const placeConfirm = (p: Place) => (p[5] || p[0]) + (p[1] ? ', ' + stateTa(p[1]) : '')
+const normPlace = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
+interface Picked { lat: number; lon: number; tz: number; confirm: string }
+
 function BirthForm({ initial, onSave, onCancel }: { initial?: Profile; onSave: (p: Profile) => void; onCancel?: () => void }) {
   const [place, setPlace] = useState(initial?.place ?? '')
-  const [lat, setLat] = useState(initial ? String(initial.lat) : '')
-  const [lon, setLon] = useState(initial ? String(initial.lon) : '')
-  const [tz, setTz] = useState(initial ? String(initial.tz) : '5.5')
+  // Coordinates are kept silently. A saved profile starts with its own saved coordinates.
+  const [picked, setPicked] = useState<Picked | null>(initial ? { lat: initial.lat, lon: initial.lon, tz: initial.tz, confirm: initial.place } : null)
   const [hits, setHits] = useState<Place[]>([])
+  const [msg, setMsg] = useState('')
+  const [help, setHelp] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const seq = useRef(0)
+  // Saved profile being edited: also show its town in Tamil if the list knows it (display only; coordinates untouched).
+  useEffect(() => {
+    if (!initial) return
+    loadPlaces().then((list) => {
+      const m = list.find((p) => placeValue(p) === initial.place && p[2] === initial.lat && p[3] === initial.lon)
+      if (m) setPicked((cur) => (cur && cur.confirm === initial.place ? { ...cur, confirm: placeConfirm(m) } : cur))
+    }).catch(() => undefined)
+  }, [initial])
   const search = (q: string) => {
-    setPlace(q)
+    setPlace(q); setPicked(null); setMsg('')
+    const id = ++seq.current
     const t = q.trim().toLowerCase(); if (t.length < 2) { setHits([]); return }
     loadPlaces().then((list) => {
+      if (id !== seq.current) return
       const a = list.filter((p) => p[0].toLowerCase().startsWith(t) || (p[5] && p[5].startsWith(q.trim())))
       const b = a.length < 8 ? list.filter((p) => !a.includes(p) && (p[0].toLowerCase().includes(t) || (p[5] && p[5].includes(q.trim())))) : []
       setHits([...a, ...b].slice(0, 8))
     }).catch(() => setHits([]))
   }
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const choose = (p: Place) => {
+    seq.current++
+    setPlace(placeValue(p)); setPicked({ lat: p[2], lon: p[3], tz: 5.5, confirm: placeConfirm(p) }); setHits([]); setMsg(''); setHelp(false)
+  }
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
+    let use = picked
+    let placeText = place.trim()
+    if (!use) {
+      // Not tapped: accept only if the typed text is exactly one town (English or Tamil name); otherwise ask to tap it.
+      const t = normPlace(place); setBusy(true)
+      const list = await loadPlaces().catch(() => [] as Place[])
+      setBusy(false)
+      const exact = t ? list.filter((p) => normPlace(p[0]) === t || (p[5] && normPlace(p[5]) === t) || normPlace(placeValue(p)) === t) : []
+      const coords = new Set(exact.map((p) => p[2] + ',' + p[3]))
+      if (exact.length >= 1 && coords.size === 1) {
+        const p = exact[0]; use = { lat: p[2], lon: p[3], tz: 5.5, confirm: placeConfirm(p) }
+        setPlace(placeValue(p)); setPicked(use); setHits([]); placeText = placeValue(p)
+      } else {
+        setMsg(exact.length > 1 ? 'இந்தப் பெயரில் ஒன்றுக்கு மேற்பட்ட ஊர்கள் உள்ளன. பட்டியலில் இருந்து உங்கள் ஊரைத் தொட்டுத் தேர்ந்தெடுக்கவும்.' : 'பட்டியலில் இருந்து உங்கள் பிறந்த ஊரைத் தொட்டுத் தேர்ந்தெடுக்கவும். ஊர் பெயரைத் தட்டச்சு செய்தால் கீழே ஊர்களின் பட்டியல் வரும்.')
+        if (exact.length > 1) setHits(exact.slice(0, 8))
+        return
+      }
+    }
     const [y, m, d] = String(fd.get('date')).split('-').map(Number); const [hh, mm] = String(fd.get('time')).split(':').map(Number)
-    onSave({ id: initial?.id ?? 'p' + Date.now().toString(36), name: String(fd.get('name')).trim(), gender: fd.get('gender') === 'f' ? 'f' : 'm', y, m, d, hh, mm, tz: Number(tz), lat: Number(lat), lon: Number(lon), place: place.trim() })
+    onSave({ id: initial?.id ?? 'p' + Date.now().toString(36), name: String(fd.get('name')).trim(), gender: fd.get('gender') === 'f' ? 'f' : 'm', y, m, d, hh, mm, tz: use.tz, lat: use.lat, lon: use.lon, place: placeText })
   }
   return (
     <form className="palan-panel aj-form" onSubmit={submit} autoComplete="off">
@@ -135,23 +185,27 @@ function BirthForm({ initial, onSave, onCancel }: { initial?: Profile; onSave: (
       <label>பெயர் · Name<input name="name" required maxLength={40} defaultValue={initial?.name} placeholder="உதா: ரஞ்சனி" /></label>
       <div className="aj-seg"><label><input type="radio" name="gender" value="m" defaultChecked={initial?.gender !== 'f'} /> ஆண்</label><label><input type="radio" name="gender" value="f" defaultChecked={initial?.gender === 'f'} /> பெண்</label></div>
       <div className="aj-row">
-        <label>பிறந்த தேதி · Date<input type="date" name="date" required min="1900-01-01" max="2100-12-31" defaultValue={initial ? `${initial.y}-${String(initial.m).padStart(2, '0')}-${String(initial.d).padStart(2, '0')}` : ''} /></label>
-        <label>பிறந்த நேரம் · Time<input type="time" name="time" required defaultValue={initial ? `${String(initial.hh).padStart(2, '0')}:${String(initial.mm).padStart(2, '0')}` : ''} /></label>
+        <label>பிறந்த தேதி · Date<input type="date" name="date" required min="1900-01-01" max="2100-12-31" defaultValue={initial ? initial.y + '-' + String(initial.m).padStart(2, '0') + '-' + String(initial.d).padStart(2, '0') : ''} /></label>
+        <label>பிறந்த நேரம் · Time<input type="time" name="time" required defaultValue={initial ? String(initial.hh).padStart(2, '0') + ':' + String(initial.mm).padStart(2, '0') : ''} /></label>
       </div>
-      <label className="aj-place">பிறந்த ஊர் · Place
-        <input name="place" required value={place} onChange={(e) => search(e.target.value)} placeholder="ஊர் பெயர் (உதா: Madurai / மதுரை)" />
-        {hits.length > 0 && <div className="aj-sugg">{hits.map((p, i) => (
-          <button key={i} type="button" onClick={() => { setPlace(p[0] + (p[1] ? ', ' + p[1] : '')); setLat(String(p[2])); setLon(String(p[3])); setTz('5.5'); setHits([]) }}>
-            <b>{p[0]}</b> {p[5]} <small>{p[1]} · {p[2].toFixed(2)}, {p[3].toFixed(2)}</small>
+      <div className="aj-place">
+        <label htmlFor="aj-place-in">பிறந்த ஊர் · Place</label>
+        <input id="aj-place-in" name="place" required value={place} onChange={(e) => search(e.target.value)} placeholder="உதா: மதுரை / Madurai" autoComplete="off" />
+        {hits.length > 0 && <div className="aj-sugg" role="listbox" aria-label="ஊர்கள்">{hits.map((p, i) => (
+          <button key={i} type="button" role="option" aria-selected={false} onClick={() => choose(p)}>
+            <b>{p[5] || p[0]}</b>{p[5] && p[5] !== p[0] ? <span className="aj-sugg-en" lang="en"> {p[0]}</span> : null}
+            {p[1] && <small>{stateTa(p[1])}</small>}
           </button>))}</div>}
-      </label>
-      <div className="aj-row aj-row3">
-        <label>அட்சரேகை · Lat<input type="number" step="0.0001" min="-90" max="90" required value={lat} onChange={(e) => setLat(e.target.value)} /></label>
-        <label>தீர்க்கரேகை · Lon<input type="number" step="0.0001" min="-180" max="180" required value={lon} onChange={(e) => setLon(e.target.value)} /></label>
-        <label>நேர மண்டலம் (UTC+)<input type="number" step="0.25" min="-12" max="14" required value={tz} onChange={(e) => setTz(e.target.value)} /></label>
+        {picked && hits.length === 0 && <p className="aj-picked" data-testid="aj-picked">தேர்ந்தெடுத்த ஊர்: <b>{picked.confirm}</b> ✓</p>}
+        {msg && <p className="aj-warn aj-place-msg" role="alert" data-testid="aj-place-msg">{msg}</p>}
+        <p className="note aj-place-hint">ஊர் பெயரைத் தட்டச்சு செய்து, கீழே வரும் பட்டியலில் உங்கள் ஊரைத் தொடுங்கள்.</p>
+        <button type="button" className="aj-linkbtn" onClick={() => setHelp((h) => !h)} aria-expanded={help}>உங்கள் ஊர் பட்டியலில் இல்லையா?</button>
+        {help && <div className="aj-help" data-testid="aj-place-help-box">
+          <p>கவலை வேண்டாம். ஜாதகத்திற்கு அருகிலுள்ள பெரிய ஊர் போதும். உங்கள் ஊருக்கு அருகில் உள்ள பெரிய ஊரின் பெயரை மேலே தட்டச்சு செய்து, பட்டியலில் இருந்து அதைத் தொடுங்கள்.</p>
+          <button type="button" className="btn btn-secondary aj-sm" onClick={() => { setPlace(''); setPicked(null); setHits([]); setMsg(''); (document.getElementById('aj-place-in') as HTMLInputElement | null)?.focus() }}>மீண்டும் தேடு</button>
+        </div>}
       </div>
-      <p className="note">பட்டியலில் இல்லாத ஊருக்கு அட்சரேகை/தீர்க்கரேகையை நேரடியாக உள்ளிடலாம். இந்தியா = 5.5</p>
-      <div className="aj-actions"><button className="btn btn-primary" type="submit">ஜாதகம் கணி · Compute chart</button>{onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>ரத்து</button>}</div>
+      <div className="aj-actions"><button className="btn btn-primary" type="submit" disabled={busy}>ஜாதகம் கணி · Compute chart</button>{onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>ரத்து</button>}</div>
     </form>
   )
 }
@@ -391,7 +445,7 @@ function MyOrders({ backend, ready }: { backend: ReturnType<typeof getBackend>; 
   }, [backend, ready])
   return (
     <div className="palan-panel" id="aj-orders"><h3>என் ஆர்டர்கள்</h3>
-      {orders.length ? orders.map((o) => <div key={o.id} className="aj-order"><span>{itemTitle(o.itemId, plans)} · ₹{o.amount}<small>UTR {o.utr}</small></span><b className={`aj-st ${o.status}`}>{ST[o.status]}</b></div>) : <p className="note">இன்னும் ஆர்டர்கள் இல்லை</p>}
+      {orders.length ? orders.map((o) => <div key={o.id} className="aj-order"><span>{itemTitle(o.itemId, plans)} · ₹{o.amount}<small>ரசீது எண்: {o.utr}</small></span><b className={`aj-st ${o.status}`}>{ST[o.status]}</b></div>) : <p className="note">இன்னும் ஆர்டர்கள் இல்லை</p>}
     </div>
   )
 }
@@ -411,14 +465,14 @@ function BuySheet({ itemId, plans, backend, onClose }: { itemId: string; plans: 
         <button type="button" className="aj-x" onClick={onClose} aria-label="மூடு">✕</button>
         <h3>{title}</h3><div className="aj-amt">₹{price.toLocaleString('en-IN')}</div>
         {done ? <><p>நன்றி! உங்கள் கட்டணம் சரிபார்ப்பில் உள்ளது ⏳ — சரிபார்த்தவுடன் உங்கள் கணக்கில் சேர்க்கப்படும்.</p><button type="button" className="btn btn-primary" onClick={onClose}>சரி</button></> : <>
-          <ol className="aj-steps"><li>கீழே உள்ள இணைப்பில் ₹{price} செலுத்துங்கள் (பெயர்: {AJ_CONFIG.upiName}) அல்லது வாட்ஸ்அப்பில் கேளுங்கள்</li><li>பணம் செலுத்திய பின் வரும் UTR / Reference எண்ணை உள்ளிடுங்கள்</li><li>சரிபார்த்தவுடன் சேர்க்கப்படும்</li></ol>
+          <ol className="aj-steps"><li>கீழே உள்ள இணைப்பில் ₹{price} செலுத்துங்கள் (பெயர்: {AJ_CONFIG.upiName}) அல்லது வாட்ஸ்அப்பில் கேளுங்கள்</li><li>பணம் செலுத்திய பின் வரும் ரசீது எண்ணை (UTR) கீழே உள்ளிடுங்கள்</li><li>சரிபார்த்தவுடன் சேர்க்கப்படும்</li></ol>
           <div className="aj-actions">
             {upi && <a className="btn btn-primary" href={upi}>UPI · ₹{price}</a>}
             {AJ_CONFIG.razorpayMeUrl && <a className="btn btn-primary" href={AJ_CONFIG.razorpayMeUrl} target="_blank" rel="noopener">Razorpay · ₹{price}</a>}
             <a className="btn btn-wa" href={whatsappLink(`வணக்கம் ${SITE.businessName}. AI ஜோதிடர் — "${title}" (₹${price}) வாங்க விரும்புகிறேன்.`)} target="_blank" rel="noopener"><WaIcon /> வாட்ஸ்அப்</a>
           </div>
           <form className="aj-form" onSubmit={submit}>
-            <label>UTR / Reference<input name="utr" required minLength={6} maxLength={40} pattern="[A-Za-z0-9\-]{6,40}" placeholder="e.g. 412345678901" /></label>
+            <label>பணம் செலுத்திய பின் வந்த எண் (UTR / Reference)<input name="utr" required minLength={6} maxLength={40} pattern="[A-Za-z0-9\-]{6,40}" placeholder="உதா: 412345678901" /><small className="note">பணம் அனுப்பிய பிறகு உங்கள் செயலியில் (GPay / PhonePe / வங்கி) தெரியும் ரசீது எண். தெரியாவிட்டால் வாட்ஸ்அப்பில் கேளுங்கள்.</small></label>
             <label>வாட்ஸ்அப் எண் · WhatsApp<input name="phone" required inputMode="tel" pattern="[0-9+\s]{10,15}" placeholder="98XXXXXXXX" /></label>
             {needs && <label>இருவரின் பிறப்பு விவரங்கள்<textarea name="note" rows={3} maxLength={500} /></label>}
             {err && <p className="aj-warn">{err}</p>}
@@ -438,7 +492,7 @@ function AccountView({ backend, account, usage, plans, ready, refresh }: { backe
         {backend.isGuest() ? <><p className="note">நீங்கள் விருந்தினராக உள்ளீர்கள். கேள்விகளும் திட்டங்களும் இழக்காமல் இருக்க Google மூலம் உள்நுழையுங்கள்.</p>
           <button type="button" className="btn btn-secondary" disabled={!ready} onClick={() => backend.signInGoogle().catch((e: Error) => setErr(e.message))}>Google மூலம் உள்நுழை</button></> : <><p><b>{backend.email()}</b></p><button type="button" className="btn btn-ghost" onClick={() => backend.signOut().then(refresh)}>வெளியேறு</button></>}
         {err && <p className="aj-warn">{err}</p>}
-        <p className="note">ID: <code>{backend.uid()}</code></p>
+        <p className="note">உங்கள் கணக்கு எண்: <code>{backend.uid()}</code></p>
       </div>
       <div className="palan-panel"><h3>கேள்விகள் & திட்டம்</h3>
         <p>{act.length ? act.map((p) => `${p.nameTa} (${fmtDate(account.subs[p.id].expiresAt)} வரை)`).join(', ') : 'செயலில் உள்ள திட்டம் இல்லை (இலவச முறை)'}</p>
