@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SITE, whatsappLink } from '../config/site.ts'
 import { CONTENT_MODE } from '../content/index.ts'
 import { Toranam, WaIcon } from './Decor.tsx'
+import { OwnerHighlight } from './OwnerHighlight.tsx'
 import { useContent } from '../lib/useContent.ts'
 import { formatTaLong, todayIST } from '../lib/dates.ts'
 
@@ -210,6 +211,7 @@ export function Footer() {
           )}
         </div>
       </div>
+      <div className="wrap"><OwnerHighlight className="owner-highlight-footer" /></div>
       <p className="tiny">
         © {new Date().getFullYear()} {SITE.businessName} · {SITE.brandTa} · {SITE.businessNameTa}
       </p>

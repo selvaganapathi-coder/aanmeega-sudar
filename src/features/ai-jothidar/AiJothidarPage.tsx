@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useSearchParams } from 'react-router-dom'
 import { Seo } from '../../components/Seo.tsx'
 import { DeepamDivider, PageHero, WaIcon } from '../../components/Decor.tsx'
+import { OwnerHighlight } from '../../components/OwnerHighlight.tsx'
 import { SITE, whatsappLink } from '../../config/site.ts'
 import { computeChart, currentPeriods, fmtDate, fmtDeg, type BirthInput, type Chart } from './astro/core.ts'
 import { PLANETS, PLANET_TA, RASI_TA, NAK_TA, DASA_TA, type PlanetKey } from './astro/names.ts'
@@ -382,6 +383,7 @@ function Plans({ plans, account, chart, onBuy, now }: { plans: PlansConfig; acco
   const pan = panchangLines(panchangAt(now), 'ta')
   return (
     <div className="aj-plans">
+      <OwnerHighlight razorpayNote className="aj-owner" />
       <div className="section-head"><p className="kicker">சந்தா · Subscription</p><h2>மாதாந்திர திட்டங்கள்</h2><p className="lead">தினசரி AI கேள்விகள் இரவு 12 மணிக்கு (IST) புதுப்பிக்கப்படும்; பயன்படுத்தாத கேள்விகள் அடுத்த நாளுக்குச் சேராது. தனியாக வாங்கிய கேள்விகள் கூடுதலாகச் சேரும்.</p></div>
       <div className="price-grid aj-plan-grid">
         {plans.plans.filter((p) => p.active).map((p) => {
@@ -463,7 +465,7 @@ function BuySheet({ itemId, plans, backend, onClose }: { itemId: string; plans: 
     <div className="aj-modal-wrap" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="aj-modal" role="dialog" aria-modal="true" aria-label={title}>
         <button type="button" className="aj-x" onClick={onClose} aria-label="மூடு">✕</button>
-        <h3>{title}</h3><div className="aj-amt">₹{price.toLocaleString('en-IN')}</div>
+        <h3>{title}</h3><OwnerHighlight razorpayNote className="aj-owner aj-owner-modal" /><div className="aj-amt">₹{price.toLocaleString('en-IN')}</div>
         {done ? <><p>நன்றி! உங்கள் கட்டணம் சரிபார்ப்பில் உள்ளது ⏳ — சரிபார்த்தவுடன் உங்கள் கணக்கில் சேர்க்கப்படும்.</p><button type="button" className="btn btn-primary" onClick={onClose}>சரி</button></> : <>
           <ol className="aj-steps"><li>கீழே உள்ள இணைப்பில் ₹{price} செலுத்துங்கள் (பெயர்: {AJ_CONFIG.upiName}) அல்லது வாட்ஸ்அப்பில் கேளுங்கள்</li><li>பணம் செலுத்திய பின் வரும் ரசீது எண்ணை (UTR) கீழே உள்ளிடுங்கள்</li><li>சரிபார்த்தவுடன் சேர்க்கப்படும்</li></ol>
           <div className="aj-actions">
