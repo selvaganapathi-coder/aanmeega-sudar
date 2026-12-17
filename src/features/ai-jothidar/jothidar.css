@@ -140,3 +140,20 @@
 .aj-disclaimer { margin: 0.6rem 0 0; font-size: 0.82rem; line-height: 1.5; color: var(--muted, #6b5b4b); background: rgba(255, 244, 214, 0.6); border-left: 3px solid #d9a441; padding: 0.5rem 0.7rem; border-radius: 6px; }
 .aj-owner{margin:0 auto 18px;max-width:640px}
 .aj-owner-modal{margin:4px 0 12px}
+.aj-freenote{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--wa) 12%,var(--panel));font-size:16px}
+.aj-trialover p{margin:0 0 8px}
+.aj-trialplans{display:grid;gap:8px;margin:6px 0 10px}
+.aj-trialplan{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:56px;text-align:left;padding:10px 14px;border:1px solid var(--gold);border-radius:12px;background:var(--chip);font:inherit;font-size:17px;color:var(--ink);cursor:pointer}
+.aj-trialplan.pop{border-width:2px;background:color-mix(in srgb,var(--gold) 22%,var(--panel))}
+.aj-trialplan small{display:block;color:var(--muted);font-size:14.5px}
+.aj-trialgo{font-weight:800;color:var(--red);white-space:nowrap}
+.aj-inline{display:inline;min-height:0;padding:0 2px}
+.aj-auto{border:2px solid var(--gold);border-radius:14px;padding:12px 14px;margin:0 0 14px;background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+.aj-auto-head{font-family:var(--display);font-weight:800;font-size:19px;color:var(--heading);margin:0 0 6px}
+.aj-auto-head small{font-family:var(--ui);font-size:13px;color:var(--wa);font-weight:700}
+.aj-auto-pts{margin:0 0 12px;padding-left:20px;font-size:16px;line-height:1.5}
+.aj-auto-btn{width:100%;font-size:18px;padding:14px 16px}
+.aj-manual{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
+.aj-manual summary{cursor:pointer;font-weight:700;color:var(--teal-dark);min-height:44px;display:flex;align-items:center;font-size:15.5px}
+.aj-manual[open] summary{margin-bottom:8px}
+.aj-cancel{margin-top:10px;border:1px solid var(--red-mid);color:var(--red-mid)}

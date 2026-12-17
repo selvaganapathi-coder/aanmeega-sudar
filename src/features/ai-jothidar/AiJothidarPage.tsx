@@ -15,7 +15,7 @@ import { LAGNA_TA, yearPalan } from './astro/palan.ts'
 import { southChartSVG } from './chartSvg.ts'
 import { AJ_GROUPS, AJ_MENU, ajItem } from './catalog.ts'
 import { AJ_CONFIG } from './config.ts'
-import { getBackend, hasUnlimited, itemPrice, itemTitle, unlockedIn, type Account, type Order, type QRow, type Usage } from './backend.ts'
+import { getBackend, hasUnlimited, itemPrice, itemTitle, unlockedIn, type Account, type AutoSub, type Order, type QRow, type Usage } from './backend.ts'
 import { generateAnswer } from './ai.ts'
 import { DEFAULT_PLANS, FESTIVAL_PARIHARA, activePlans, pdfAllowance, canSee, expiryNotice, goodDays, monthlyPalan, planItemId, todayPalan, type PlansConfig } from './subscriptions.ts'
 import './jothidar.css'
@@ -39,7 +39,7 @@ export default function AiJothidarPage() {
   const [activeId, setActiveId] = useState(() => localStorage.getItem('aj.active') || '')
   const [editing, setEditing] = useState(false)
   const [account, setAccount] = useState<Account>({ credits: 0, unlocks: {}, unlimitedUntil: 0, subs: {} })
-  const [usage, setUsage] = useState<Usage>({ dailyLimit: 0, usedToday: 0, credits: 0, unlimited: false, unlimitedPlan: false, pdfLeft: 0 })
+  const [usage, setUsage] = useState<Usage>({ dailyLimit: 0, usedToday: 0, credits: 0, unlimited: false, unlimitedPlan: false, pdfLeft: 0, freeLeft: 0, freeTotal: 2 })
   const [plans, setPlans] = useState<PlansConfig>(DEFAULT_PLANS)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
@@ -89,13 +89,13 @@ export default function AiJothidarPage() {
             <ChartView profiles={profiles} profile={profile} chart={chart} account={account} plans={plans} usage={usage} onPick={pick} onEdit={() => setEditing(true)} onNew={() => { setActiveId(''); setEditing(false); setProfiles((p) => p); go('chart', { new: '1' }) }} onBuy={setBuyId} onAsk={() => go('ask')} backend={backend} refresh={refresh} />
           ))}
           {tab === 'chart' && params.get('new') === '1' && profile && !editing && <BirthForm onSave={(p) => { saveProfile(p); go('chart') }} onCancel={() => go('chart')} />}
-          {tab === 'ask' && (profile && chart ? <Ask profile={profile} chart={chart} usage={usage} ready={ready} backend={backend} refresh={refresh} onBuy={setBuyId} onPlans={() => go('plans')} profiles={profiles} onPick={pick} /> : <EmptyChart onGo={() => go('chart')} />)}
+          {tab === 'ask' && (profile && chart ? <Ask profile={profile} chart={chart} usage={usage} plans={plans} ready={ready} backend={backend} refresh={refresh} onBuy={setBuyId} onPlans={() => go('plans')} profiles={profiles} onPick={pick} /> : <EmptyChart onGo={() => go('chart')} />)}
           {tab === 'plans' && <Plans plans={plans} account={account} chart={chart} onBuy={setBuyId} now={now} />}
           {tab === 'services' && <Services onBuy={setBuyId} backend={backend} ready={ready} />}
           {tab === 'account' && <AccountView backend={backend} account={account} usage={usage} plans={plans} ready={ready} refresh={refresh} />}
         </div>
       </section>
-      {buyId && <BuySheet itemId={buyId} plans={plans} backend={backend} onClose={() => setBuyId(null)} />}
+      {buyId && <BuySheet itemId={buyId} plans={plans} backend={backend} onClose={() => setBuyId(null)} onPaid={() => { void refresh() }} />}
     </>
   )
 }
@@ -304,12 +304,12 @@ function AnswerCard({ doc, text }: { doc: AnswerDoc; text: string }) {
   )
 }
 interface Item { q: QRow; doc?: AnswerDoc; text?: string }
-function Ask(props: { profile: Profile; chart: Chart; usage: Usage; ready: boolean; backend: ReturnType<typeof getBackend>; refresh: () => Promise<void>; onBuy: (id: string) => void; onPlans: () => void; profiles: Profile[]; onPick: (id: string) => void }) {
+function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: PlansConfig; ready: boolean; backend: ReturnType<typeof getBackend>; refresh: () => Promise<void>; onBuy: (id: string) => void; onPlans: () => void; profiles: Profile[]; onPick: (id: string) => void }) {
   const { profile, chart, usage, backend } = props
   const [items, setItems] = useState<Item[]>([])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ kind: 'warn' | 'limit'; text: string } | null>(null)
+  const [msg, setMsg] = useState<{ kind: 'warn' | 'limit' | 'trial'; text: string } | null>(null)
   const [lang, setLang] = useState<'ta' | 'en'>('ta')
   useEffect(() => {
     if (!props.ready) return
@@ -318,6 +318,7 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; ready: boole
     return () => { alive = false }
   }, [backend, props.ready])
   const left = Math.max(0, usage.dailyLimit - usage.usedToday)
+  const noPlan = !usage.unlimited && !usage.unlimitedPlan && usage.dailyLimit === 0
   const ask = async (e: FormEvent) => {
     e.preventDefault()
     const text = q.trim(); if (text.length < 4 || busy) return
@@ -334,7 +335,7 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; ready: boole
       setQ(''); await props.refresh()
     } catch (err) {
       const m = String((err as Error).message)
-      if (/limit|no-credits/i.test(m)) setMsg({ kind: 'limit', text: 'இன்றைய கேள்விகள் முடிந்துவிட்டன.' })
+      if (/limit|no-credits/i.test(m)) setMsg(noPlan ? { kind: 'trial', text: /network/i.test(m) ? 'இந்த இணைய இணைப்பில் இன்றைய இலவச கேள்விகள் முடிந்துவிட்டன. தொடர்ந்து கேள்வி கேட்க, கீழே உள்ள மாதச் சந்தாவில் சேருங்கள்.' : 'உங்கள் ' + usage.freeTotal + ' இலவச கேள்விகளும் முடிந்துவிட்டன. தொடர்ந்து கேள்வி கேட்க, கீழே உள்ள மாதச் சந்தாவில் சேருங்கள்.' } : { kind: 'limit', text: 'இன்றைய கேள்விகள் முடிந்துவிட்டன.' })
       else setMsg({ kind: 'warn', text: 'பிழை ஏற்பட்டது; மீண்டும் முயற்சிக்கவும். (' + m + ')' })
     } finally { setBusy(false) }
   }
@@ -344,7 +345,7 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; ready: boole
       <div className="palan-panel aj-askbar">
         <label>ஜாதகம் <select value={profile.id} onChange={(e) => props.onPick(e.target.value)}>{props.profiles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
         <span className="aj-quota" data-testid="aj-quota">
-          {usage.unlimited || usage.unlimitedPlan ? 'வரம்பற்ற கேள்விகள்' : usage.dailyLimit > 0 ? `இன்று மீதம்: ${left}/${usage.dailyLimit} கேள்விகள்` : 'சந்தா இல்லை'}
+          {usage.unlimited || usage.unlimitedPlan ? 'வரம்பற்ற கேள்விகள்' : usage.dailyLimit > 0 ? `இன்று மீதம்: ${left}/${usage.dailyLimit} கேள்விகள்` : usage.freeLeft > 0 ? `இலவச கேள்விகள்: ${usage.freeLeft} மீதம்` : 'இலவச கேள்விகள் முடிந்தன · சந்தா இல்லை'}
           {usage.credits > 0 && <> · கூடுதல் கிரெடிட்: {usage.credits}</>}
         </span>
         <label className="aj-lang">பதில் மொழி <select value={lang} onChange={(e) => setLang(e.target.value as 'ta' | 'en')}><option value="ta">தமிழ்</option><option value="en">English</option></select></label>
@@ -358,17 +359,35 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; ready: boole
           </div>
         ))}
         {busy && <div className="aj-bot aj-typing">🪔 ஜாதகத்தை ஆராய்கிறேன்…</div>}
-        {msg && (msg.kind === 'warn' ? <div className="aj-bot aj-warnmsg">{msg.text}</div> : (
+        {msg && msg.kind === 'trial' && <TrialOver text={msg.text} plans={props.plans} onBuy={props.onBuy} />}
+        {msg && msg.kind !== 'trial' && (msg.kind === 'warn' ? <div className="aj-bot aj-warnmsg">{msg.text}</div> : (
           <div className="aj-bot aj-warnmsg aj-limit">{msg.text} தொடர:
             <div className="aj-actions"><button type="button" className="btn btn-primary aj-sm" onClick={() => props.onBuy('q1')}>ஒரு கேள்வி ₹{ajItem('q1')?.price}</button><button type="button" className="btn btn-secondary aj-sm" onClick={props.onPlans}>திட்டத்தை மேம்படுத்து</button></div>
           </div>))}
       </div>
+      {noPlan && usage.freeLeft > 0 && !msg && <p className="aj-freenote" data-testid="aj-free-note">🎁 முதல் {usage.freeTotal} கேள்விகள் இலவசம். இப்போது <b>{usage.freeLeft}</b> இலவச கேள்வி{usage.freeLeft > 1 ? 'கள்' : ''} மீதம் உள்ளன.</p>}
       <div className="aj-chips">{chips.map((c) => <button key={c} type="button" onClick={() => setQ(c)}>{c}</button>)}</div>
       <form className="aj-askform" onSubmit={ask}>
         <textarea value={q} onChange={(e) => setQ(e.target.value)} rows={2} maxLength={500} placeholder="உங்கள் கேள்வியை எழுதுங்கள்…" aria-label="கேள்வி" />
         <button className="btn btn-primary" disabled={busy || !props.ready} type="submit">கேள்</button>
       </form>
       <p className="aj-disclaimer" data-testid="aj-disclaimer">⚠️ AI ஜோதிடர் பதில்கள், மென்பொருள் கணித்த உங்கள் ஜாதகத்தின் அடிப்படையில் Google Gemini AI உதவியுடன் எழுதப்படும் ஜோதிட வழிகாட்டல் மட்டுமே — உத்தரவாதம் அல்ல. உடல்நலம், சட்டம், பண முதலீடு போன்ற முடிவுகளுக்கு உரிய நிபுணரை அணுகவும். / AI answers are astrological guidance only, not a guarantee.</p>
+    </div>
+  )
+}
+
+/** Shown when the free questions are used up: the monthly plans, right inside the chat. */
+function TrialOver({ text, plans, onBuy }: { text: string; plans: PlansConfig; onBuy: (id: string) => void }) {
+  return (
+    <div className="aj-bot aj-warnmsg aj-limit aj-trialover" data-testid="aj-trial-over">
+      <p><b>{text}</b></p>
+      <div className="aj-trialplans">
+        {plans.plans.filter((p) => p.active).map((p) => (
+          <button key={p.id} type="button" className={'aj-trialplan' + (p.popular ? ' pop' : '')} onClick={() => onBuy(planItemId(p.id))}>
+            <span><b>{p.nameTa}</b><small>மாதம் ₹{p.price.toLocaleString('en-IN')} · தானாகப் புதுப்பிக்கப்படும்</small></span><span className="aj-trialgo">சேர ›</span>
+          </button>))}
+      </div>
+      <p className="note">ஒரே ஒரு கேள்வி மட்டும் வேண்டுமா? <button type="button" className="aj-linkbtn aj-inline" onClick={() => onBuy('q1')}>ஒரு கேள்வி ₹{ajItem('q1')?.price}</button></p>
     </div>
   )
 }
@@ -384,7 +403,7 @@ function Plans({ plans, account, chart, onBuy, now }: { plans: PlansConfig; acco
   return (
     <div className="aj-plans">
       <OwnerHighlight razorpayNote className="aj-owner" />
-      <div className="section-head"><p className="kicker">சந்தா · Subscription</p><h2>மாதாந்திர திட்டங்கள்</h2><p className="lead">தினசரி AI கேள்விகள் இரவு 12 மணிக்கு (IST) புதுப்பிக்கப்படும்; பயன்படுத்தாத கேள்விகள் அடுத்த நாளுக்குச் சேராது. தனியாக வாங்கிய கேள்விகள் கூடுதலாகச் சேரும்.</p></div>
+      <div className="section-head"><p className="kicker">சந்தா · Subscription</p><h2>மாதாந்திர திட்டங்கள்</h2><p className="lead">முதல் 2 கேள்விகள் இலவசம். அதன் பிறகு மாதச் சந்தா — ஒவ்வொரு மாதமும் தானாகப் புதுப்பிக்கப்படும்; எப்போது வேண்டுமானாலும் ரத்து செய்யலாம். தினசரி கேள்விகள் இரவு 12 மணிக்கு புதுப்பிக்கப்படும்; பயன்படுத்தாத கேள்விகள் அடுத்த நாளுக்குச் சேராது.</p></div>
       <div className="price-grid aj-plan-grid">
         {plans.plans.filter((p) => p.active).map((p) => {
           const mine = act.some((x) => x.id === p.id); const exp = account.subs?.[p.id]?.expiresAt
@@ -401,7 +420,7 @@ function Plans({ plans, account, chart, onBuy, now }: { plans: PlansConfig; acco
                   <li>உங்கள் ஜாதகப்படி தசா புக்தி, கோசாரம் அடிப்படையில் பதில்</li>
                 </ul>
                 {mine && exp ? <p className="aj-active">✓ செயலில் · {fmtDate(exp)} வரை</p> : null}
-                <button type="button" className={`btn ${p.popular ? 'btn-primary' : 'btn-secondary'}`} onClick={() => onBuy(planItemId(p.id))}>{mine ? 'புதுப்பிக்க · Renew' : 'சேர · Subscribe'}</button>
+                <button type="button" className={`btn ${p.popular ? 'btn-primary' : 'btn-secondary'}`} onClick={() => onBuy(planItemId(p.id))}>{mine ? 'புதுப்பிக்க · Renew' : 'மாதச் சந்தாவில் சேர · Subscribe'}</button>
               </div>
             </article>
           )
@@ -452,9 +471,48 @@ function MyOrders({ backend, ready }: { backend: ReturnType<typeof getBackend>; 
   )
 }
 
-function BuySheet({ itemId, plans, backend, onClose }: { itemId: string; plans: PlansConfig; backend: ReturnType<typeof getBackend>; onClose: () => void }) {
+const AUTO_ERR: Record<string, string> = {
+  already_active: 'உங்களுக்கு ஏற்கனவே ஒரு மாதச் சந்தா செயலில் உள்ளது. வேறு திட்டத்துக்கு மாற, முதலில் "என் கணக்கு" பகுதியில் பழைய சந்தாவை ரத்து செய்யுங்கள்.',
+  too_many: 'இன்று பல முறை முயற்சித்துவிட்டீர்கள். நாளை முயற்சிக்கவும் அல்லது வாட்ஸ்அப்பில் கேளுங்கள்.',
+}
+let rzpScript: Promise<void> | null = null
+const loadRazorpay = () => (rzpScript ??= new Promise<void>((res, rej) => {
+  if ((window as unknown as { Razorpay?: unknown }).Razorpay) { res(); return }
+  const el = document.createElement('script'); el.src = 'https://checkout.razorpay.com/v1/checkout.js'; el.async = true
+  el.onload = () => res(); el.onerror = () => { rzpScript = null; rej(new Error('checkout_load')) }; document.head.appendChild(el)
+}))
+type RzpResp = { razorpay_payment_id: string; razorpay_subscription_id: string; razorpay_signature: string }
+type RzpCtor = new (o: Record<string, unknown>) => { open(): void; on(ev: string, f: () => void): void }
+
+function BuySheet({ itemId, plans, backend, onClose, onPaid }: { itemId: string; plans: PlansConfig; backend: ReturnType<typeof getBackend>; onClose: () => void; onPaid: () => void }) {
   const price = itemPrice(itemId, plans) ?? 0; const title = itemTitle(itemId, plans)
   const [done, setDone] = useState(false); const [err, setErr] = useState('')
+  const planId = itemId.startsWith('plan:') ? itemId.slice(5) : ''
+  const auto = planId && backend.autoPay ? backend.autoPay : null
+  const [autoState, setAutoState] = useState<'idle' | 'busy' | 'paid' | 'pending'>('idle'); const [autoErr, setAutoErr] = useState('')
+  const startAuto = async () => {
+    if (!auto) return
+    setAutoErr(''); setAutoState('busy')
+    try {
+      const st = await auto.start(planId)
+      await loadRazorpay()
+      const Rz = (window as unknown as { Razorpay: RzpCtor }).Razorpay
+      const rz = new Rz({
+        key: st.keyId, subscription_id: st.subscriptionId, name: SITE.businessName, description: title + ' · மாதம் ₹' + price,
+        theme: { color: '#8B0000' }, notes: { site_plan: planId },
+        handler: async (r: RzpResp) => {
+          try { await auto.verify(r); setAutoState('paid') } catch { setAutoState('pending') }
+          onPaid()
+        },
+        modal: { ondismiss: () => { setAutoState((s) => (s === 'busy' ? 'idle' : s)); setAutoErr((e) => e || 'பணம் செலுத்தப்படவில்லை. மீண்டும் முயற்சிக்கலாம்.') } },
+      })
+      rz.on('payment.failed', () => setAutoErr('பணம் செலுத்துவது தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும் அல்லது வேறு முறையைத் தேர்ந்தெடுக்கவும்.'))
+      rz.open()
+    } catch (x) {
+      setAutoState('idle')
+      setAutoErr(AUTO_ERR[(x as Error).message] ?? 'இப்போது சந்தாவைத் தொடங்க முடியவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும் அல்லது வாட்ஸ்அப்பில் கேளுங்கள்.')
+    }
+  }
   const needs = itemId === 'porutham' || itemId === 'couple'
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const fd = new FormData(e.currentTarget)
@@ -466,7 +524,19 @@ function BuySheet({ itemId, plans, backend, onClose }: { itemId: string; plans: 
       <div className="aj-modal" role="dialog" aria-modal="true" aria-label={title}>
         <button type="button" className="aj-x" onClick={onClose} aria-label="மூடு">✕</button>
         <h3>{title}</h3><OwnerHighlight razorpayNote className="aj-owner aj-owner-modal" /><div className="aj-amt">₹{price.toLocaleString('en-IN')}</div>
-        {done ? <><p>நன்றி! உங்கள் கட்டணம் சரிபார்ப்பில் உள்ளது ⏳ — சரிபார்த்தவுடன் உங்கள் கணக்கில் சேர்க்கப்படும்.</p><button type="button" className="btn btn-primary" onClick={onClose}>சரி</button></> : <>
+        {autoState === 'paid' || autoState === 'pending' ? <div data-testid="aj-auto-done"><p className="aj-active">{autoState === 'paid' ? 'நன்றி! உங்கள் மாதச் சந்தா தொடங்கியது ✓' : 'நன்றி! பணம் பெறப்பட்டது. சில நிமிடங்களில் உங்கள் சந்தா செயல்படும் ⏳'}</p><p>ஒவ்வொரு மாதமும் தானாகப் புதுப்பிக்கப்படும். ரத்து செய்ய: "என் கணக்கு" பகுதி.</p><button type="button" className="btn btn-primary" onClick={onClose}>சரி</button></div>
+        : done ? <><p>நன்றி! உங்கள் கட்டணம் சரிபார்ப்பில் உள்ளது ⏳ — சரிபார்த்தவுடன் உங்கள் கணக்கில் சேர்க்கப்படும்.</p><button type="button" className="btn btn-primary" onClick={onClose}>சரி</button></> : <>
+          {auto && <div className="aj-auto" data-testid="aj-auto">
+            <p className="aj-auto-head">தானியங்கி மாதச் சந்தா <small>(பரிந்துரைக்கப்படுகிறது)</small></p>
+            <ul className="aj-auto-pts">
+              <li>இப்போது ₹{price} — பிறகு ஒவ்வொரு மாதமும் அதே தேதியில் தானாக ₹{price} எடுக்கப்படும்.</li>
+              <li>UPI (GPay / PhonePe), கார்டு மூலம் செலுத்தலாம்.</li>
+              <li>எப்போது வேண்டுமானாலும் "என் கணக்கு" பகுதியில் ரத்து செய்யலாம். ரத்து செய்தாலும், பணம் கட்டிய மாதம் முடியும் வரை பயன்படுத்தலாம்.</li>
+            </ul>
+            <button type="button" className="btn btn-primary aj-auto-btn" data-testid="aj-autopay" disabled={autoState === 'busy'} onClick={startAuto}>{autoState === 'busy' ? 'காத்திருக்கவும்…' : `மாதச் சந்தா தொடங்கு · ₹${price}/மாதம்`}</button>
+            {autoErr && <p className="aj-warn" role="alert">{autoErr}</p>}
+          </div>}
+          {(() => { const manual = <>
           <ol className="aj-steps"><li>கீழே உள்ள இணைப்பில் ₹{price} செலுத்துங்கள் (பெயர்: {AJ_CONFIG.upiName}) அல்லது வாட்ஸ்அப்பில் கேளுங்கள்</li><li>பணம் செலுத்திய பின் வரும் ரசீது எண்ணை (UTR) கீழே உள்ளிடுங்கள்</li><li>சரிபார்த்தவுடன் சேர்க்கப்படும்</li></ol>
           <div className="aj-actions">
             {upi && <a className="btn btn-primary" href={upi}>UPI · ₹{price}</a>}
@@ -479,7 +549,8 @@ function BuySheet({ itemId, plans, backend, onClose }: { itemId: string; plans: 
             {needs && <label>இருவரின் பிறப்பு விவரங்கள்<textarea name="note" rows={3} maxLength={500} /></label>}
             {err && <p className="aj-warn">{err}</p>}
             <button className="btn btn-primary" type="submit">சமர்ப்பி · Submit</button>
-          </form></>}
+          </form></>
+          return auto ? <details className="aj-manual" data-testid="aj-manual"><summary>வேறு வழி: பணம் அனுப்பி ரசீது எண் கொடுக்க (ஒரு மாதம் மட்டும், தானாகப் புதுப்பிக்காது)</summary>{manual}</details> : manual })()}</>}
       </div>
     </div>
   )
@@ -499,9 +570,42 @@ function AccountView({ backend, account, usage, plans, ready, refresh }: { backe
       <div className="palan-panel"><h3>கேள்விகள் & திட்டம்</h3>
         <p>{act.length ? act.map((p) => `${p.nameTa} (${fmtDate(account.subs[p.id].expiresAt)} வரை)`).join(', ') : 'செயலில் உள்ள திட்டம் இல்லை (இலவச முறை)'}</p>
         <p>{usage.unlimited || usage.unlimitedPlan ? 'வரம்பற்ற கேள்விகள்' : usage.dailyLimit ? `இன்று மீதம்: ${Math.max(0, usage.dailyLimit - usage.usedToday)}/${usage.dailyLimit} கேள்விகள்` : ''} · கூடுதல் கிரெடிட்: {account.credits}{hasUnlimited(account) ? ' · வரம்பற்ற (அழைப்புத் தொகுப்பு)' : ''}</p>
+        {usage.dailyLimit === 0 && !usage.unlimited && <p>இலவச கேள்விகள்: {usage.freeLeft} / {usage.freeTotal} மீதம்</p>}
         <p className="note">திறக்கப்பட்டவை: {Object.keys(account.unlocks).filter((k) => unlockedIn(account, k)).join(', ') || '—'}{usage.pdfLeft ? ` · இந்த மாத PDF: ${usage.pdfLeft}` : ''}</p>
       </div>
+      {backend.autoPay && <div style={{ gridColumn: '1 / -1' }}><AutoSubs backend={backend} plans={plans} ready={ready} refresh={refresh} /></div>}
       <div style={{ gridColumn: '1 / -1' }}><MyOrders backend={backend} ready={ready} /></div>
+    </div>
+  )
+}
+
+const AUTO_ST: Record<string, string> = {
+  created: 'பணம் செலுத்தப்படவில்லை', authenticated: 'தொடங்குகிறது', active: 'செயலில் · ஒவ்வொரு மாதமும் தானாகப் புதுப்பிக்கப்படும்',
+  pending: 'இந்த மாதக் கட்டணம் வரவில்லை · மீண்டும் முயற்சிக்கப்படும்', halted: 'நிறுத்தப்பட்டது (கட்டணம் வரவில்லை)', paused: 'இடைநிறுத்தப்பட்டது',
+  cancelled: 'ரத்து செய்யப்பட்டது', completed: 'முடிந்தது',
+}
+const LIVE = ['authenticated', 'active', 'pending']
+function AutoSubs({ backend, plans, ready, refresh }: { backend: ReturnType<typeof getBackend>; plans: PlansConfig; ready: boolean; refresh: () => Promise<void> }) {
+  const [subs, setSubs] = useState<AutoSub[]>([]); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState('')
+  const load = useCallback(() => { if (backend.autoPay) backend.autoPay.list().then(setSubs).catch(() => undefined) }, [backend])
+  useEffect(() => { if (ready) load() }, [ready, load])
+  const shown = subs.filter((x) => x.status !== 'created')
+  const canCancel = shown.some((x) => LIVE.includes(x.status) && !x.cancelAtCycleEnd)
+  const name = (id: string) => plans.plans.find((p) => p.id === id)?.nameTa ?? id
+  const cancel = async () => {
+    if (!backend.autoPay || !window.confirm('மாதச் சந்தாவை ரத்து செய்யவா? இனி தானாகப் பணம் எடுக்கப்படாது. பணம் கட்டிய காலம் முடியும் வரை தொடர்ந்து பயன்படுத்தலாம்.')) return
+    setBusy(true); setMsg('')
+    try { await backend.autoPay.cancel(); setMsg('சந்தா ரத்து செய்யப்பட்டது. பணம் கட்டிய காலம் முடியும் வரை பயன்படுத்தலாம்.'); load(); await refresh() } catch { setMsg('ரத்து செய்ய முடியவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும் அல்லது வாட்ஸ்அப்பில் கேளுங்கள்.') } finally { setBusy(false) }
+  }
+  return (
+    <div className="palan-panel" data-testid="aj-autosubs"><h3>தானியங்கி மாதச் சந்தா</h3>
+      {shown.length ? shown.map((x) => (
+        <div key={x.id} className="aj-order">
+          <span>{name(x.plan)}<small>{x.cancelAtCycleEnd || x.status === 'cancelled' ? (x.currentEnd ? `${fmtDate(x.currentEnd)} வரை பயன்படுத்தலாம்` : '') : x.chargeAt ? `அடுத்த கட்டணம்: ${fmtDate(x.chargeAt)}` : ''}</small></span>
+          <b className={'aj-st ' + (LIVE.includes(x.status) && !x.cancelAtCycleEnd ? 'approved' : 'pending')}>{x.cancelAtCycleEnd && x.status !== 'cancelled' ? 'ரத்து செய்யப்பட்டது (காலம் முடியும் வரை செயலில்)' : AUTO_ST[x.status] ?? x.status}</b>
+        </div>)) : <p className="note">தானியங்கி சந்தா இல்லை. "சந்தா திட்டங்கள்" பகுதியில் சேரலாம்.</p>}
+      {canCancel && <button type="button" className="btn btn-ghost aj-cancel" data-testid="aj-cancel-sub" disabled={busy} onClick={cancel}>சந்தாவை ரத்து செய் · Cancel subscription</button>}
+      {msg && <p className="aj-active" role="status">{msg}</p>}
     </div>
   )
 }

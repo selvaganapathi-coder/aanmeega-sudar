@@ -8,13 +8,26 @@ import { ajItem, type Grant } from './catalog.ts'
 import { DEFAULT_PLANS, activate, dailyLimit, isUnlimitedPlan, istDayStart, monthlyCreditsDue, pdfAllowance, pdfPeriodStart, validatePlans, type PlansConfig, type Subs } from './subscriptions.ts'
 
 export interface Account { credits: number; unlocks: Record<string, number | boolean>; unlimitedUntil: number; subs: Subs }
-export interface Usage { dailyLimit: number; usedToday: number; credits: number; unlimited: boolean; unlimitedPlan: boolean; pdfLeft: number }
+export interface Usage { dailyLimit: number; usedToday: number; credits: number; unlimited: boolean; unlimitedPlan: boolean; pdfLeft: number; freeLeft: number; freeTotal: number }
+/** Razorpay automatic monthly subscription (rows written only by the server). */
+export interface AutoSub { id: string; plan: string; status: string; paidCount: number; currentEnd: number; chargeAt: number; cancelAtCycleEnd: boolean; createdAt: number }
+export interface AutoStart { subscriptionId: string; keyId: string; amount: number }
+export interface AutoPayApi {
+  /** Server creates (or reuses) an unpaid Razorpay subscription for the site plan; price comes from the server. */
+  start(plan: string): Promise<AutoStart>
+  /** Server verifies the Checkout signature and the payment, then activates the plan. */
+  verify(r: { razorpay_payment_id: string; razorpay_subscription_id: string; razorpay_signature: string }): Promise<void>
+  /** Cancels the caller's own subscription at the end of the paid period. */
+  cancel(): Promise<number>
+  list(): Promise<AutoSub[]>
+}
+export const FREE_QUESTIONS = 2
 export type OrderStatus = 'pending' | 'approved' | 'rejected'
 export interface Order { id: string; userId: string; email: string; itemId: string; amount: number; utr: string; phone: string; note: string; status: OrderStatus; delivered: boolean; createdAt: string }
 export interface QRow { id: string; userId: string; profileName: string; question: string; lang: string; topic: string; status: string; answerText?: string; answer?: string; engine?: string; createdAt: string }
 export interface AnswerLog { question: string; topic: string; lang: string; profileName: string; chartFacts: unknown; body: unknown; model: string; removedSentences: number; aiError: string | null }
 export interface Subscriber { userId: string; email: string; plan: string; startedAt: number; expiresAt: number }
-export interface Reserved { qid: string; source: 'daily' | 'credit' | 'unlimited'; aiAllowed: boolean }
+export interface Reserved { qid: string; source: 'daily' | 'credit' | 'unlimited' | 'trial'; aiAllowed: boolean }
 
 export interface Backend {
   mode: 'local' | 'supabase'
@@ -38,6 +51,8 @@ export interface Backend {
   /** True if a Jathagam PDF may be generated now: one-time Jathagam unlock, or the plan's monthly PDF allowance (consumed). */
   usePdf(): Promise<boolean>
   invokeAi?(qid: string, system: string, user: string): Promise<string>
+  /** Automatic monthly subscriptions (Supabase mode only). */
+  autoPay?: AutoPayApi
 }
 export interface AdminBackend {
   orders(status: OrderStatus): Promise<Order[]>
@@ -68,7 +83,7 @@ export function applyGrant(a: Account, g: Grant, now = Date.now()): Account {
 // ---------------- local (sample) mode ----------------
 const LK = 'aj.local.v2'
 type LogRow = AnswerLog & { id: string; uid: string; engine: string; answerText: string; createdAt: string }
-interface LocalDb { uid: string; account: Account; orders: Order[]; questions: (QRow & { source?: string })[]; answers: LogRow[]; plans: PlansConfig; pdfs?: number[] }
+interface LocalDb { uid: string; account: Account; orders: Order[]; questions: (QRow & { source?: string })[]; answers: LogRow[]; plans: PlansConfig; pdfs?: number[]; freeUsed?: number }
 const fresh = (): LocalDb => ({ uid: 'local-' + Math.random().toString(36).slice(2, 10), account: { credits: 0, unlocks: {}, unlimitedUntil: 0, subs: {} }, orders: [], questions: [], answers: [], plans: structuredClone(DEFAULT_PLANS) })
 const loadLocal = (): LocalDb => {
   try { const d = JSON.parse(localStorage.getItem(LK) || 'null') as LocalDb | null; if (d) return d } catch { /* fresh */ }
@@ -109,7 +124,7 @@ export function createLocalBackend(): Backend & { admin: AdminBackend } {
     async usage() {
       const d = loadLocal()
       const ps = pdfPeriodStart(d.plans, d.account.subs)
-      return { dailyLimit: dailyLimit(d.plans, d.account.subs), usedToday: todayCount(d, (q) => q.source === 'daily'), credits: d.account.credits, unlimited: hasUnlimited(d.account), unlimitedPlan: isUnlimitedPlan(d.plans, d.account.subs), pdfLeft: Math.max(0, pdfAllowance(d.plans, d.account.subs) - (d.pdfs ?? []).filter((t) => t >= ps).length) }
+      return { dailyLimit: dailyLimit(d.plans, d.account.subs), usedToday: todayCount(d, (q) => q.source === 'daily'), credits: d.account.credits, unlimited: hasUnlimited(d.account), unlimitedPlan: isUnlimitedPlan(d.plans, d.account.subs), pdfLeft: Math.max(0, pdfAllowance(d.plans, d.account.subs) - (d.pdfs ?? []).filter((t) => t >= ps).length), freeLeft: Math.max(0, FREE_QUESTIONS - (d.freeUsed ?? 0)), freeTotal: FREE_QUESTIONS }
     },
     async signInGoogle() { throw new Error('Google sign-in needs Supabase (sample mode)') },
     async signOut() { /* local */ },
@@ -123,6 +138,7 @@ export function createLocalBackend(): Backend & { admin: AdminBackend } {
         let source: Reserved['source']
         if (hasUnlimited(d.account)) source = 'unlimited'
         else if (todayCount(d, (q) => q.source === 'daily') < dailyLimit(d.plans, d.account.subs)) source = 'daily'
+        else if ((d.freeUsed ?? 0) < FREE_QUESTIONS) { d.freeUsed = (d.freeUsed ?? 0) + 1; source = 'trial' }
         else if (d.account.credits >= 1) { d.account.credits -= 1; source = 'credit' }
         else throw new Error('limit')
         const aiAllowed = todayCount(d, () => true) < d.plans.globalDailyAiCap
@@ -187,7 +203,7 @@ export function createSupabaseBackend(): Backend {
     },
     async usage() {
       const u = check(await sb.rpc('aj_usage_today')) as Row
-      return { dailyLimit: Number(u.daily_limit ?? 0), usedToday: Number(u.used_today ?? 0), credits: Number(u.credits ?? 0), unlimited: !!u.unlimited, unlimitedPlan: !!u.unlimited_plan, pdfLeft: Number(u.pdf_left ?? 0) }
+      return { dailyLimit: Number(u.daily_limit ?? 0), usedToday: Number(u.used_today ?? 0), credits: Number(u.credits ?? 0), unlimited: !!u.unlimited, unlimitedPlan: !!u.unlimited_plan, pdfLeft: Number(u.pdf_left ?? 0), freeLeft: Number(u.free_left ?? 0), freeTotal: Number(u.free_total ?? FREE_QUESTIONS) }
     },
     async signInGoogle() {
       const redirectTo = location.origin + '/ai-jothidar?tab=account'
@@ -215,7 +231,35 @@ export function createSupabaseBackend(): Backend {
       if (error) throw new Error(error.message)
       return s((data as Row).text)
     },
+    autoPay: {
+      async start(plan) {
+        const { data, error } = await sb.functions.invoke('aj-subscribe', { body: { action: 'create', plan } })
+        if (error) throw new Error(await fnError(error))
+        const d = data as Row
+        return { subscriptionId: s(d.subscriptionId), keyId: s(d.keyId), amount: Number(d.amount) }
+      },
+      async verify(r) {
+        const { error } = await sb.functions.invoke('aj-subscribe', { body: { action: 'verify', ...r } })
+        if (error) throw new Error(await fnError(error))
+      },
+      async cancel() {
+        const { data, error } = await sb.functions.invoke('aj-subscribe', { body: { action: 'cancel' } })
+        if (error) throw new Error(await fnError(error))
+        return Number((data as Row).cancelled ?? 0)
+      },
+      async list() {
+        const rows = check(await sb.from('aj_rzp_subscriptions').select('id, plan, status, paid_count, current_end, charge_at, cancel_at_cycle_end, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(20)) as Row[]
+        const t = (v: unknown) => (v ? Date.parse(s(v)) : 0)
+        return rows.map((x) => ({ id: s(x.id), plan: s(x.plan), status: s(x.status), paidCount: Number(x.paid_count ?? 0), currentEnd: t(x.current_end), chargeAt: t(x.charge_at), cancelAtCycleEnd: !!x.cancel_at_cycle_end, createdAt: t(x.created_at) }))
+      },
+    },
   }
+}
+/** Error code from an Edge Function error response (e.g. 'already_active'). */
+async function fnError(e: unknown): Promise<string> {
+  const ctx = (e as { context?: Response }).context
+  try { if (ctx && typeof ctx.json === 'function') { const b = (await ctx.json()) as Row; if (b?.error) return s(b.error) } } catch { /* fall through */ }
+  return (e as Error).message || 'error'
 }
 
 /** Admin side uses the site's existing admin session (default Supabase storage key, same as /admin) and private.is_admin() RLS. */
