@@ -157,3 +157,73 @@
 .aj-manual summary{cursor:pointer;font-weight:700;color:var(--teal-dark);min-height:44px;display:flex;align-items:center;font-size:15.5px}
 .aj-manual[open] summary{margin-bottom:8px}
 .aj-cancel{margin-top:10px;border:1px solid var(--red-mid);color:var(--red-mid)}
+
+/* ---- Mobile AI redesign (approved samples 01–03) ---- */
+.aj-jhead{text-align:center;padding:14px 12px 0}
+.aj-jhead h1{font-family:var(--display);color:var(--heading);font-size:32px;margin:0 0 2px}
+.aj-jhead p{color:var(--muted);margin:0 0 6px;font-size:16px}
+.aj-promo{border:3px solid #d4a017;border-radius:18px;background:linear-gradient(180deg,#fff4c9,#ffe28a);padding:16px 14px;margin:12px auto 16px;max-width:640px;text-align:center;box-shadow:0 4px 14px rgba(139,26,43,.12)}
+.aj-promo-tag{display:inline-block;background:#8b1a2b;color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.aj-promo h2{font-family:var(--display);margin:8px 0 2px;font-size:27px;line-height:1.3;color:#6e1020}
+.aj-promo-en{font-weight:700;color:#6b4a38;margin:0 0 8px}
+.aj-promo-line{margin:4px 0 12px;font-size:17px;color:#3a1d12}
+.aj-promo-btn{display:block;width:100%;border:0;border-radius:14px;padding:16px 12px;font:inherit;font-weight:800;font-size:20px;line-height:1.35;text-align:center;background:linear-gradient(#f6d365,#e0a92e);color:#4a1208;box-shadow:0 3px 0 #a8751a;cursor:pointer}
+.aj-promo-btn span{font-size:15px;font-weight:700}
+.aj-promo-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a8751a}
+.aj-promo-small{font-size:14px;color:#6b4a38;margin:8px 0 0}
+.aj-more{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 18px}
+.aj-more button,.aj-chat-links button{border:1.5px solid var(--gold);background:var(--panel);color:var(--heading);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+/* chat */
+.aj-chatmode{padding-top:0!important}
+.aj-chatmode .wrap{padding-left:10px;padding-right:10px}
+.aj-chat{display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+.aj-chat-top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#6e1020;color:#fff;border-radius:14px;position:sticky;top:0;z-index:5}
+.aj-back{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.aj-chat-title{flex:1;min-width:0;text-align:center}
+.aj-chat-title b{display:block;font-size:20px;font-family:var(--display)}
+.aj-chat-title small{opacity:.92;font-size:14px}
+.aj-chat-pick{max-width:110px;font:inherit;font-size:14px;border-radius:8px;padding:4px}
+.aj-status{margin:12px 2px 0;background:#fff4c9;border:2px solid #d4a017;border-radius:12px;padding:10px 12px;text-align:center;font-weight:800;color:#6e1020;font-size:17px;line-height:1.4}
+.aj-chat-body{padding:4px 2px 12px}
+.aj-chat .aj-bot{font-size:18px;line-height:1.55;max-width:88%;background:#fff;border:1.5px solid #e6cf8a;border-radius:16px;border-bottom-left-radius:4px;padding:12px 14px}
+.aj-chat .aj-me{font-size:18px;line-height:1.5;background:#8b1a2b;border-radius:16px;border-bottom-right-radius:4px}
+.aj-chat .aj-ans,.aj-chat .aj-plain{font-size:17px;line-height:1.6}
+.aj-chiphead{margin:6px 0 6px;font-weight:800;font-size:18px}
+.aj-chips-big{display:flex;flex-wrap:wrap;gap:10px;overflow:visible}
+.aj-chips-big button{border:1.5px solid #c9a227;background:#fffdf7;color:#6e1020;border-radius:999px;padding:12px 16px;font-weight:800;font-size:17px;min-height:48px}
+.aj-end{height:1px;scroll-margin-bottom:calc(var(--aj-composer-h, 190px) + 16px)}
+.aj-composer{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:2px solid #c9a227}
+.aj-askform-chat{position:static;box-shadow:none;border:0;background:transparent;padding:4px 0;align-items:stretch}
+.aj-askform-chat textarea{font-size:18px;border:1.5px solid #d9c48a;border-radius:14px;background:#fff;min-height:60px}
+.aj-send{flex:none;min-width:104px;font-size:20px;font-weight:800;border-radius:14px;background:#8b1a2b}
+.aj-chat-links{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-top:4px}
+.aj-chat-links button{padding:5px 11px;font-size:13.5px}
+.aj-signin-card{max-width:100%!important;border:2px solid #d4a017!important;background:#fff8dc!important;text-align:center}
+.aj-signin-card p{margin:4px 0 8px;font-size:18px}
+.aj-gsign{display:grid;gap:6px;justify-items:center;margin:8px 0}
+.aj-gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;border:2px solid #c9a227;border-radius:14px;background:#fff;color:#3a1d12;font:inherit;font-weight:800;font-size:18px;padding:10px 14px;cursor:pointer;box-shadow:0 2px 6px rgba(60,10,10,.15)}
+.aj-gbtn span{display:grid;text-align:left;line-height:1.25}
+.aj-gbtn small{font-weight:600;font-size:13px;color:#6b4a38}
+.aj-gbtn:disabled{opacity:.7;cursor:default}
+@media (max-width:520px){.aj-chatmode .aj-disclaimer{font-size:13px}}
+
+/* Fixed composer: reserve its height so the last answer / remedy / sign-in card is never covered. */
+.aj-chat-body{padding-bottom:calc(var(--aj-composer-h, 190px) + 16px)}
+.aj-chat .aj-disclaimer{padding-bottom:calc(var(--aj-composer-h, 190px) + 8px)}
+/* Floating WhatsApp / back-to-top buttons must not cover the gold AI button or the send button. */
+body:has(.aj) .float-utils{display:none}
+.aj-composer .aj-chat-links{padding-right:0}
+/* Mobile chat: fixed-height flex column, so the thread scrolls on its own and the composer sits below it (never over an answer). */
+@media (max-width: 760px) {
+  body:has(.aj-chatmode) .site-header, body:has(.aj-chatmode) .aus-bar, body:has(.aj-chatmode) .site-footer, body:has(.aj-chatmode) footer.site { display: none; }
+  .aj-chatmode{padding-bottom:0!important}
+  .aj-chat{height:100dvh;height:100vh}
+  @supports (height: 100dvh) { .aj-chat{height:100dvh} }
+  .aj-chat-top{border-radius:0 0 14px 14px;position:static}
+  .aj-chat-body{flex:1;min-height:0;overflow-y:auto;padding-bottom:12px;-webkit-overflow-scrolling:touch}
+  .aj-composer{position:static;flex:none}
+  .aj-chat .aj-disclaimer{display:none}
+  .aj-end{scroll-margin-bottom:8px}
+}
+.aj-disclaimer-m{display:none;font-size:12px;text-align:center;margin:2px 0 0}
+@media (max-width:760px){.aj-disclaimer-m{display:block}}

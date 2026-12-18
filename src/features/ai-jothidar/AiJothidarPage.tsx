@@ -22,7 +22,10 @@ import './jothidar.css'
 
 interface Profile extends BirthInput { id: string }
 type Tab = 'chart' | 'ask' | 'plans' | 'services' | 'account'
-const TABS: [Tab, string][] = [['chart', 'ஜாதகம்'], ['ask', 'கேள்வி-பதில்'], ['plans', 'சந்தா திட்டங்கள்'], ['services', 'சேவைகள்'], ['account', 'என் கணக்கு']]
+const TABS: [Tab, string][] = [['chart', 'ஜாதகம்'], ['ask', 'AI ஜோதிடர் ஆலோசனை'], ['plans', 'சந்தா திட்டங்கள்'], ['services', 'சேவைகள்'], ['account', 'என் கணக்கு']]
+const MORE: [Tab, string][] = [['plans', 'சந்தா திட்டங்கள்'], ['services', 'சேவைகள்'], ['account', 'என் கணக்கு']]
+const NO_USAGE: Usage = { dailyLimit: 0, usedToday: 0, credits: 0, unlimited: false, unlimitedPlan: false, pdfLeft: 0, freeLeft: 1, freeTotal: 1, isGuest: true, guestFreeTotal: 1, signupBonus: 1 }
+const hasPlan = (u: Usage) => u.unlimited || u.unlimitedPlan || u.dailyLimit > 0
 const PKEY = 'aj.profiles'
 const loadProfiles = (): Profile[] => { try { return JSON.parse(localStorage.getItem(PKEY) || '[]') as Profile[] } catch { return [] } }
 const tm = (p: BirthInput) => (p.hh % 12 || 12) + ':' + String(p.mm).padStart(2, '0') + ' ' + (p.hh >= 12 ? 'PM' : 'AM')
@@ -39,7 +42,7 @@ export default function AiJothidarPage() {
   const [activeId, setActiveId] = useState(() => localStorage.getItem('aj.active') || '')
   const [editing, setEditing] = useState(false)
   const [account, setAccount] = useState<Account>({ credits: 0, unlocks: {}, unlimitedUntil: 0, subs: {} })
-  const [usage, setUsage] = useState<Usage>({ dailyLimit: 0, usedToday: 0, credits: 0, unlimited: false, unlimitedPlan: false, pdfLeft: 0, freeLeft: 0, freeTotal: 2 })
+  const [usage, setUsage] = useState<Usage>(NO_USAGE)
   const [plans, setPlans] = useState<PlansConfig>(DEFAULT_PLANS)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
@@ -70,10 +73,12 @@ export default function AiJothidarPage() {
   return (
     <>
       <Seo path="/ai-jothidar" title="AI ஜோதிடர் · AI Jothidar" description={`${SITE.businessName} AI ஜோதிடர்: லாஹிரி அயனாம்சப்படி துல்லிய ஜாதகம், தசா புக்தி, கோசாரம், உங்கள் கேள்விகளுக்கு தமிழில் பாரம்பரிய முறையில் பதில், ஜாதக PDF.`} />
-      <PageHero kicker={`AI Jothidar · ${SITE.businessName}`} title="AI ஜோதிடர்" lead="உங்கள் பிறப்பு விவரங்களைக் கொண்டு துல்லியமான ஜாதகம் கணித்து, உங்கள் கேள்விகளுக்கு பாரம்பரிய முறையில் பதில் — தசா புக்தி, கோசாரம், சாதகமான காலங்கள், எளிய பரிகாரம்." />
-      <section className="block aj" style={{ paddingTop: 8 }}>
+      {tab !== 'ask' && (tab === 'chart'
+        ? <header className="aj-jhead"><h1>ஜாதகம்</h1><p>{!profile || editing ? 'பிறப்பு விவரங்களை உள்ளிடுங்கள். ஜாதகம் உடனே தயார்.' : 'உங்கள் ஜாதகம் · AI ஜோதிடர் ஆலோசனை'}</p></header>
+        : <PageHero kicker={`AI Jothidar · ${SITE.businessName}`} title="AI ஜோதிடர்" lead="உங்கள் பிறப்பு விவரங்களைக் கொண்டு துல்லியமான ஜாதகம் கணித்து, உங்கள் கேள்விகளுக்கு பாரம்பரிய முறையில் பதில் — தசா புக்தி, கோசாரம், சாதகமான காலங்கள், எளிய பரிகாரம்." />)}
+      <section className={'block aj' + (tab === 'ask' ? ' aj-chatmode' : '')} style={{ paddingTop: 8 }}>
         <div className="wrap">
-          <DeepamDivider />
+          {tab !== 'chart' && tab !== 'ask' && <DeepamDivider />}
           {backend.mode === 'local' && <p className="aj-sample">மாதிரி முறை — Supabase இணைக்கப்படவில்லை; கணக்கு, ஆர்டர்கள், கேள்விகள் இந்த உலாவியில் மட்டும் சேமிக்கப்படும். / Sample mode: data stays in this browser.</p>}
           {error && <p className="aj-warn">இணைப்புப் பிழை: {error}</p>}
           {notice && (
@@ -82,14 +87,19 @@ export default function AiJothidarPage() {
               <button type="button" className="btn btn-primary aj-sm" onClick={() => setBuyId(planItemId(notice.plan.id))}>புதுப்பிக்க · Renew</button>
             </p>
           )}
+          {tab !== 'chart' && tab !== 'ask' && (
           <div className="tabs aj-tabs" role="tablist">
             {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab${tab === k ? ' on' : ''}`} onClick={() => go(k)}>{l}</button>)}
           </div>
-          {tab === 'chart' && ((!profile || editing) ? <BirthForm initial={editing ? profile : undefined} onSave={saveProfile} onCancel={profile ? () => setEditing(false) : undefined} /> : chart && (
-            <ChartView profiles={profiles} profile={profile} chart={chart} account={account} plans={plans} usage={usage} onPick={pick} onEdit={() => setEditing(true)} onNew={() => { setActiveId(''); setEditing(false); setProfiles((p) => p); go('chart', { new: '1' }) }} onBuy={setBuyId} onAsk={() => go('ask')} backend={backend} refresh={refresh} />
+          )}
+          {tab === 'chart' && ((!profile || editing) ? <>
+            {!editing && <AiPromo usage={usage} ready={ready} onOpen={() => go('ask')} needChart={!profile} />}
+            <BirthForm initial={editing ? profile : undefined} onSave={saveProfile} onCancel={profile ? () => setEditing(false) : undefined} /></> : chart && (
+            <ChartView profiles={profiles} profile={profile} chart={chart} account={account} plans={plans} usage={usage} ready={ready} onPick={pick} onEdit={() => setEditing(true)} onNew={() => { setActiveId(''); setEditing(false); setProfiles((p) => p); go('chart', { new: '1' }) }} onBuy={setBuyId} onAsk={() => go('ask')} backend={backend} refresh={refresh} />
           ))}
           {tab === 'chart' && params.get('new') === '1' && profile && !editing && <BirthForm onSave={(p) => { saveProfile(p); go('chart') }} onCancel={() => go('chart')} />}
-          {tab === 'ask' && (profile && chart ? <Ask profile={profile} chart={chart} usage={usage} plans={plans} ready={ready} backend={backend} refresh={refresh} onBuy={setBuyId} onPlans={() => go('plans')} profiles={profiles} onPick={pick} /> : <EmptyChart onGo={() => go('chart')} />)}
+          {tab === 'chart' && <nav className="aj-more" aria-label="மேலும்">{MORE.map(([k, l]) => <button key={k} type="button" onClick={() => go(k)}>{l}</button>)}</nav>}
+          {tab === 'ask' && (profile && chart ? <Ask profile={profile} chart={chart} usage={usage} plans={plans} ready={ready} backend={backend} refresh={refresh} onBuy={setBuyId} onPlans={() => go('plans')} profiles={profiles} onPick={pick} onBack={() => go('chart')} onTab={go} /> : <EmptyChart onGo={() => go('chart')} />)}
           {tab === 'plans' && <Plans plans={plans} account={account} chart={chart} onBuy={setBuyId} now={now} />}
           {tab === 'services' && <Services onBuy={setBuyId} backend={backend} ready={ready} />}
           {tab === 'account' && <AccountView backend={backend} account={account} usage={usage} plans={plans} ready={ready} refresh={refresh} />}
@@ -181,7 +191,7 @@ function BirthForm({ initial, onSave, onCancel }: { initial?: Profile; onSave: (
     onSave({ id: initial?.id ?? 'p' + Date.now().toString(36), name: String(fd.get('name')).trim(), gender: fd.get('gender') === 'f' ? 'f' : 'm', y, m, d, hh, mm, tz: use.tz, lat: use.lat, lon: use.lon, place: placeText })
   }
   return (
-    <form className="palan-panel aj-form" onSubmit={submit} autoComplete="off">
+    <form className="palan-panel aj-form" id="aj-birth" onSubmit={submit} autoComplete="off">
       <h2>பிறப்பு விவரங்கள் <small lang="en">Birth details</small></h2>
       <label>பெயர் · Name<input name="name" required maxLength={40} defaultValue={initial?.name} placeholder="உதா: ரஞ்சனி" /></label>
       <div className="aj-seg"><label><input type="radio" name="gender" value="m" defaultChecked={initial?.gender !== 'f'} /> ஆண்</label><label><input type="radio" name="gender" value="f" defaultChecked={initial?.gender === 'f'} /> பெண்</label></div>
@@ -211,11 +221,42 @@ function BirthForm({ initial, onSave, onCancel }: { initial?: Profile; onSave: (
   )
 }
 
+// ---------------- AI highlight (approved design samples 01 & 02) ----------------
+function AiPromo({ usage, ready, onOpen, needChart }: { usage: Usage; ready: boolean; onOpen: () => void; needChart?: boolean }) {
+  const plan = hasPlan(usage)
+  const guestOut = usage.isGuest && usage.freeLeft <= 0
+  let main: string, sub: string
+  if (plan) { main = '💬 AI ஜோதிடரிடம் கேளுங்கள்'; sub = 'உங்கள் சந்தா திட்டம் செயலில் உள்ளது' }
+  else if (usage.freeLeft > 0 && usage.isGuest) { main = '💬 1 இலவச அரட்டை · கட்டணம் இல்லை'; sub = '1 Free Chat · No Payment' }
+  else if (usage.freeLeft > 0) { main = '💬 உள்நுழைவு இலவச அரட்டை · 1 மீதம்'; sub = 'Sign-in Free Chat · No Payment' }
+  else if (guestOut) { main = 'Google மூலம் உள்நுழைந்து +1 இலவச அரட்டை பெறுங்கள்'; sub = 'Sign in with Google · 1 more free chat' }
+  else { main = '💬 AI ஜோதிடரிடம் கேளுங்கள்'; sub = 'மாதச் சந்தா திட்டங்களைப் பாருங்கள்' }
+  void ready
+  const open = () => {
+    onOpen()
+    if (needChart) setTimeout(() => document.getElementById('aj-birth')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
+  return (
+    <div className="aj-promo" data-testid="aj-promo">
+      <span className="aj-promo-tag">புதியது · NEW</span>
+      <h2>AI ஜோதிடர் ஆலோசனை</h2>
+      <p className="aj-promo-en" lang="en">AI Astrologer Consultation</p>
+      <p className="aj-promo-line">உங்கள் ஜாதகத்தைப் பார்த்து AI ஜோதிடர் தமிழில் பதில் சொல்லும்.</p>
+      <button type="button" className="aj-promo-btn" data-testid="aj-promo-cta" onClick={open}>
+        {needChart && !plan && usage.isGuest && usage.freeLeft > 0 ? <>💬 1 இலவச அரட்டை · கட்டணம் இல்லை<br /><span>1 Free Chat · No Payment</span></> : <>{main}<br /><span>{sub}</span></>}
+      </button>
+      {needChart && <p className="aj-promo-small">முதலில் கீழே பிறப்பு விவரங்களை உள்ளிட்டு ஜாதகம் கணியுங்கள்.</p>}
+      {!needChart && !plan && usage.isGuest && usage.freeLeft > 0 && <p className="aj-promo-small">Google மூலம் உள்நுழைந்தால் +1 இலவச அரட்டை</p>}
+      <p className="aj-promo-small">மோக்ஷிதா ஜோதிடம் · உரிமையாளர்: செல்வகணபதி</p>
+    </div>
+  )
+}
+
 // ---------------- chart ----------------
 function Lock({ what, itemId, onBuy }: { what: string; itemId: string; onBuy: (id: string) => void }) {
   return <div className="aj-lock"><span>🔒 {what}</span><button type="button" className="btn btn-secondary aj-sm" onClick={() => onBuy(itemId)}>திறக்க ₹{ajItem(itemId)?.price}</button></div>
 }
-function ChartView(props: { profiles: Profile[]; profile: Profile; chart: Chart; account: Account; plans: PlansConfig; usage: Usage; onPick: (id: string) => void; onEdit: () => void; onNew: () => void; onBuy: (id: string) => void; onAsk: () => void; backend: ReturnType<typeof getBackend>; refresh: () => Promise<void> }) {
+function ChartView(props: { profiles: Profile[]; profile: Profile; chart: Chart; account: Account; plans: PlansConfig; usage: Usage; ready: boolean; onPick: (id: string) => void; onEdit: () => void; onNew: () => void; onBuy: (id: string) => void; onAsk: () => void; backend: ReturnType<typeof getBackend>; refresh: () => Promise<void> }) {
   const { profiles, profile: p, chart: c, account, onBuy, backend } = props
   const cp = currentPeriods(c)
   const full = unlockedIn(account, 'jathagam') || pdfAllowance(props.plans, account.subs) > 0
@@ -246,6 +287,7 @@ function ChartView(props: { profiles: Profile[]; profile: Profile; chart: Chart;
           <button type="button" className="btn btn-ghost aj-sm" onClick={props.onNew}>+ புதிய நபர்</button>
         </div>
       </div>
+      <AiPromo usage={props.usage} ready={props.ready} onOpen={props.onAsk} />
       <div className="pan-grid aj-stats">
         <div className="pan-cell"><span>லக்னம்</span><b>{RASI_TA[c.lagna.rasi]}</b><small>{fmtDeg(c.lagna.deg)} · {NAK_TA[c.lagna.nak]} {c.lagna.pada}</small></div>
         <div className="pan-cell"><span>ராசி</span><b>{RASI_TA[c.planets.mo.rasi]}</b><small>சந்திரன் {fmtDeg(c.planets.mo.deg)}</small></div>
@@ -278,7 +320,7 @@ function ChartView(props: { profiles: Profile[]; profile: Profile; chart: Chart;
       <div className="palan-panel"><h3>2027 ஆண்டு பலன்</h3>{y2027 ? <><ul>{y2027.transit.map((x, i) => <li key={i}>{x}</li>)}</ul><h4>2027 தசா புக்தி</h4><ul>{y2027.dasa.map((x, i) => <li key={i}>{x}</li>)}</ul></> : <Lock what="2027 கோசார பலன்" itemId="palan2027" onBuy={onBuy} />}</div>
       <div className="aj-actions aj-cta">
         <button type="button" className="btn btn-primary" onClick={makePdf} disabled={pdfBusy} id="aj-pdf">{pdfBusy ? 'PDF தயாராகிறது…' : 'ஜாதக PDF பதிவிறக்கம் / பகிர்'}</button>
-        <button type="button" className="btn btn-secondary" onClick={props.onAsk}>இந்த ஜாதகத்தைப் பற்றி கேள்வி கேளுங்கள்</button>
+        <button type="button" className="btn btn-secondary" onClick={props.onAsk}>AI ஜோதிடரிடம் கேளுங்கள்</button>
       </div>
     </div>
   )
@@ -304,24 +346,55 @@ function AnswerCard({ doc, text }: { doc: AnswerDoc; text: string }) {
   )
 }
 interface Item { q: QRow; doc?: AnswerDoc; text?: string }
-function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: PlansConfig; ready: boolean; backend: ReturnType<typeof getBackend>; refresh: () => Promise<void>; onBuy: (id: string) => void; onPlans: () => void; profiles: Profile[]; onPick: (id: string) => void }) {
+function GoogleIcon() {
+  return <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" /><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z" /><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.7 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z" /><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.7l-7.7-6c-2.1 1.4-4.8 2.3-7.8 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z" /></svg>
+}
+function GoogleSignIn({ backend, label }: { backend: ReturnType<typeof getBackend>; label?: string }) {
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  return (
+    <div className="aj-gsign">
+      <button type="button" className="aj-gbtn" data-testid="aj-google-signin" disabled={busy || backend.mode !== 'supabase'} onClick={() => { setBusy(true); setErr(''); backend.signInGoogle().catch((e: Error) => { setErr(e.message); setBusy(false) }) }}>
+        <GoogleIcon /> <span>{label ?? 'Google மூலம் உள்நுழை'}<small>Sign in with Google</small></span>
+      </button>
+      {backend.mode !== 'supabase' && <small className="note">மாதிரி முறை: Google உள்நுழைவு Supabase இணைப்பில் மட்டும்.</small>}
+      {err && <p className="aj-warn" role="alert">Google உள்நுழைவு இப்போது கிடைக்கவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.</p>}
+    </div>
+  )
+}
+
+function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: PlansConfig; ready: boolean; backend: ReturnType<typeof getBackend>; refresh: () => Promise<void>; onBuy: (id: string) => void; onPlans: () => void; profiles: Profile[]; onPick: (id: string) => void; onBack: () => void; onTab: (t: Tab) => void }) {
   const { profile, chart, usage, backend } = props
   const [items, setItems] = useState<Item[]>([])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ kind: 'warn' | 'limit' | 'trial'; text: string } | null>(null)
+  const [msg, setMsg] = useState<{ kind: 'warn' | 'limit' | 'trial' | 'guest'; text: string } | null>(null)
   const [lang, setLang] = useState<'ta' | 'en'>('ta')
+  const endRef = useRef<HTMLDivElement>(null)
+  const composerRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = composerRef.current; if (!el) return
+    const set = () => document.documentElement.style.setProperty('--aj-composer-h', el.offsetHeight + 'px')
+    set(); const ro = new ResizeObserver(set); ro.observe(el)
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--aj-composer-h') }
+  }, [])
   useEffect(() => {
     if (!props.ready) return
     let alive = true
     backend.myQuestions().then((qs) => { if (alive) setItems(qs.map((x) => { try { const doc = x.answer ? (JSON.parse(x.answer) as AnswerDoc) : undefined; return { q: x, doc, text: x.answerText } } catch { return { q: x, text: x.answerText } } })) }).catch(() => undefined)
     return () => { alive = false }
   }, [backend, props.ready])
+  // Keep the newest answer fully visible above the composer.
+  useEffect(() => { if (items.length || busy || msg) endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }) }, [items.length, busy, msg])
   const left = Math.max(0, usage.dailyLimit - usage.usedToday)
-  const noPlan = !usage.unlimited && !usage.unlimitedPlan && usage.dailyLimit === 0
+  const plan = hasPlan(usage)
+  const guest = usage.isGuest
+  const guestOut = !plan && guest && usage.freeLeft <= 0
+  const allOut = !plan && !guest && usage.freeLeft <= 0 && usage.credits <= 0
   const ask = async (e: FormEvent) => {
     e.preventDefault()
     const text = q.trim(); if (text.length < 4 || busy) return
+    if (guestOut) { setMsg({ kind: 'guest', text: '' }); return }
     if (BLOCKED.test(text)) { setMsg({ kind: 'warn', text: 'மன்னிக்கவும், ஆயுள் / மரணம் தொடர்பான கணிப்புகளை நாங்கள் சொல்வதில்லை. வேறு கேள்வி கேளுங்கள் — கேள்வி கணக்கில் எடுக்கப்படவில்லை.' }); return }
     setBusy(true); setMsg(null)
     try {
@@ -335,23 +408,33 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: Plans
       setQ(''); await props.refresh()
     } catch (err) {
       const m = String((err as Error).message)
-      if (/limit|no-credits/i.test(m)) setMsg(noPlan ? { kind: 'trial', text: /network/i.test(m) ? 'இந்த இணைய இணைப்பில் இன்றைய இலவச கேள்விகள் முடிந்துவிட்டன. தொடர்ந்து கேள்வி கேட்க, கீழே உள்ள மாதச் சந்தாவில் சேருங்கள்.' : 'உங்கள் ' + usage.freeTotal + ' இலவச கேள்விகளும் முடிந்துவிட்டன. தொடர்ந்து கேள்வி கேட்க, கீழே உள்ள மாதச் சந்தாவில் சேருங்கள்.' } : { kind: 'limit', text: 'இன்றைய கேள்விகள் முடிந்துவிட்டன.' })
+      await props.refresh().catch(() => undefined)
+      if (/sign in for 1 more/i.test(m)) setMsg({ kind: 'guest', text: '' })
+      else if (/limit|no-credits/i.test(m)) setMsg(!plan ? { kind: 'trial', text: /network/i.test(m) ? 'இந்த இணைய இணைப்பில் இன்றைய இலவச அரட்டைகள் முடிந்துவிட்டன. தொடர்ந்து கேட்க, கீழே உள்ள மாதச் சந்தாவில் சேருங்கள்.' : 'உங்கள் இலவச அரட்டைகள் முடிந்துவிட்டன. தொடர்ந்து கேட்க, கீழே உள்ள மாதச் சந்தாவில் சேருங்கள்.' } : { kind: 'limit', text: 'இன்றைய கேள்விகள் முடிந்துவிட்டன.' })
       else setMsg({ kind: 'warn', text: 'பிழை ஏற்பட்டது; மீண்டும் முயற்சிக்கவும். (' + m + ')' })
     } finally { setBusy(false) }
   }
-  const chips = ['எனக்கு எப்போது திருமணம் நடக்கும்?', 'அரசு வேலை கிடைக்குமா?', 'தொழில் தொடங்க நல்ல காலம் எது?', 'வீடு வாங்க யோகம் உண்டா?', 'வெளிநாடு செல்ல வாய்ப்பு உண்டா?']
+  const chips = ['வேலை எப்போது கிடைக்கும்?', 'திருமணம் எப்போது?', 'பண நிலை எப்படி?', 'உடல்நலம்', 'தொழில் தொடங்க நல்ல காலம் எது?']
+  const rasi = RASI_TA[chart.planets.mo.rasi]
+  const showGuestSignIn = guestOut || msg?.kind === 'guest'
   return (
-    <div className="aj-ask">
-      <div className="palan-panel aj-askbar">
-        <label>ஜாதகம் <select value={profile.id} onChange={(e) => props.onPick(e.target.value)}>{props.profiles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <span className="aj-quota" data-testid="aj-quota">
-          {usage.unlimited || usage.unlimitedPlan ? 'வரம்பற்ற கேள்விகள்' : usage.dailyLimit > 0 ? `இன்று மீதம்: ${left}/${usage.dailyLimit} கேள்விகள்` : usage.freeLeft > 0 ? `இலவச கேள்விகள்: ${usage.freeLeft} மீதம்` : 'இலவச கேள்விகள் முடிந்தன · சந்தா இல்லை'}
-          {usage.credits > 0 && <> · கூடுதல் கிரெடிட்: {usage.credits}</>}
-        </span>
-        <label className="aj-lang">பதில் மொழி <select value={lang} onChange={(e) => setLang(e.target.value as 'ta' | 'en')}><option value="ta">தமிழ்</option><option value="en">English</option></select></label>
+    <div className="aj-chat" data-testid="aj-chat">
+      <div className="aj-chat-top">
+        <button type="button" className="aj-back" onClick={props.onBack} aria-label="ஜாதகத்திற்குத் திரும்பு">←</button>
+        <div className="aj-chat-title"><b>AI ஜோதிடர் ஆலோசனை</b><small>{profile.name} · {rasi} ராசி · {NAK_TA[chart.planets.mo.nak]}</small></div>
+        {props.profiles.length > 1 && <select className="aj-chat-pick" value={profile.id} onChange={(e) => props.onPick(e.target.value)} aria-label="ஜாதகம்">{props.profiles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
       </div>
-      <div className="aj-thread">
-        <div className="aj-bot">🙏 வணக்கம்! நான் {SITE.businessNameTa}வின் AI ஜோதிடர். {profile.name} அவர்களின் ஜாதகப்படி உங்கள் கேள்வியைக் கேளுங்கள்.</div>
+      <div className="aj-status" data-testid="aj-quota" role="status">
+        {plan
+          ? (usage.unlimited || usage.unlimitedPlan ? '✨ உங்கள் சந்தா: வரம்பற்ற கேள்விகள்' : usage.dailyLimit > 0 ? '✨ உங்கள் சந்தா · இன்று மீதம்: ' + left + '/' + usage.dailyLimit + ' கேள்விகள்' : '✨ உங்கள் சந்தா செயலில் உள்ளது')
+          : usage.freeLeft > 0 && guest ? '🎁 இலவச அரட்டை: ' + usage.freeLeft + ' மீதம் · கட்டணம் இல்லை (உள்நுழைந்தால் +1 இலவசம்)'
+          : usage.freeLeft > 0 ? '🎁 உள்நுழைவு இலவச அரட்டை: ' + usage.freeLeft + ' மீதம்'
+          : guest ? '🎁 இலவச அரட்டை முடிந்தது · Google மூலம் உள்நுழைந்து +1 இலவச அரட்டை பெறுங்கள்'
+          : usage.credits > 0 ? 'கூடுதல் கிரெடிட்: ' + usage.credits : 'இலவச அரட்டைகள் முடிந்தன · கீழே மாதச் சந்தா திட்டங்கள்'}
+        {usage.credits > 0 && (plan || usage.freeLeft > 0) && <> · கூடுதல் கிரெடிட்: {usage.credits}</>}
+      </div>
+      <div className="aj-thread aj-chat-body">
+        <div className="aj-bot">🙏 வணக்கம் {profile.name}! நான் {SITE.businessNameTa} AI ஜோதிடர். உங்கள் ஜாதகத்தைப் பற்றி என்ன கேட்க விரும்புகிறீர்கள்?</div>
         {items.map((it) => (
           <div key={it.q.id} className="aj-pair">
             <div className="aj-me"><small>{it.q.profileName}</small>{it.q.question}</div>
@@ -359,28 +442,47 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: Plans
           </div>
         ))}
         {busy && <div className="aj-bot aj-typing">🪔 ஜாதகத்தை ஆராய்கிறேன்…</div>}
-        {msg && msg.kind === 'trial' && <TrialOver text={msg.text} plans={props.plans} onBuy={props.onBuy} />}
-        {msg && msg.kind !== 'trial' && (msg.kind === 'warn' ? <div className="aj-bot aj-warnmsg">{msg.text}</div> : (
+        {showGuestSignIn && (
+          <div className="aj-bot aj-signin-card" data-testid="aj-guest-signin">
+            <p><b>உங்கள் 1 இலவச அரட்டை முடிந்தது.</b></p>
+            <p>Google மூலம் உள்நுழைந்தால் <b>+1 இலவச அரட்டை</b> — கட்டணம் இல்லை.</p>
+            <GoogleSignIn backend={backend} label="Google மூலம் உள்நுழைந்து +1 இலவச அரட்டை பெறுங்கள்" />
+            <TrialPlans plans={props.plans} onBuy={props.onBuy} />
+          </div>
+        )}
+        {!showGuestSignIn && msg && msg.kind === 'trial' && <TrialOver text={msg.text} plans={props.plans} onBuy={props.onBuy} />}
+        {!showGuestSignIn && allOut && !msg && (
+          <div className="aj-bot aj-warnmsg aj-limit aj-trialover" data-testid="aj-trial-over">
+            <p><b>உங்கள் இலவச அரட்டைகள் முடிந்துவிட்டன. தொடர்ந்து கேட்க, மாதச் சந்தாவில் சேருங்கள்.</b></p>
+            <TrialPlans plans={props.plans} onBuy={props.onBuy} />
+          </div>
+        )}
+        {msg && msg.kind !== 'trial' && msg.kind !== 'guest' && (msg.kind === 'warn' ? <div className="aj-bot aj-warnmsg">{msg.text}</div> : (
           <div className="aj-bot aj-warnmsg aj-limit">{msg.text} தொடர:
             <div className="aj-actions"><button type="button" className="btn btn-primary aj-sm" onClick={() => props.onBuy('q1')}>ஒரு கேள்வி ₹{ajItem('q1')?.price}</button><button type="button" className="btn btn-secondary aj-sm" onClick={props.onPlans}>திட்டத்தை மேம்படுத்து</button></div>
           </div>))}
+        {!showGuestSignIn && <div className="aj-chipbox">
+          <p className="aj-chiphead">இவற்றில் ஒன்றைத் தொடுங்கள்:</p>
+          <div className="aj-chips aj-chips-big">{chips.map((c) => <button key={c} type="button" onClick={() => setQ(c)}>{c}</button>)}</div>
+        </div>}
+        <div ref={endRef} className="aj-end" />
       </div>
-      {noPlan && usage.freeLeft > 0 && !msg && <p className="aj-freenote" data-testid="aj-free-note">🎁 முதல் {usage.freeTotal} கேள்விகள் இலவசம். இப்போது <b>{usage.freeLeft}</b> இலவச கேள்வி{usage.freeLeft > 1 ? 'கள்' : ''} மீதம் உள்ளன.</p>}
-      <div className="aj-chips">{chips.map((c) => <button key={c} type="button" onClick={() => setQ(c)}>{c}</button>)}</div>
-      <form className="aj-askform" onSubmit={ask}>
-        <textarea value={q} onChange={(e) => setQ(e.target.value)} rows={2} maxLength={500} placeholder="உங்கள் கேள்வியை எழுதுங்கள்…" aria-label="கேள்வி" />
-        <button className="btn btn-primary" disabled={busy || !props.ready} type="submit">கேள்</button>
-      </form>
+      <div className="aj-composer" ref={composerRef}>
+        <form className="aj-askform aj-askform-chat" onSubmit={ask}>
+          <textarea value={q} onChange={(e) => setQ(e.target.value)} rows={2} maxLength={500} placeholder="உங்கள் கேள்வியை எழுதுங்கள்…" aria-label="கேள்வி" />
+          <button className="btn btn-primary aj-send" disabled={busy || !props.ready} type="submit">அனுப்பு</button>
+        </form>
+        <p className="aj-disclaimer aj-disclaimer-m" data-testid="aj-disclaimer-m">⚠️ AI ஜோதிடர் பதில்கள் ஜோதிட வழிகாட்டல் மட்டுமே — உத்தரவாதம் அல்ல.</p>
+        <nav className="aj-chat-links" aria-label="மேலும்"><button type="button" onClick={() => props.onTab('plans')}>சந்தா திட்டங்கள்</button><button type="button" onClick={() => props.onTab('services')}>சேவைகள்</button><button type="button" onClick={() => props.onTab('account')}>என் கணக்கு</button><button type="button" className="aj-langbtn" onClick={() => setLang(lang === 'ta' ? 'en' : 'ta')}>{lang === 'ta' ? 'English பதில்' : 'தமிழ் பதில்'}</button></nav>
+      </div>
       <p className="aj-disclaimer" data-testid="aj-disclaimer">⚠️ AI ஜோதிடர் பதில்கள், மென்பொருள் கணித்த உங்கள் ஜாதகத்தின் அடிப்படையில் Google Gemini AI உதவியுடன் எழுதப்படும் ஜோதிட வழிகாட்டல் மட்டுமே — உத்தரவாதம் அல்ல. உடல்நலம், சட்டம், பண முதலீடு போன்ற முடிவுகளுக்கு உரிய நிபுணரை அணுகவும். / AI answers are astrological guidance only, not a guarantee.</p>
     </div>
   )
 }
 
-/** Shown when the free questions are used up: the monthly plans, right inside the chat. */
-function TrialOver({ text, plans, onBuy }: { text: string; plans: PlansConfig; onBuy: (id: string) => void }) {
+function TrialPlans({ plans, onBuy }: { plans: PlansConfig; onBuy: (id: string) => void }) {
   return (
-    <div className="aj-bot aj-warnmsg aj-limit aj-trialover" data-testid="aj-trial-over">
-      <p><b>{text}</b></p>
+    <>
       <div className="aj-trialplans">
         {plans.plans.filter((p) => p.active).map((p) => (
           <button key={p.id} type="button" className={'aj-trialplan' + (p.popular ? ' pop' : '')} onClick={() => onBuy(planItemId(p.id))}>
@@ -388,6 +490,16 @@ function TrialOver({ text, plans, onBuy }: { text: string; plans: PlansConfig; o
           </button>))}
       </div>
       <p className="note">ஒரே ஒரு கேள்வி மட்டும் வேண்டுமா? <button type="button" className="aj-linkbtn aj-inline" onClick={() => onBuy('q1')}>ஒரு கேள்வி ₹{ajItem('q1')?.price}</button></p>
+    </>
+  )
+}
+
+/** Shown when the free chats are used up: the monthly plans, right inside the chat. */
+function TrialOver({ text, plans, onBuy }: { text: string; plans: PlansConfig; onBuy: (id: string) => void }) {
+  return (
+    <div className="aj-bot aj-warnmsg aj-limit aj-trialover" data-testid="aj-trial-over">
+      <p><b>{text}</b></p>
+      <TrialPlans plans={plans} onBuy={onBuy} />
     </div>
   )
 }
@@ -403,7 +515,7 @@ function Plans({ plans, account, chart, onBuy, now }: { plans: PlansConfig; acco
   return (
     <div className="aj-plans">
       <OwnerHighlight razorpayNote className="aj-owner" />
-      <div className="section-head"><p className="kicker">சந்தா · Subscription</p><h2>மாதாந்திர திட்டங்கள்</h2><p className="lead">முதல் 2 கேள்விகள் இலவசம். அதன் பிறகு மாதச் சந்தா — ஒவ்வொரு மாதமும் தானாகப் புதுப்பிக்கப்படும்; எப்போது வேண்டுமானாலும் ரத்து செய்யலாம். தினசரி கேள்விகள் இரவு 12 மணிக்கு புதுப்பிக்கப்படும்; பயன்படுத்தாத கேள்விகள் அடுத்த நாளுக்குச் சேராது.</p></div>
+      <div className="section-head"><p className="kicker">சந்தா · Subscription</p><h2>மாதாந்திர திட்டங்கள்</h2><p className="lead">உள்நுழையாமல் 1 அரட்டை இலவசம்; Google மூலம் உள்நுழைந்தால் +1 இலவச அரட்டை. அதன் பிறகு மாதச் சந்தா — ஒவ்வொரு மாதமும் தானாகப் புதுப்பிக்கப்படும்; எப்போது வேண்டுமானாலும் ரத்து செய்யலாம். தினசரி கேள்விகள் இரவு 12 மணிக்கு புதுப்பிக்கப்படும்; பயன்படுத்தாத கேள்விகள் அடுத்த நாளுக்குச் சேராது.</p></div>
       <div className="price-grid aj-plan-grid">
         {plans.plans.filter((p) => p.active).map((p) => {
           const mine = act.some((x) => x.id === p.id); const exp = account.subs?.[p.id]?.expiresAt
@@ -570,7 +682,7 @@ function AccountView({ backend, account, usage, plans, ready, refresh }: { backe
       <div className="palan-panel"><h3>கேள்விகள் & திட்டம்</h3>
         <p>{act.length ? act.map((p) => `${p.nameTa} (${fmtDate(account.subs[p.id].expiresAt)} வரை)`).join(', ') : 'செயலில் உள்ள திட்டம் இல்லை (இலவச முறை)'}</p>
         <p>{usage.unlimited || usage.unlimitedPlan ? 'வரம்பற்ற கேள்விகள்' : usage.dailyLimit ? `இன்று மீதம்: ${Math.max(0, usage.dailyLimit - usage.usedToday)}/${usage.dailyLimit} கேள்விகள்` : ''} · கூடுதல் கிரெடிட்: {account.credits}{hasUnlimited(account) ? ' · வரம்பற்ற (அழைப்புத் தொகுப்பு)' : ''}</p>
-        {usage.dailyLimit === 0 && !usage.unlimited && <p>இலவச கேள்விகள்: {usage.freeLeft} / {usage.freeTotal} மீதம்</p>}
+        {usage.dailyLimit === 0 && !usage.unlimited && <p>இலவச அரட்டை: {usage.freeLeft} / {usage.freeTotal} மீதம்{usage.isGuest && usage.freeLeft <= 0 ? ' · Google மூலம் உள்நுழைந்தால் +1 இலவசம்' : ''}</p>}
         <p className="note">திறக்கப்பட்டவை: {Object.keys(account.unlocks).filter((k) => unlockedIn(account, k)).join(', ') || '—'}{usage.pdfLeft ? ` · இந்த மாத PDF: ${usage.pdfLeft}` : ''}</p>
       </div>
       {backend.autoPay && <div style={{ gridColumn: '1 / -1' }}><AutoSubs backend={backend} plans={plans} ready={ready} refresh={refresh} /></div>}

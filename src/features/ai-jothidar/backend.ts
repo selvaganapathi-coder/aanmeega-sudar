@@ -8,7 +8,11 @@ import { ajItem, type Grant } from './catalog.ts'
 import { DEFAULT_PLANS, activate, dailyLimit, isUnlimitedPlan, istDayStart, monthlyCreditsDue, pdfAllowance, pdfPeriodStart, validatePlans, type PlansConfig, type Subs } from './subscriptions.ts'
 
 export interface Account { credits: number; unlocks: Record<string, number | boolean>; unlimitedUntil: number; subs: Subs }
-export interface Usage { dailyLimit: number; usedToday: number; credits: number; unlimited: boolean; unlimitedPlan: boolean; pdfLeft: number; freeLeft: number; freeTotal: number }
+export interface Usage {
+  dailyLimit: number; usedToday: number; credits: number; unlimited: boolean; unlimitedPlan: boolean; pdfLeft: number; freeLeft: number; freeTotal: number
+  /** 1+1 free chats: guest (not logged in) gets guestFreeTotal (1); after Google sign-in, + signupBonus (1), so freeTotal 2. */
+  isGuest: boolean; guestFreeTotal: number; signupBonus: number
+}
 /** Razorpay automatic monthly subscription (rows written only by the server). */
 export interface AutoSub { id: string; plan: string; status: string; paidCount: number; currentEnd: number; chargeAt: number; cancelAtCycleEnd: boolean; createdAt: number }
 export interface AutoStart { subscriptionId: string; keyId: string; amount: number }
@@ -21,7 +25,11 @@ export interface AutoPayApi {
   cancel(): Promise<number>
   list(): Promise<AutoSub[]>
 }
-export const FREE_QUESTIONS = 2
+/** Free chats without login (guest). */
+export const GUEST_FREE_CHATS = 1
+/** Extra free chat after Google sign-in. */
+export const SIGNUP_FREE_CHATS = 1
+export const FREE_QUESTIONS = GUEST_FREE_CHATS
 export type OrderStatus = 'pending' | 'approved' | 'rejected'
 export interface Order { id: string; userId: string; email: string; itemId: string; amount: number; utr: string; phone: string; note: string; status: OrderStatus; delivered: boolean; createdAt: string }
 export interface QRow { id: string; userId: string; profileName: string; question: string; lang: string; topic: string; status: string; answerText?: string; answer?: string; engine?: string; createdAt: string }
@@ -124,7 +132,7 @@ export function createLocalBackend(): Backend & { admin: AdminBackend } {
     async usage() {
       const d = loadLocal()
       const ps = pdfPeriodStart(d.plans, d.account.subs)
-      return { dailyLimit: dailyLimit(d.plans, d.account.subs), usedToday: todayCount(d, (q) => q.source === 'daily'), credits: d.account.credits, unlimited: hasUnlimited(d.account), unlimitedPlan: isUnlimitedPlan(d.plans, d.account.subs), pdfLeft: Math.max(0, pdfAllowance(d.plans, d.account.subs) - (d.pdfs ?? []).filter((t) => t >= ps).length), freeLeft: Math.max(0, FREE_QUESTIONS - (d.freeUsed ?? 0)), freeTotal: FREE_QUESTIONS }
+      return { dailyLimit: dailyLimit(d.plans, d.account.subs), usedToday: todayCount(d, (q) => q.source === 'daily'), credits: d.account.credits, unlimited: hasUnlimited(d.account), unlimitedPlan: isUnlimitedPlan(d.plans, d.account.subs), pdfLeft: Math.max(0, pdfAllowance(d.plans, d.account.subs) - (d.pdfs ?? []).filter((t) => t >= ps).length), freeLeft: Math.max(0, GUEST_FREE_CHATS - (d.freeUsed ?? 0)), freeTotal: GUEST_FREE_CHATS, isGuest: true, guestFreeTotal: GUEST_FREE_CHATS, signupBonus: SIGNUP_FREE_CHATS }
     },
     async signInGoogle() { throw new Error('Google sign-in needs Supabase (sample mode)') },
     async signOut() { /* local */ },
@@ -138,9 +146,9 @@ export function createLocalBackend(): Backend & { admin: AdminBackend } {
         let source: Reserved['source']
         if (hasUnlimited(d.account)) source = 'unlimited'
         else if (todayCount(d, (q) => q.source === 'daily') < dailyLimit(d.plans, d.account.subs)) source = 'daily'
-        else if ((d.freeUsed ?? 0) < FREE_QUESTIONS) { d.freeUsed = (d.freeUsed ?? 0) + 1; source = 'trial' }
+        else if ((d.freeUsed ?? 0) < GUEST_FREE_CHATS) { d.freeUsed = (d.freeUsed ?? 0) + 1; source = 'trial' }
         else if (d.account.credits >= 1) { d.account.credits -= 1; source = 'credit' }
-        else throw new Error('limit')
+        else throw new Error('limit: guest free chat used; sign in for 1 more free chat')
         const aiAllowed = todayCount(d, () => true) < d.plans.globalDailyAiCap
         const qid = nid(); d.questions.push({ id: qid, userId: d.uid, profileName, question, lang, topic, status: 'asked', createdAt: new Date().toISOString(), source })
         return { qid, source, aiAllowed }
@@ -188,6 +196,14 @@ export function createSupabaseBackend(): Backend {
     async init() {
       sb = await customer()
       const { data } = await sb.auth.getSession()
+      // Back from a failed Google link (this Google account already belongs to an existing user): sign in to it.
+      const back = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''))
+      if (/identity_already_exists|already/i.test((back.get('error_code') ?? '') + ' ' + (back.get('error_description') ?? '')) && sessionStorage.getItem('aj.linkTried') !== '1') {
+        sessionStorage.setItem('aj.linkTried', '1')
+        await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/ai-jothidar?tab=ask' } })
+        return
+      }
+      if (data.session && !data.session.user.is_anonymous) sessionStorage.removeItem('aj.linkTried')
       if (!data.session) check(await sb.auth.signInAnonymously())
       await refresh()
       check(await sb.rpc('aj_ensure_account'))
@@ -203,11 +219,25 @@ export function createSupabaseBackend(): Backend {
     },
     async usage() {
       const u = check(await sb.rpc('aj_usage_today')) as Row
-      return { dailyLimit: Number(u.daily_limit ?? 0), usedToday: Number(u.used_today ?? 0), credits: Number(u.credits ?? 0), unlimited: !!u.unlimited, unlimitedPlan: !!u.unlimited_plan, pdfLeft: Number(u.pdf_left ?? 0), freeLeft: Number(u.free_left ?? 0), freeTotal: Number(u.free_total ?? FREE_QUESTIONS) }
+      return { dailyLimit: Number(u.daily_limit ?? 0), usedToday: Number(u.used_today ?? 0), credits: Number(u.credits ?? 0), unlimited: !!u.unlimited, unlimitedPlan: !!u.unlimited_plan, pdfLeft: Number(u.pdf_left ?? 0), freeLeft: Number(u.free_left ?? 0), freeTotal: Number(u.free_total ?? (anon ? GUEST_FREE_CHATS : GUEST_FREE_CHATS + SIGNUP_FREE_CHATS)),
+        isGuest: u.is_guest == null ? anon : !!u.is_guest, guestFreeTotal: Number(u.guest_free_total ?? GUEST_FREE_CHATS), signupBonus: Number(u.signup_bonus ?? SIGNUP_FREE_CHATS) }
     },
     async signInGoogle() {
-      const redirectTo = location.origin + '/ai-jothidar?tab=account'
-      const { error } = anon ? await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo } }) : await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
+      // Come back to the AI chat the customer was using.
+      const redirectTo = location.origin + '/ai-jothidar?tab=ask'
+      if (anon) {
+        // Link Google to the guest session so the guest's questions and free-chat count carry over.
+        const { error } = await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo } })
+        if (!error) return
+        // Returning Google user: that Google account already exists, so sign in to it instead of getting stuck.
+        if (/already|exists|linked/i.test(error.message + ' ' + (error.code ?? ''))) {
+          const r2 = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
+          if (r2.error) throw new Error(r2.error.message)
+          return
+        }
+        throw new Error(error.message)
+      }
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
       if (error) throw new Error(error.message)
     },
     async signOut() { await sb.auth.signOut(); check(await sb.auth.signInAnonymously()); await refresh(); check(await sb.rpc('aj_ensure_account')) },
