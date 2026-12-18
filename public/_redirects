@@ -1,1 +1,6 @@
-/*    /index.html   200
+# Cloudflare Pages. No catch-all: unknown URLs get /404.html with a real 404 status.
+# Panchangam lives on the home page.
+/panchangam      /home#panchangam   301
+/panchangam/     /home#panchangam   301
+# Client-side admin routes share one shell.
+/admin/*         /admin         200

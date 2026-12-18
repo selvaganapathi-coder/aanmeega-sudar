@@ -192,3 +192,14 @@ body.nav-open{overflow:hidden}
 @media (max-width:560px){.social-share:not(.compact) .share-btn{white-space:nowrap;overflow:hidden}}
 @media (max-width:560px){.social-share:not(.compact) .share-btn{flex-direction:column;gap:2px;padding:8px 4px;font-size:14px;border-radius:18px}
 .social-share:not(.compact) .share-btn svg{width:22px;height:22px}}
+
+/* Consultation form: fields never wider than the card (long service names overflowed at 360–414px). */
+.inquiry-card > *, .inquiry-card label { min-width: 0; }
+.inquiry-card input, .inquiry-card select, .inquiry-card textarea { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.inquiry-card select { text-overflow: ellipsis; }
+
+/* Bigger footer tap targets on phones. */
+@media (max-width: 720px) {
+  footer.site ul { gap: 0; }
+  footer.site ul a, footer.site p a { display: inline-flex; align-items: center; min-height: 44px; }
+}
