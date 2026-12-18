@@ -32,6 +32,7 @@ export function staticRoutes(): RouteMeta[] {
   })
   return [
     r('/', undefined, DEFAULT_DESCRIPTION, 1, 'daily', DEFAULT_OG_IMAGE),
+    r('/home', undefined, DEFAULT_DESCRIPTION, 0.5, 'daily', DEFAULT_OG_IMAGE),
     r('/rasi-palan', 'ராசி பலன்', 'மேஷம் முதல் மீனம் வரை — தினசரி, வார, மாத ராசி பலன். ஆன்மீகச் சுடர் · Mokshitha Jothidam.', 0.9, 'daily'),
     ...RASIS.map((x) => r(`/rasi-palan/${x.slug}`, `${x.ta} ராசி பலன் · ${x.en}`, `${x.ta} (${x.en}) — தினசரி, வார, மாத ராசி பலன். ${SITE.brandTa} · ${SITE.businessName}.`, 0.8, 'daily')),
     r('/blog', 'கட்டுரைகள்', 'ஆன்மீகம், கோயில், பூஜை, நவக்கிரகம், பரிகாரம் — ஆன்மீகச் சுடர் தமிழ்க் கட்டுரைகள்.', 0.8, 'weekly'),
