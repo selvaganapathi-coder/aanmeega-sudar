@@ -355,6 +355,8 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: Plans
   const [items, setItems] = useState<Item[]>([])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
+  // The question just sent: shown in the thread right away (with the typing indicator) until its answer arrives.
+  const [pending, setPending] = useState<{ id: string; question: string } | null>(null)
   const [msg, setMsg] = useState<{ kind: 'warn' | 'limit' | 'trial' | 'guest'; text: string } | null>(null)
   const [lang, setLang] = useState<'ta' | 'en'>('ta')
   const endRef = useRef<HTMLDivElement>(null)
@@ -381,9 +383,9 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: Plans
       // New answer: bring the start of the newest question+answer to the top so it can be read from the beginning.
       const last = pairs[pairs.length - 1] as HTMLElement
       body.scrollTop += last.getBoundingClientRect().top - body.getBoundingClientRect().top - 6
-    } else if (busy) body.scrollTop = body.scrollHeight
+    } else if (busy || pending) body.scrollTop = body.scrollHeight
     lastCount.current = items.length
-  }, [items.length, busy])
+  }, [items.length, busy, pending])
   const left = Math.max(0, usage.dailyLimit - usage.usedToday)
   const plan = hasPlan(usage)
   const guest = usage.isGuest
@@ -393,6 +395,8 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: Plans
     if (!plan && usage.freeLeft <= 0 && usage.credits <= 0) return
     if (BLOCKED.test(text)) { setMsg({ kind: 'warn', text: 'மன்னிக்கவும், ஆயுள் / மரணம் தொடர்பான கணிப்புகளை நாங்கள் சொல்வதில்லை. வேறு கேள்வி கேளுங்கள் — கேள்வி கணக்கில் எடுக்கப்படவில்லை.' }); return }
     setBusy(true); setMsg(null)
+    // Show the sent question immediately and clear the input while the answer is prepared.
+    setQ(''); setPending({ id: 'pending-' + Date.now(), question: text })
     try {
       const f = buildFacts(chart, text, lang)
       const r = await backend.reserveQuestion(profile.name, text, lang, f.topic)
@@ -400,14 +404,16 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: Plans
       const doc: AnswerDoc = { facts: f, body: g.body, engine: g.engine }
       const out = plainText(doc)
       await backend.saveAnswer(r.qid, { answerText: out, answer: JSON.stringify(doc), engine: g.engine }, { question: text, topic: f.topic, lang, profileName: profile.name, chartFacts: g.promptFacts, body: g.body, model: g.model, removedSentences: g.removed, aiError: g.error ?? null })
+      setPending(null)
       setItems((xs) => [...xs, { q: { id: r.qid, userId: '', profileName: profile.name, question: text, lang, topic: f.topic, status: 'answered', createdAt: new Date().toISOString() }, doc, text: out }])
       setQ(''); await props.refresh()
     } catch (err) {
       const m = String((err as Error).message)
+      setPending(null)
       await props.refresh().catch(() => undefined)
       if (/sign in for 1 more/i.test(m)) setMsg({ kind: 'guest', text: '' })
       else if (/limit|no-credits/i.test(m)) setMsg(!plan ? { kind: 'trial', text: /network/i.test(m) ? 'இந்த இணைய இணைப்பில் இன்றைய இலவச அரட்டைகள் முடிந்துவிட்டன. தொடர்ந்து கேட்க, கீழே உள்ள மாதச் சந்தாவில் சேருங்கள்.' : 'உங்கள் இலவச அரட்டைகள் முடிந்துவிட்டன. தொடர்ந்து கேட்க, கீழே உள்ள மாதச் சந்தாவில் சேருங்கள்.' } : { kind: 'limit', text: 'இன்றைய கேள்விகள் முடிந்துவிட்டன.' })
-      else setMsg({ kind: 'warn', text: 'பிழை ஏற்பட்டது; மீண்டும் முயற்சிக்கவும். (' + m + ')' })
+      else { setMsg({ kind: 'warn', text: 'பிழை ஏற்பட்டது; மீண்டும் முயற்சிக்கவும். (' + m + ')' }); setQ(text) }
     } finally { setBusy(false) }
   }
   const chips = ['வேலை எப்போது கிடைக்கும்?', 'திருமணம் எப்போது?', 'பண நிலை எப்படி?', 'உடல்நலம்', 'தொழில் தொடங்க நல்ல காலம் எது?']
@@ -435,16 +441,22 @@ function Ask(props: { profile: Profile; chart: Chart; usage: Usage; plans: Plans
       <div className="aj-thread aj-chat-body" ref={bodyRef}>
         {pill && <div className="aj-pill" data-testid="aj-quota" role="status">{pill}</div>}
         {!pill && <span data-testid="aj-quota" hidden />}
-        {items.length === 0 && <div className="aj-bot">🙏 வணக்கம் {profile.name}! நான் {SITE.businessNameTa} AI ஜோதிடர். உங்கள் ஜாதகத்தைப் பற்றி என்ன கேட்க விரும்புகிறீர்கள்?</div>}
+        {items.length === 0 && !pending && <div className="aj-bot">🙏 வணக்கம் {profile.name}! நான் {SITE.businessNameTa} AI ஜோதிடர். உங்கள் ஜாதகத்தைப் பற்றி என்ன கேட்க விரும்புகிறீர்கள்?</div>}
         {items.map((it) => (
           <div key={it.q.id} className="aj-pair">
             <div className="aj-me">{it.q.question}</div>
             {it.doc && it.q.engine !== 'jothidar' ? <AnswerCard doc={it.doc} text={it.text ?? plainText(it.doc)} /> : it.text ? <pre className="aj-plain">{it.text}</pre> : <div className="aj-bot">⏳ பதில் தயாராகிறது</div>}
           </div>
         ))}
-        {busy && <div className="aj-bot aj-typing">🪔 ஜாதகத்தை ஆராய்கிறேன்…</div>}
+        {pending && (
+          <div className="aj-pair" data-testid="aj-pending">
+            <div className="aj-me">{pending.question}</div>
+            <div className="aj-bot aj-typing">🪔 ஜாதகத்தை ஆராய்கிறேன்…</div>
+          </div>
+        )}
+        {!pending && busy && <div className="aj-bot aj-typing">🪔 ஜாதகத்தை ஆராய்கிறேன்…</div>}
         {msg && (msg.kind === 'warn' || msg.kind === 'limit') && <div className="aj-bot aj-warnmsg">{msg.text}</div>}
-        {items.length === 0 && !guestBar && !planBar && (
+        {items.length === 0 && !pending && !guestBar && !planBar && (
           <div className="aj-chipbox">
             <p className="aj-chiphead">இவற்றில் ஒன்றைத் தொடுங்கள்:</p>
             <div className="aj-chips aj-chips-big">{chips.map((c) => <button key={c} type="button" onClick={() => { setQ(c); taRef.current?.focus() }}>{c}</button>)}</div>
