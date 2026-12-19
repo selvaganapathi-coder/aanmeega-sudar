@@ -11,6 +11,11 @@ export const SITE = {
   /** Trading / business name — must be spelled exactly like this everywhere. */
   businessName: 'Mokshitha Jothidam',
   businessNameTa: 'மோக்ஷிதா ஜோதிடம்',
+  /** Owner's display name, shown highlighted in the footer, subscription plans and payment sheet. */
+  ownerName: 'Selvaganapathi',
+  ownerNameTa: 'செல்வகணபதி',
+  /** Name customers see on the Razorpay payment page (as it appears there, lowercase). */
+  razorpayAccountName: 'selvaganapathi',
   /** Registered legal name of the proprietor / entity. */
   legalName: 'Mokshitha Jothidam',
   legalNameTa: 'மோக்ஷிதா ஜோதிடம்',

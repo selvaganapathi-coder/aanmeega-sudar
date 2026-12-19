@@ -13,6 +13,7 @@ import VideosAdmin from './VideosAdmin.tsx'
 import ConsultationAdmin from './ConsultationAdmin.tsx'
 import InquiriesAdmin from './InquiriesAdmin.tsx'
 import SettingsAdmin from './SettingsAdmin.tsx'
+import AiJothidarAdmin from '../features/ai-jothidar/AiJothidarAdmin.tsx'
 import '../styles/admin.css'
 
 interface AuthCtx {
@@ -54,6 +55,7 @@ const TABS = [
   { to: '/admin/videos', label: 'வீடியோ', en: 'Videos' },
   { to: '/admin/consultation', label: 'ஆலோசனை', en: 'Consult' },
   { to: '/admin/inquiries', label: 'முன்பதிவு', en: 'Inquiries' },
+  { to: '/admin/ai-jothidar', label: 'AI ஜோதிடர்', en: 'AI Jothidar' },
   { to: '/admin/settings', label: 'அமைப்பு', en: 'Settings' },
 ]
 
@@ -125,6 +127,7 @@ export default function AdminApp() {
           <Route path="videos" element={<VideosAdmin />} />
           <Route path="consultation" element={<ConsultationAdmin />} />
           <Route path="inquiries" element={<InquiriesAdmin />} />
+          <Route path="ai-jothidar" element={<AiJothidarAdmin />} />
           <Route path="settings" element={<SettingsAdmin />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>

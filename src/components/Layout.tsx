@@ -3,16 +3,18 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SITE, whatsappLink } from '../config/site.ts'
 import { CONTENT_MODE } from '../content/index.ts'
 import { Toranam, WaIcon } from './Decor.tsx'
+import { OwnerHighlight } from './OwnerHighlight.tsx'
 import { useContent } from '../lib/useContent.ts'
 import { formatTaLong, todayIST } from '../lib/dates.ts'
 
 const NAV = [
-  { to: '/', label: 'முகப்பு', end: true },
+  { to: '/home', label: 'முகப்பு', end: true },
   { to: '/rasi-palan', label: 'ராசி பலன்' },
-  { to: '/#panchangam', label: 'பஞ்சாங்கம்', hash: true },
+  { to: '/home#panchangam', label: 'பஞ்சாங்கம்', hash: true },
   { to: '/blog', label: 'கட்டுரைகள்' },
   { to: '/videos', label: 'வீடியோக்கள்' },
   { to: '/consultation', label: 'ஆலோசனை' },
+  { to: '/ai-jothidar', label: 'AI ஜோதிடர்' },
   { to: '/contact', label: 'தொடர்பு' },
 ]
 
@@ -46,7 +48,7 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
     <>
       {NAV.map((n) =>
         n.hash ? (
-          <Link key={n.to} to={n.to} onClick={onNavigate} className={pathname === '/' && hash === '#panchangam' ? 'on' : ''}>
+          <Link key={n.to} to={n.to} onClick={onNavigate} className={pathname === '/home' && hash === '#panchangam' ? 'on' : ''}>
             {n.label}
           </Link>
         ) : (
@@ -70,7 +72,7 @@ function AuspiciousBar() {
     ['ராகு காலம்', data?.rahuKalam],
   ]
   return (
-    <Link to="/#panchangam" className="aus-bar" aria-label="இன்றைய பஞ்சாங்கம் — விவரம்">
+    <Link to="/home#panchangam" className="aus-bar" aria-label="இன்றைய பஞ்சாங்கம் — விவரம்">
       <span className="aus-inner">
         <span className="aus-om" aria-hidden="true">ௐ</span>
         {items.filter(([, v]) => v).map(([k, v]) => (
@@ -183,11 +185,12 @@ export function Footer() {
         <div>
           <h3>பக்கங்கள்</h3>
           <ul>
-            <li><Link to="/">முகப்பு</Link></li>
+            <li><Link to="/home">முகப்பு</Link></li>
             <li><Link to="/rasi-palan">ராசி பலன்</Link></li>
             <li><Link to="/blog">கட்டுரைகள்</Link></li>
             <li><Link to="/videos">வீடியோக்கள்</Link></li>
             <li><Link to="/consultation">ஆலோசனை</Link></li>
+            <li><Link to="/ai-jothidar">AI ஜோதிடர்</Link></li>
           </ul>
         </div>
         <div>
@@ -208,6 +211,7 @@ export function Footer() {
           )}
         </div>
       </div>
+      <div className="wrap"><OwnerHighlight className="owner-highlight-footer" /></div>
       <p className="tiny">
         © {new Date().getFullYear()} {SITE.businessName} · {SITE.brandTa} · {SITE.businessNameTa}
       </p>

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout.tsx'
 import { Loading } from './components/Decor.tsx'
 import Home from './pages/Home.tsx'
@@ -15,6 +15,7 @@ import PolicyPage from './pages/PolicyPage.tsx'
 import NotFound from './pages/NotFound.tsx'
 
 const AdminApp = lazy(() => import('./admin/AdminApp.tsx'))
+const AiJothidarPage = lazy(() => import('./features/ai-jothidar/AiJothidarPage.tsx'))
 
 export default function App() {
   return (
@@ -22,7 +23,9 @@ export default function App() {
       <Routes>
         <Route path="/admin/*" element={<Suspense fallback={<Loading />}><AdminApp /></Suspense>} />
         <Route element={<Layout />}>
-          <Route index element={<Home />} />
+          {/* Site entry opens the ஜாதகம் page (AI ஜோதிடர்) directly, so mobile visitors find the AI chat at once. */}
+          <Route index element={<Navigate to="/ai-jothidar" replace />} />
+          <Route path="home" element={<Home />} />
           <Route path="rasi-palan" element={<RasiPalanPage />} />
           <Route path="rasi-palan/:rasi" element={<RasiPalanPage />} />
           <Route path="blog" element={<BlogList />} />
@@ -30,6 +33,7 @@ export default function App() {
           <Route path="videos" element={<Videos />} />
           <Route path="consultation" element={<Consultation />} />
           <Route path="pricing" element={<Pricing />} />
+          <Route path="ai-jothidar" element={<Suspense fallback={<Loading />}><AiJothidarPage /></Suspense>} />
           <Route path="about" element={<About />} />
           <Route path="contact" element={<Contact />} />
           <Route path="terms" element={<PolicyPage id="terms" />} />
