@@ -258,6 +258,8 @@ function Lock({ what, itemId, onBuy }: { what: string; itemId: string; onBuy: (i
 }
 function ChartView(props: { profiles: Profile[]; profile: Profile; chart: Chart; account: Account; plans: PlansConfig; usage: Usage; ready: boolean; onPick: (id: string) => void; onEdit: () => void; onNew: () => void; onBuy: (id: string) => void; onAsk: () => void; backend: ReturnType<typeof getBackend>; refresh: () => Promise<void> }) {
   const { profiles, profile: p, chart: c, account, onBuy, backend } = props
+  // After the birth form is submitted the taller chart replaces it; keep the view at the top so the person's name and chart are shown (not the page bottom).
+  useEffect(() => { window.scrollTo(0, 0) }, [props.profile.id])
   const cp = currentPeriods(c)
   const full = unlockedIn(account, 'jathagam') || pdfAllowance(props.plans, account.subs) > 0
   const [pdfBusy, setPdfBusy] = useState(false)
