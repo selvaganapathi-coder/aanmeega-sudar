@@ -35,6 +35,13 @@ export function formatEn(iso: string): string {
   return parse(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
+const LOCALE: Record<string, string> = { ta: 'ta-IN', en: 'en-IN', hi: 'hi-IN', te: 'te-IN', ml: 'ml-IN', kn: 'kn-IN', mr: 'mr-IN', bn: 'bn-IN', gu: 'gu-IN' }
+
+export function formatLong(iso: string, lang = 'ta'): string {
+  if (lang === 'ta') return formatTaLong(iso)
+  return parse(iso).toLocaleDateString(LOCALE[lang] || 'en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+}
+
 export function startOfWeek(iso: string): string {
   const d = parse(iso)
   const diff = (d.getDay() + 6) % 7

@@ -1,21 +1,23 @@
 import { DELIVERY } from '../config/site.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
 
 export function HowToBook() {
+  const { t, lang } = useI18n()
   return (
     <div className="how-book">
-      <h2>பதிவு செய்வது எப்படி? <span className="en-sub">How to book</span></h2>
+      <h2>{t.bookWa}</h2>
       <ol>
         <li>
-          <strong>சேவையைத் தேர்ந்தெடுத்து "வாட்ஸ்அப்பில் முன்பதிவு" பொத்தானை அழுத்தவும்.</strong>
-          <span lang="en">Choose a service and tap “Book on WhatsApp”. We reply with the payment details.</span>
+          <strong>{t.navServices}</strong>
+          <span>{t.bookWa}</span>
         </li>
         <li>
-          <strong>பணம் செலுத்திய ஸ்கிரீன்ஷாட் + பிறந்த தேதி, நேரம், இடம் — வாட்ஸ்அப்பில் அனுப்பவும்.</strong>
-          <span lang="en">Send the payment screenshot with your date, time and place of birth on WhatsApp.</span>
+          <strong>{t.birthDetails}</strong>
+          <span>WhatsApp</span>
         </li>
         <li>
-          <strong>{DELIVERY.replyTa} பதில் — {DELIVERY.channelsTa} மூலம்.</strong>
-          <span lang="en">Your reply arrives {DELIVERY.replyEn}, on {DELIVERY.channelsEn}. Live calls are scheduled over WhatsApp.</span>
+          <strong>{lang === 'ta' ? DELIVERY.replyTa : DELIVERY.replyEn}</strong>
+          <span>{lang === 'ta' ? DELIVERY.channelsTa : DELIVERY.channelsEn}</span>
         </li>
       </ol>
     </div>

@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
 import { RasiChip } from './RasiIcon.tsx'
 import { rasiArt, type RasiInfo } from '../content/rasi.ts'
 import type { Period } from '../content/types.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
+import { LLink } from './LLink.tsx'
 
 export const rasiPalanHref = (slug: string, period: Period) =>
   `/rasi-palan/${slug}${period === 'daily' ? '' : `?period=${period}`}`
@@ -12,15 +13,17 @@ export function RasiCard({ rasi, period, excerpt, loading }: {
   excerpt?: string
   loading?: boolean
 }) {
+  const { t, rasi: rasiLabel } = useI18n()
+  const name = rasiLabel(rasi.slug)
   const body = excerpt !== undefined || loading
-    ? (excerpt || (loading ? '…' : 'பலன் விரைவில்'))
+    ? (excerpt || (loading ? '…' : t.palanSoon))
     : rasi.en
   return (
-    <Link className={`rasi-card c-${rasi.accent}`} to={rasiPalanHref(rasi.slug, period)}>
+    <LLink className={`rasi-card c-${rasi.accent}`} to={rasiPalanHref(rasi.slug, period)}>
       <div className="rasi-card-media">
         <img
           src={rasiArt(rasi.slug, 640)}
-          alt={`${rasi.ta} ராசி சின்னம்`}
+          alt={name}
           width={640}
           height={640}
           loading="lazy"
@@ -29,8 +32,8 @@ export function RasiCard({ rasi, period, excerpt, loading }: {
           <RasiChip slug={rasi.slug} accent={rasi.accent} size={36} />
         </span>
       </div>
-      <h3>{rasi.ta}</h3>
+      <h3>{name}</h3>
       <p>{body}</p>
-    </Link>
+    </LLink>
   )
 }

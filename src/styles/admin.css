@@ -9,7 +9,8 @@
 .admin-signout{background:transparent;border:1px solid var(--footer-head);color:var(--footer-head);border-radius:999px;padding:6px 12px;font-family:var(--ui);font-weight:700;cursor:pointer}
 .admin-banner{background:#FFF1D6;border:1px solid var(--line);color:var(--muted);font-size:14px;padding:10px 14px;margin:0;font-family:var(--ui)}
 .admin-banner.subtle{border-radius:12px;margin:0 0 14px}
-.admin-tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(42,8,16,.08);padding-bottom:env(safe-area-inset-bottom)}
+.admin-tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;overflow-x:auto;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(42,8,16,.08);padding-bottom:env(safe-area-inset-bottom)}
+.admin-tabs a{flex:1 0 auto;min-width:64px}
 .admin-tabs a{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 2px;color:var(--ink);font-family:var(--ui);font-weight:700;font-size:12.5px;text-align:center}
 .admin-tabs a small{font-size:10px;color:var(--muted);font-weight:600}
 .admin-tabs a.on{color:var(--red-mid);background:var(--chip)}
@@ -77,11 +78,17 @@
   .two{grid-template-columns:1fr 1fr}
   .three{grid-template-columns:repeat(3,1fr)}
   .admin-grid{grid-template-columns:repeat(3,1fr)}
-  .admin-tabs{position:sticky;top:56px;bottom:auto;grid-template-columns:repeat(6,auto);justify-content:center;gap:4px;border-top:0;border-bottom:1px solid var(--line);box-shadow:none;padding:6px}
+  .admin-tabs{position:sticky;top:56px;bottom:auto;justify-content:center;gap:4px;border-top:0;border-bottom:1px solid var(--line);box-shadow:none;padding:6px;overflow-x:auto}
   .admin-tabs a{flex-direction:row;gap:6px;padding:8px 14px;border-radius:999px;font-size:14px}
   .admin{padding-bottom:20px}
   .sticky-save{bottom:12px}
 }
+.pv-stats{margin:0 0 14px}
+.pv-stat strong{display:block;font-size:28px;color:var(--heading);font-family:var(--display)}
+.pv-table-wrap{overflow-x:auto}
+.pv-table{width:100%;border-collapse:collapse;font-family:var(--ui);font-size:15px}
+.pv-table th,.pv-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);word-break:break-word}
+.pv-table td:last-child,.pv-table th:last-child{text-align:right;white-space:nowrap}
 @media (max-width:699px){
   .admin-brand{font-size:16px;line-height:1.15}
   .admin-tabs a{font-size:11.5px;padding:7px 1px;word-break:break-word}
