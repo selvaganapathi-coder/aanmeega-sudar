@@ -3,34 +3,47 @@
  * All images are same-origin (/brand, /images), so the canvas is never tainted.
  */
 import { SITE } from '../config/site.ts'
-import { PERIODS, rasiArt, type RasiInfo } from '../content/rasi.ts'
+import { rasiArt, type RasiInfo } from '../content/rasi.ts'
 import type { Period, RasiPalan } from '../content/types.ts'
-import { addDays, formatTa, formatTaLong } from './dates.ts'
+import { addDays, formatLong } from './dates.ts'
+import type { Lang } from '../i18n/languages.ts'
+import { MESSAGES } from '../i18n/messages.ts'
+import { rasiName } from '../i18n/rasiNames.ts'
+import { BRAND, BUSINESS } from '../i18n/brand.ts'
 
 export const CARD_W = 1080
 export const CARD_H = 1350
 
-const DISPLAY = 'NotoSerifTamil, "Noto Serif Tamil", serif'
-const BODY = 'MuktaMalar, "Mukta Malar", "Noto Sans Tamil", sans-serif'
-const UI = 'Catamaran, MuktaMalar, sans-serif'
+const FONT_STACK: Record<Lang, { display: string; body: string; ui: string }> = {
+  ta: { display: 'NotoSerifTamil, "Noto Serif Tamil", serif', body: 'MuktaMalar, "Mukta Malar", "Noto Sans Tamil", sans-serif', ui: 'Catamaran, MuktaMalar, sans-serif' },
+  en: { display: 'Catamaran, sans-serif', body: 'Catamaran, sans-serif', ui: 'Catamaran, sans-serif' },
+  hi: { display: '"Noto Serif Devanagari", serif', body: '"Noto Sans Devanagari", sans-serif', ui: '"Noto Sans Devanagari", sans-serif' },
+  mr: { display: '"Noto Serif Devanagari", serif', body: '"Noto Sans Devanagari", sans-serif', ui: '"Noto Sans Devanagari", sans-serif' },
+  te: { display: '"Noto Serif Telugu", serif', body: '"Noto Sans Telugu", sans-serif', ui: '"Noto Sans Telugu", sans-serif' },
+  ml: { display: '"Noto Serif Malayalam", serif', body: '"Noto Sans Malayalam", sans-serif', ui: '"Noto Sans Malayalam", sans-serif' },
+  kn: { display: '"Noto Serif Kannada", serif', body: '"Noto Sans Kannada", sans-serif', ui: '"Noto Sans Kannada", sans-serif' },
+  bn: { display: '"Noto Serif Bengali", serif', body: '"Noto Sans Bengali", sans-serif', ui: '"Noto Sans Bengali", sans-serif' },
+  gu: { display: '"Noto Serif Gujarati", serif', body: '"Noto Sans Gujarati", sans-serif', ui: '"Noto Sans Gujarati", sans-serif' },
+}
 
 export interface ShareCardInput {
   rasi: RasiInfo
   period: Period
   entry: RasiPalan | null | undefined
   url: string
+  lang?: Lang
 }
 
-const TA_MONTHS = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்']
-
 /** Label shown under the rasi name: the day, the week range, or the month. */
-export function periodLabel(period: Period, start: string | undefined): string {
-  const heading = PERIODS.find((p) => p.key === period)!.heading
+export function periodLabel(period: Period, start: string | undefined, lang: Lang = 'ta'): string {
+  const t = MESSAGES[lang]
+  const heading = period === 'daily' ? t.periodDailyHeading : period === 'weekly' ? t.periodWeeklyHeading : t.periodMonthlyHeading
   if (!start) return heading
-  if (period === 'daily') return `${heading} · ${formatTaLong(start)}`
-  if (period === 'weekly') return `${heading} · ${formatTa(start)} – ${formatTa(addDays(start, 6))}`
+  if (period === 'daily') return `${heading} · ${formatLong(start, lang)}`
+  if (period === 'weekly') return `${heading} · ${formatLong(start, lang)} – ${formatLong(addDays(start, 6), lang)}`
   const [y, m] = start.split('-').map(Number)
-  return `${heading} · ${TA_MONTHS[m - 1]} ${y}`
+  const month = new Date(y, m - 1, 1).toLocaleDateString(lang === 'ta' ? 'ta-IN' : `${lang}-IN`, { month: 'long', year: 'numeric' })
+  return `${heading} · ${month}`
 }
 
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>()
@@ -49,21 +62,22 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   return p
 }
 
-async function ensureFonts() {
+async function ensureFonts(lang: Lang) {
   if (!('fonts' in document)) return
+  const f = FONT_STACK[lang]
   const specs = [
-    '800 96px NotoSerifTamil', '700 44px NotoSerifTamil',
-    '400 40px MuktaMalar', '600 40px MuktaMalar',
-    '700 36px Catamaran', '600 30px Catamaran',
+    `800 72px ${f.display}`, `700 48px ${f.display}`,
+    `500 56px ${f.body}`, `600 56px ${f.body}`, `700 56px ${f.body}`,
+    `700 36px ${f.ui}`, `600 30px ${f.ui}`,
   ]
-  const sample = 'மேஷம் ராசி பலன் Read more: 123'
+  const sample = `${rasiName(lang, 'mesham')} ${MESSAGES[lang].rasiPalanTitle} Read more 123`
   try {
     await Promise.all(specs.map((s) => document.fonts.load(s, sample)))
     await document.fonts.ready
   } catch { /* fall back to system fonts */ }
 }
 
-const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('ta', { granularity: 'grapheme' }) : null
+const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
 const graphemes = (s: string) => (segmenter ? [...segmenter.segment(s)].map((x) => x.segment) : Array.from(s))
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
@@ -72,7 +86,6 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
     const words = para.trim().split(/\s+/).filter(Boolean)
     let line = ''
     for (let w of words) {
-      // Break a single word that is wider than the line, by grapheme.
       while (ctx.measureText(w).width > maxWidth) {
         const gs = graphemes(w)
         let i = 1
@@ -118,8 +131,11 @@ function fitFont(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, 
 }
 
 export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvasElement> {
+  const lang: Lang = input.lang ?? 'ta'
   const { rasi, period, entry, url } = input
-  await ensureFonts()
+  const t = MESSAGES[lang]
+  const fonts = FONT_STACK[lang]
+  await ensureFonts(lang)
   const [logo, art] = await Promise.all([
     loadImage('/brand/header-lockup-cream.png'),
     loadImage(rasiArt(rasi.slug, 640)),
@@ -131,7 +147,6 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   const ctx = canvas.getContext('2d')!
   ctx.textBaseline = 'alphabetic'
 
-  // Maroon background with a soft radial glow
   const bg = ctx.createRadialGradient(CARD_W / 2, 420, 80, CARD_W / 2, 675, 900)
   bg.addColorStop(0, '#9E1414')
   bg.addColorStop(0.55, '#7A0C0C')
@@ -139,7 +154,6 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, CARD_W, CARD_H)
 
-  // Gold double frame
   ctx.strokeStyle = '#E8C25A'
   ctx.lineWidth = 6
   roundRect(ctx, 30, 30, CARD_W - 60, CARD_H - 60, 36)
@@ -149,27 +163,26 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   roundRect(ctx, 46, 46, CARD_W - 92, CARD_H - 92, 28)
   ctx.stroke()
 
-  // Logo plate (cream)
-  const plateW = 640, plateH = 132, plateX = (CARD_W - plateW) / 2, plateY = 70
+  const plateW = 620, plateH = 112, plateX = (CARD_W - plateW) / 2, plateY = 62
   ctx.fillStyle = '#FBF3E4'
-  roundRect(ctx, plateX, plateY, plateW, plateH, 26)
+  roundRect(ctx, plateX, plateY, plateW, plateH, 24)
   ctx.fill()
   ctx.strokeStyle = '#D4A017'
   ctx.lineWidth = 3
   ctx.stroke()
   if (logo) {
-    const lw = plateW - 56
+    const lw = plateW - 48
     const lh = (logo.height / logo.width) * lw
-    ctx.drawImage(logo, plateX + 28, plateY + (plateH - lh) / 2, lw, lh)
+    ctx.drawImage(logo, plateX + 24, plateY + (plateH - lh) / 2, lw, lh)
   } else {
     ctx.fillStyle = '#8B0000'
     ctx.textAlign = 'center'
-    ctx.font = `800 64px ${DISPLAY}`
-    ctx.fillText(SITE.brandTa, CARD_W / 2, plateY + 86)
+    ctx.font = `800 52px ${fonts.display}`
+    ctx.fillText(BRAND[lang], CARD_W / 2, plateY + 72)
   }
 
-  // Rasi artwork in a gold ring
-  const cx = CARD_W / 2, cy = 440, R = 205
+  // Smaller rasi emblem so the forecast text can dominate the card.
+  const cx = CARD_W / 2, cy = 292, R = 108
   ctx.save()
   ctx.beginPath()
   ctx.arc(cx, cy, R, 0, Math.PI * 2)
@@ -180,43 +193,40 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   if (art) ctx.drawImage(art, cx - R, cy - R, R * 2, R * 2)
   ctx.restore()
   ctx.beginPath()
-  ctx.arc(cx, cy, R + 8, 0, Math.PI * 2)
+  ctx.arc(cx, cy, R + 7, 0, Math.PI * 2)
   ctx.strokeStyle = '#E8C25A'
-  ctx.lineWidth = 10
+  ctx.lineWidth = 8
   ctx.stroke()
   ctx.beginPath()
-  ctx.arc(cx, cy, R + 20, 0, Math.PI * 2)
+  ctx.arc(cx, cy, R + 16, 0, Math.PI * 2)
   ctx.strokeStyle = 'rgba(232,194,90,0.45)'
   ctx.lineWidth = 2
   ctx.stroke()
 
-  // Rasi name
   ctx.textAlign = 'center'
-  const name = `${rasi.ta} ராசி பலன்`
-  fitFont(ctx, name, 900, 92, 56, (px) => `800 ${px}px ${DISPLAY}`)
+  const name = `${rasiName(lang, rasi.slug)} ${t.rasiPalanTitle}`
+  fitFont(ctx, name, 920, 64, 40, (px) => `800 ${px}px ${fonts.display}`)
   ctx.fillStyle = '#FFD978'
   ctx.shadowColor = 'rgba(0,0,0,0.35)'
   ctx.shadowBlur = 8
   ctx.shadowOffsetY = 3
-  ctx.fillText(name, cx, 750)
+  ctx.fillText(name, cx, 468)
   ctx.shadowColor = 'transparent'
   ctx.shadowBlur = 0
   ctx.shadowOffsetY = 0
 
-  // Period pill
-  const label = periodLabel(period, entry?.periodStart)
-  ctx.font = `700 36px ${UI}`
-  const pw = Math.min(ctx.measureText(label).width + 72, 940)
-  const pillY = 782, pillH = 64
+  const label = periodLabel(period, entry?.periodStart, lang)
+  ctx.font = `700 32px ${fonts.ui}`
+  const pw = Math.min(ctx.measureText(label).width + 64, 940)
+  const pillY = 492, pillH = 56
   ctx.fillStyle = '#E8C25A'
   roundRect(ctx, cx - pw / 2, pillY, pw, pillH, pillH / 2)
   ctx.fill()
   ctx.fillStyle = '#5A0707'
-  fitFont(ctx, label, pw - 56, 36, 24, (px) => `700 ${px}px ${UI}`)
-  ctx.fillText(label, cx, pillY + 44)
+  fitFont(ctx, label, pw - 48, 32, 22, (px) => `700 ${px}px ${fonts.ui}`)
+  ctx.fillText(label, cx, pillY + 38)
 
-  // Palan panel (cream)
-  const panelX = 80, panelY = 880, panelW = CARD_W - 160, panelH = 300
+  const panelX = 72, panelY = 572, panelW = CARD_W - 144, panelH = 560
   ctx.fillStyle = '#FFF8EA'
   roundRect(ctx, panelX, panelY, panelW, panelH, 28)
   ctx.fill()
@@ -224,38 +234,49 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.lineWidth = 3
   ctx.stroke()
 
-  const body = (entry?.body || 'இந்தக் காலத்திற்கான பலன் விரைவில் பதிவேற்றப்படும்.').trim()
-  const textW = panelW - 80
-  const maxLines = 5
-  let size = 40
+  const body = (entry?.body || t.palanSoon).trim()
+  const textW = panelW - 72
+  const padY = 40
+  const maxBlock = panelH - padY * 2
+  const maxLines = 8
+  let size = 56
   let lines: string[] = []
+  let lh = Math.round(size * 1.48)
   for (;;) {
-    ctx.font = `500 ${size}px ${BODY}`
+    ctx.font = `600 ${size}px ${fonts.body}`
     lines = wrapText(ctx, body, textW)
-    if (lines.length <= maxLines || size <= 30) break
+    lh = Math.round(size * 1.48)
+    if ((lines.length <= maxLines && lines.length * lh <= maxBlock) || size <= 40) break
     size -= 2
   }
-  ctx.font = `500 ${size}px ${BODY}`
-  lines = clampLines(ctx, lines, maxLines, textW)
-  const lh = Math.round(size * 1.45)
+  ctx.font = `600 ${size}px ${fonts.body}`
+  const fitLines = Math.max(1, Math.min(maxLines, Math.floor(maxBlock / lh)))
+  lines = clampLines(ctx, lines, fitLines, textW)
+  lh = Math.round(size * 1.48)
   const blockH = lines.length * lh
-  let ty = panelY + (panelH - blockH) / 2 + size * 1.05
-  ctx.fillStyle = '#2A1A12'
+  let ty = panelY + padY + Math.max(0, (maxBlock - blockH) / 2) + size * 0.92
+  ctx.save()
+  roundRect(ctx, panelX, panelY, panelW, panelH, 28)
+  ctx.clip()
+  ctx.fillStyle = '#1F120C'
   ctx.textAlign = 'center'
   for (const l of lines) {
     ctx.fillText(l, cx, ty)
     ty += lh
   }
+  ctx.restore()
 
-  // Footer: Read more + URL
   ctx.textAlign = 'center'
   ctx.fillStyle = '#FFD978'
-  ctx.font = `700 34px ${UI}`
-  ctx.fillText('மேலும் படிக்க · Read more:', cx, 1240)
+  ctx.font = `700 32px ${fonts.ui}`
+  ctx.fillText(`${t.readMore} · ${BUSINESS[lang]}`, cx, 1196)
   const shown = url.replace(/^https?:\/\//, '')
-  fitFont(ctx, shown, 900, 40, 26, (px) => `700 ${px}px ${UI}`)
+  fitFont(ctx, shown, 900, 36, 24, (px) => `700 ${px}px ${fonts.ui}`)
   ctx.fillStyle = '#FFFFFF'
-  ctx.fillText(shown, cx, 1292)
+  ctx.fillText(shown, cx, 1248)
+  ctx.fillStyle = '#F3D17A'
+  ctx.font = `600 24px ${fonts.ui}`
+  ctx.fillText(`${SITE.brandEn} · ${SITE.ownerName}`, cx, 1290)
 
   return canvas
 }

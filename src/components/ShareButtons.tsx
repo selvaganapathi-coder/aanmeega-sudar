@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { SITE } from '../config/site.ts'
-import { PERIODS, type RasiInfo } from '../content/rasi.ts'
+import type { RasiInfo } from '../content/rasi.ts'
 import type { Period, RasiPalan } from '../content/types.ts'
 import { shareCardBlob, shareCardFileName } from '../lib/shareCard.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
 
 type Platform = 'whatsapp' | 'instagram' | 'facebook'
 
@@ -61,11 +62,12 @@ export function ShareButtons({ rasi, period, entry, url, compact = false, getEnt
   /** Used on the list page, where the palan is loaded on demand. */
   getEntry?: () => Promise<RasiPalan | null>
 }) {
+  const { t, lang, rasi: rasiLabel } = useI18n()
   const [toast, setToast] = useState<string | null>(null)
   const [busy, setBusy] = useState<Platform | null>(null)
   const fileRef = useRef<{ key: string; file: File } | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
-  const key = `${rasi.slug}-${period}-${entry?.periodStart ?? ''}-${entry?.body?.length ?? ''}`
+  const key = `${lang}-${rasi.slug}-${period}-${entry?.periodStart ?? ''}-${entry?.body?.length ?? ''}`
 
   const showToast = (msg: string) => {
     setToast(msg)
@@ -79,7 +81,7 @@ export function ShareButtons({ rasi, period, entry, url, compact = false, getEnt
   const makeFile = async () => {
     if (fileRef.current?.key === key && !getEntry) return fileRef.current.file
     const e = await resolveEntry()
-    const blob = await shareCardBlob({ rasi, period, entry: e, url })
+    const blob = await shareCardBlob({ rasi, period, entry: e, url, lang })
     const file = new File([blob], shareCardFileName(rasi.slug, period), { type: 'image/png' })
     fileRef.current = { key, file }
     return file
@@ -95,8 +97,9 @@ export function ShareButtons({ rasi, period, entry, url, compact = false, getEnt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
-  const periodTa = PERIODS.find((p) => p.key === period)!.heading
-  const shareText = `${rasi.ta} ராசி — ${periodTa} · ${SITE.brandTa} (${SITE.businessNameTa})\nமேலும் படிக்க: ${url}`
+  const periodHeading = period === 'daily' ? t.periodDailyHeading : period === 'weekly' ? t.periodWeeklyHeading : t.periodMonthlyHeading
+  const signName = rasiLabel(rasi.slug)
+  const shareText = `${signName} — ${periodHeading} · ${SITE.brandEn} (${SITE.businessName})\n${t.readMore}: ${url}`
 
   const fallback = async (platform: Platform) => {
     if (platform === 'whatsapp') {
@@ -110,9 +113,7 @@ export function ShareButtons({ rasi, period, entry, url, compact = false, getEnt
     const file = await makeFile()
     downloadBlob(file, file.name)
     const copied = await copyText(url)
-    showToast(copied
-      ? 'படம் பதிவிறக்கப்பட்டது, இணைப்பு நகலெடுக்கப்பட்டது — Instagram-இல் பதிவிடவும். / Image downloaded and link copied — post it on Instagram.'
-      : `படம் பதிவிறக்கப்பட்டது — Instagram-இல் பதிவிடவும். / Image downloaded — post it on Instagram. ${url}`)
+    showToast(copied ? `${t.shareIgHint} ${t.copied}` : `${t.shareIgHint} ${url}`)
   }
 
   const onClick = async (platform: Platform) => {
@@ -125,14 +126,14 @@ export function ShareButtons({ rasi, period, entry, url, compact = false, getEnt
         }
         if (file && navigator.canShare?.({ files: [file] })) {
           try {
-            await navigator.share({ files: [file], title: `${rasi.ta} ராசி பலன்`, text: shareText })
+            await navigator.share({ files: [file], title: `${signName} ${t.rasiPalanTitle}`, text: shareText })
             return
           } catch (err) {
             if ((err as DOMException)?.name === 'AbortError') return
           }
         } else if (!file) {
           try {
-            await navigator.share({ title: `${rasi.ta} ராசி பலன்`, text: shareText, url })
+            await navigator.share({ title: `${signName} ${t.rasiPalanTitle}`, text: shareText, url })
             return
           } catch (err) {
             if ((err as DOMException)?.name === 'AbortError') return
@@ -141,25 +142,25 @@ export function ShareButtons({ rasi, period, entry, url, compact = false, getEnt
       }
       await fallback(platform)
     } catch {
-      showToast('பகிர முடியவில்லை. மீண்டும் முயற்சிக்கவும். / Could not share, please try again.')
+      showToast(t.shareFailed)
     } finally {
       setBusy(null)
     }
   }
 
-  const label = (_p: Platform, ta: string) => `${rasi.ta} ${periodTa} — ${ta} பகிர்`
+  const label = (name: string) => `${signName} ${periodHeading} — ${name}`
   return (
-    <div className={`social-share${compact ? ' compact' : ''}`} role="group" aria-label={`${rasi.ta} ராசி பலன் பகிர்வு`}>
-      {!compact && <span className="social-share-label">பட அட்டையுடன் பகிர்க · Share image card</span>}
+    <div className={`social-share${compact ? ' compact' : ''}`} role="group" aria-label={`${signName} ${t.rasiPalanTitle}`}>
+      {!compact && <span className="social-share-label">{t.shareImageCard}</span>}
       <div className="social-share-btns">
-        <button type="button" className="share-btn share-wa" onClick={() => onClick('whatsapp')} disabled={busy !== null} aria-label={label('whatsapp', 'வாட்ஸ்அப்')} data-share="whatsapp">
-          <WhatsAppIcon />{!compact && <span>வாட்ஸ்அப்</span>}
+        <button type="button" className="share-btn share-wa" onClick={() => onClick('whatsapp')} disabled={busy !== null} aria-label={label(t.shareWhatsApp)} data-share="whatsapp">
+          <WhatsAppIcon />{!compact && <span>{t.shareWhatsApp}</span>}
         </button>
-        <button type="button" className="share-btn share-ig" onClick={() => onClick('instagram')} disabled={busy !== null} aria-label={label('instagram', 'Instagram')} data-share="instagram">
-          <InstagramIcon />{!compact && <span>Instagram</span>}
+        <button type="button" className="share-btn share-ig" onClick={() => onClick('instagram')} disabled={busy !== null} aria-label={label(t.shareInstagram)} data-share="instagram">
+          <InstagramIcon />{!compact && <span>{t.shareInstagram}</span>}
         </button>
-        <button type="button" className="share-btn share-fb" onClick={() => onClick('facebook')} disabled={busy !== null} aria-label={label('facebook', 'Facebook')} data-share="facebook">
-          <FacebookIcon />{!compact && <span>Facebook</span>}
+        <button type="button" className="share-btn share-fb" onClick={() => onClick('facebook')} disabled={busy !== null} aria-label={label(t.shareFacebook)} data-share="facebook">
+          <FacebookIcon />{!compact && <span>{t.shareFacebook}</span>}
         </button>
       </div>
       {toast && <div className="share-toast" role="status" aria-live="polite">{toast}</div>}
