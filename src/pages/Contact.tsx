@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, PageHero, WaIcon } from '../components/Decor.tsx'
+import { PageHead, WaIcon } from '../components/Decor.tsx'
 import { BusinessDetails } from '../components/BusinessCard.tsx'
 import { SITE, mailtoLink, whatsappLink } from '../config/site.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
@@ -30,13 +30,16 @@ export default function Contact() {
   return (
     <>
       <Seo path={lp('/contact')} title={t.contactTitle} description={`${t.contactLead} ${SITE.email}, ${SITE.phone}.`} />
-      <PageHero kicker={`${t.contactTitle} · ${SITE.businessName}`} title={t.contactTitle} lead={t.contactLead} />
-      <section className="block" style={{ paddingTop: 12 }}>
+      <PageHead kicker={`${t.contactTitle} · ${SITE.businessName}`} title={t.contactTitle} lead={t.contactLead} />
+      <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
-          <DeepamDivider />
           <div className="contact-grid">
             <div className="palan-panel">
               <h2>{SITE.businessName}</h2>
+              <div className="contact-actions">
+                <a href={whatsappLink()} target="_blank" rel="noopener">{t.whatsappPhone}: {SITE.phone}</a>
+                <a href={`mailto:${SITE.email}`}>{t.email}: {SITE.email}</a>
+              </div>
               <BusinessDetails />
             </div>
             <form className="palan-panel contact-form" onSubmit={send('whatsapp')} noValidate>

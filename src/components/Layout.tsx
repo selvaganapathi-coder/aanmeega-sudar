@@ -2,13 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SITE, whatsappLink } from '../config/site.ts'
 import { CONTENT_MODE } from '../content/index.ts'
-import { Toranam, WaIcon } from './Decor.tsx'
+import { WaIcon } from './Decor.tsx'
 import { OwnerHighlight } from './OwnerHighlight.tsx'
 import { LanguageSwitcher } from './LanguageSwitcher.tsx'
 import { useContent } from '../lib/useContent.ts'
 import { formatLong, todayIST } from '../lib/dates.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 import { trackPageView } from '../lib/pageViews.ts'
+import { localizePanchangamValue } from '../i18n/lucky.ts'
+import { stripLangPrefix } from '../i18n/paths.ts'
 
 function PageViewTracker() {
   const { pathname } = useLocation()
@@ -32,6 +34,17 @@ function ScrollManager() {
   return null
 }
 
+function ReadingPageClass() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const bare = stripLangPrefix(pathname).path
+    const reading = /^\/rasi-palan(\/.*)?$/.test(bare) || /^\/blog(\/.*)?$/.test(bare)
+    document.body.classList.toggle('reading-page', reading)
+    return () => document.body.classList.remove('reading-page')
+  }, [pathname])
+  return null
+}
+
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname, hash } = useLocation()
   const { t, lp } = useI18n()
@@ -39,10 +52,9 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
     { to: lp('/'), label: t.navHome, end: true },
     { to: lp('/rasi-palan'), label: t.navRasi },
     { to: lp('/#panchangam'), label: t.navPanchangam, hash: true },
-    { to: lp('/blog'), label: t.navBlog },
-    { to: lp('/videos'), label: t.navVideos },
-    { to: lp('/consultation'), label: t.navConsult },
     { to: lp('/jathagam'), label: t.navAi },
+    { to: lp('/consultation'), label: t.navConsult },
+    { to: lp('/blog'), label: t.navBlog },
     { to: lp('/contact'), label: t.navContact },
   ]
   const homePath = lp('/')
@@ -96,10 +108,10 @@ function AuspiciousBar() {
   const items: [string, string][] = (
     [
       ['📅', formatLong(data?.date ?? todayIST(), lang)],
-      [t.tithi, data?.tithi?.replace(/^\s*\[மாதிரி\s*\/\s*SAMPLE\]\s*/, '')],
-      [t.nakshatra, data?.nakshatram],
-      [t.nallaNeram, data?.nallaNeram],
-      [t.rahuKalam, data?.rahuKalam],
+      [t.tithi, localizePanchangamValue(data?.tithi, lang)],
+      [t.nakshatra, localizePanchangamValue(data?.nakshatram, lang)],
+      [t.nallaNeram, localizePanchangamValue(data?.nallaNeram, lang)],
+      [t.rahuKalam, localizePanchangamValue(data?.rahuKalam, lang)],
     ] as [string, string | undefined][]
   ).filter((row): row is [string, string] => Boolean(row[1]))
 
@@ -163,7 +175,6 @@ export function Header() {
   }, [open, close])
   return (
     <>
-      <Toranam />
       <AuspiciousBar />
       <header className="site-header">
         <div className="header-inner">
@@ -189,11 +200,11 @@ export function Header() {
           <div><strong>{brand}</strong><small>{business} · {SITE.businessName}</small></div>
           <button type="button" className="drawer-x" onClick={close} aria-label={t.close}>×</button>
         </div>
-        <svg className="drawer-kolam" viewBox="0 0 240 16" aria-hidden="true"><path d="M0 8h96M144 8h96" stroke="#D4A017" strokeWidth="1.5" /><circle cx="120" cy="8" r="5" fill="none" stroke="#D4A017" strokeWidth="1.5" /><circle cx="106" cy="8" r="2.5" fill="#B3122E" /><circle cx="134" cy="8" r="2.5" fill="#B3122E" /></svg>
         <div className="drawer-lang"><LanguageSwitcher /></div>
         <nav className="drawer-nav" aria-label={t.openMenu}>
           <NavItems onNavigate={close} />
           <Link to={lp('/pricing')} onClick={close} className={pathname === lp('/pricing') ? 'on' : ''}>{t.navServices}</Link>
+          <Link to={lp('/videos')} onClick={close} className={pathname === lp('/videos') ? 'on' : ''}>{t.navVideos}</Link>
         </nav>
         <a className="btn btn-wa drawer-cta" href={whatsappLink(`Vanakkam ${SITE.businessName}.`)} target="_blank" rel="noopener" onClick={close}>
           <WaIcon /> {t.bookWa}
@@ -228,7 +239,6 @@ function FloatingUtils() {
 export const POLICY_LINKS: { to: string; key?: 'aboutTitle' | 'contactTitle' | 'navServices'; ta?: string; en?: string }[] = [
   { to: '/about', key: 'aboutTitle' },
   { to: '/contact', key: 'contactTitle' },
-  { to: '/pricing', key: 'navServices' },
   { to: '/terms', ta: 'விதிமுறைகள்', en: 'Terms & Conditions' },
   { to: '/privacy', ta: 'தனியுரிமைக் கொள்கை', en: 'Privacy Policy' },
   { to: '/refund-policy', ta: 'பணம் திருப்பல் & ரத்து', en: 'Refund & Cancellation' },
@@ -237,61 +247,48 @@ export const POLICY_LINKS: { to: string; key?: 'aboutTitle' | 'contactTitle' | '
 ]
 
 export function Footer() {
-  const { t, lp, brand, business, lang } = useI18n()
+  const { t, lp, lang } = useI18n()
   return (
     <footer className="site" id="site-footer">
-      <div className="wrap foot-grid foot-grid-4">
-        <div>
-          <Link className="footer-brand" to={lp('/')}>
-            <img src="/brand/icon-192.png" width="56" height="56" alt="" />
-            <span>
-              <strong>{SITE.brandEn}</strong>
-              <small>{brand}</small>
-            </span>
-          </Link>
-          <p>{t.byBusiness} {SITE.businessName}</p>
-          <p>{business === SITE.businessNameTa ? business : `${business} · ${SITE.businessNameTa}`}</p>
-          <p>
-            {t.whatsappPhone}: <a href={whatsappLink()} rel="noopener" target="_blank">{SITE.phone}</a>
-          </p>
-          <p>
-            {t.email}: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-          </p>
-        </div>
-        <div>
-          <h3>{t.footerPages}</h3>
-          <ul>
-            <li><Link to={lp('/')}>{t.navHome}</Link></li>
-            <li><Link to={lp('/rasi-palan')}>{t.navRasi}</Link></li>
-            <li><Link to={lp('/blog')}>{t.navBlog}</Link></li>
-            <li><Link to={lp('/videos')}>{t.navVideos}</Link></li>
-            <li><Link to={lp('/consultation')}>{t.navConsult}</Link></li>
-            <li><Link to={lp('/jathagam')}>{t.navAi}</Link></li>
-            <li><Link to={lp('/pricing')}>{t.navServices}</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h3>{t.footerPolicies}</h3>
-          <ul>
-            {POLICY_LINKS.map((l) => (
-              <li key={l.to}>
-                <Link to={lp(l.to)}>{'key' in l && l.key ? t[l.key] : lang === 'ta' ? l.ta : l.en}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3>{t.footerNote}</h3>
-          <p>{t.footerDisclaimer} <Link to={lp('/disclaimer')}>{t.readMore}</Link></p>
-          {CONTENT_MODE === 'sample' && (
-            <p>{t.sampleBanner}</p>
-          )}
-          <p className="footer-langs">
-            <LanguageSwitcher />
-          </p>
+      <div className="wrap">
+        <OwnerHighlight className="owner-highlight-footer" />
+        <hr className="foot-rule" />
+        <div className="foot-grid">
+          <div>
+            <h3>{t.footerPages}</h3>
+            <ul>
+              <li><Link to={lp('/')}>{t.navHome}</Link></li>
+              <li><Link to={lp('/rasi-palan')}>{t.navRasi}</Link></li>
+              <li><Link to={lp('/#panchangam')}>{t.navPanchangam}</Link></li>
+              <li><Link to={lp('/jathagam')}>{t.navAi}</Link></li>
+              <li><Link to={lp('/consultation')}>{t.navConsult}</Link></li>
+              <li><Link to={lp('/pricing')}>{t.navServices}</Link></li>
+              <li><Link to={lp('/blog')}>{t.navBlog}</Link></li>
+              <li><Link to={lp('/videos')}>{t.navVideos}</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h3>{t.footerPolicies}</h3>
+            <ul>
+              {POLICY_LINKS.map((l) => (
+                <li key={l.to}>
+                  <Link to={lp(l.to)}>{'key' in l && l.key ? t[l.key] : lang === 'ta' ? l.ta : l.en}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="footer-note-col">
+            <h3>{t.language} & {t.footerNote}</h3>
+            <p>{t.footerDisclaimer} <Link to={lp('/disclaimer')}>{t.readMore}</Link></p>
+            {CONTENT_MODE === 'sample' && (
+              <p>{t.sampleBanner}</p>
+            )}
+            <p className="footer-langs footer-lang-select">
+              <LanguageSwitcher />
+            </p>
+          </div>
         </div>
       </div>
-      <div className="wrap"><OwnerHighlight className="owner-highlight-footer" /></div>
       <p className="tiny">
         © {new Date().getFullYear()} {SITE.brandEn} · {SITE.businessName} · {SITE.ownerName} · {SITE.brandTa} · {SITE.businessNameTa}
       </p>
@@ -304,6 +301,7 @@ export function Layout() {
     <>
       <ScrollManager />
       <PageViewTracker />
+      <ReadingPageClass />
       <Header />
       <main id="main">
         <Outlet />

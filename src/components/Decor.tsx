@@ -1,6 +1,5 @@
 export { RasiChip, RasiIcon } from './RasiIcon.tsx'
-import { SAMPLE_LABEL, rasiArt } from '../content/rasi.ts'
-import type { Accent, RasiSlug } from '../content/rasi.ts'
+import { SAMPLE_LABEL } from '../content/rasi.ts'
 
 export function Toranam() {
   return (
@@ -80,35 +79,21 @@ export function SectionHead({ kicker, title, lead }: { kicker: string; title: st
   )
 }
 
-export function PageHero({ kicker, title, lead, badge, rasi, compact }: { kicker: string; title: string; lead?: string; badge?: string; rasi?: { slug: RasiSlug; accent: Accent; title: string }; compact?: boolean }) {
+export function PageHead({ kicker, title, lead, badge }: { kicker: string; title: string; lead?: string; badge?: string }) {
   return (
-    <>
-      <section className={`page-hero${compact ? ' page-hero-compact' : ''}`}>
-        <div className={`wrap page-hero-grid${rasi ? " rasi-hero-layout" : ""}`}>
-          <div className="page-hero-art">
-            {rasi ? (
-              <img
-                className="rasi-hero-illu"
-                src={rasiArt(rasi.slug)}
-                width={1024}
-                height={1024}
-                alt={rasi.title}
-              />
-            ) : (
-              <img src="/brand/hero-art-440.webp" width="440" height="553" alt="தீபம், தாமரை, கோபுரம் — ஆன்மீகச் சுடர் சின்னம்" />
-            )}
-          </div>
-          <div className="page-hero-copy">
-            {badge && <span className="badge">{badge}</span>}
-            <p className="kicker">{kicker}</p>
-            <h1>{title}</h1>
-            {lead && <p className="lead">{lead}</p>}
-          </div>
-        </div>
-      </section>
-      <Kolam />
-    </>
+    <section className="page-head">
+      <div className="wrap">
+        {badge && <span className="badge">{badge}</span>}
+        <p className="kicker">{kicker}</p>
+        <h1>{title}</h1>
+        {lead && <p className="lead">{lead}</p>}
+      </div>
+    </section>
   )
+}
+
+export function PageHero({ kicker, title, lead, badge }: { kicker: string; title: string; lead?: string; badge?: string; rasi?: unknown; compact?: boolean }) {
+  return <PageHead kicker={kicker} title={title} lead={lead} badge={badge} />
 }
 
 export function Loading() {

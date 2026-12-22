@@ -159,6 +159,14 @@ export interface Messages {
   linkAi: string
   linkServices: string
   seoLanding: string
+  allRasis: string
+  atAGlance: string
+  downloadCard: string
+  founderAstrologer: string
+  interiorTrust: string
+  yamagandam: string
+  mostPopular: string
+  sendBirthDetails: string
 }
 
 type Pack = Record<keyof Messages, string>
@@ -196,6 +204,7 @@ const ta: Pack = {
   greetingAi: 'வணக்கம்! நான் மோக்ஷிதா ஜோதிடம் ஜாதகம். உங்கள் ஜாதகத்தைப் பற்றி என்ன கேட்க விரும்புகிறீர்கள்?', tapOne: 'இவற்றில் ஒன்றைத் தொடுங்கள்:', aiDisclaimer: 'ஜோதிட பதில்கள் ஜோதிட வழிகாட்டல் மட்டுமே — உத்தரவாதம் அல்ல.', analysing: 'ஜாதகத்தை ஆராய்கிறேன்…',
   faqTitle: 'அடிக்கடி கேட்கப்படும் கேள்விகள்', relatedLinks: 'தொடர்புடைய பக்கங்கள்', linkHome: 'முகப்பு', linkJathagam: 'இலவச ஜாதகம் / குண்ட்லி', linkRasi: 'இன்றைய ராசி பலன்', linkAi: 'ஆலோசனை', linkServices: 'சேவைகள்',
   seoLanding: 'ஆன்மீகச் சுடர் · Aanmeega Sudar — மோக்ஷிதா ஜோதிடம் (Mokshitha Jothidam), உரிமையாளர் செல்வகணபதி. இலவச ஜாதகம், ராசி பலன், பஞ்சாங்கம் மற்றும் ஜாதக ஆலோசனை.',
+  allRasis: '12 ராசிகள்', atAGlance: 'ஒரு பார்வையில்', downloadCard: 'அட்டையைப் பதிவிறக்கு', founderAstrologer: 'நிறுவனர் & ஜோதிடர்', interiorTrust: '100% ஆன்லைன் · வெளிப்படையான இந்திய ரூபாய் கட்டணம் · செல்வகணபதியின் நேரடி வழிகாட்டல்', yamagandam: 'எமகண்டம்', mostPopular: 'அதிகம் தேர்வு', sendBirthDetails: 'பிறப்பு விவரங்களை அனுப்புக',
 }
 
 const en: Pack = {
@@ -231,6 +240,7 @@ const en: Pack = {
   greetingAi: 'Hello! I am the Mokshitha Jothidam jathagam. What would you like to ask about your chart?', tapOne: 'Tap one of these:', aiDisclaimer: 'Astrology answers are astrology guidance only — not a guarantee.', analysing: 'Reading your chart…',
   faqTitle: 'Frequently asked questions', relatedLinks: 'Related pages', linkHome: 'Home', linkJathagam: 'Free kundli / jathagam', linkRasi: 'Today’s horoscope', linkAi: 'Consultation', linkServices: 'Services',
   seoLanding: 'Aanmeega Sudar by Mokshitha Jothidam, owner Selvaganapathi. Free kundli, daily horoscope, panchang and jathagam consultation for India.',
+  allRasis: 'All 12', atAGlance: 'At a glance', downloadCard: 'Download card', founderAstrologer: 'Founder & Astrologer', interiorTrust: '100% Online · Transparent INR Pricing · Direct Guidance by Selvaganapathi', yamagandam: 'Yamagandam', mostPopular: 'Most popular', sendBirthDetails: 'Send birth details',
 }
 
 const hi: Pack = {
@@ -266,6 +276,7 @@ const hi: Pack = {
   greetingAi: 'नमस्कार! मैं मोक्षिता ज्योतिषम का कुंडली हूँ। अपनी कुंडली के बारे में क्या पूछना चाहते हैं?', tapOne: 'इनमें से एक चुनें:', aiDisclaimer: 'Jathagam उत्तर केवल ज्योतिष मार्गदर्शन हैं — गारंटी नहीं।', analysing: 'आपकी कुंडली देख रहा हूँ…',
   faqTitle: 'अक्सर पूछे जाने वाले प्रश्न', relatedLinks: 'संबंधित पृष्ठ', linkHome: 'होम', linkJathagam: 'मुफ़्त कुंडली', linkRasi: 'आज का राशिफल', linkAi: 'परामर्श', linkServices: 'सेवाएँ',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam द्वारा, स्वामी Selvaganapathi। मुफ़्त कुंडली, आज का राशिफल, पंचांग और कुंडली परामर्श।',
+  allRasis: 'सभी 12', atAGlance: 'एक नज़र में', downloadCard: 'कार्ड डाउनलोड करें', founderAstrologer: 'संस्थापक और ज्योतिषी', interiorTrust: '100% ऑनलाइन · पारदर्शी INR शुल्क · Selvaganapathi का सीधा मार्गदर्शन', yamagandam: 'यमगंड', mostPopular: 'सबसे लोकप्रिय', sendBirthDetails: 'जन्म विवरण भेजें',
 }
 
 const te: Pack = {
@@ -301,6 +312,7 @@ const te: Pack = {
   greetingAi: 'నమస్కారం! నేను మోక్షిత జ్యోతిడమ్ Jathagam జ్యోతిష్కుడిని. మీ జాతకం గురించి ఏమి అడగాలనుకుంటున్నారు?', tapOne: 'వీటిలో ఒకదాన్ని తాకండి:', aiDisclaimer: 'Jathagam సమాధానాలు జ్యోతిష మార్గదర్శకం మాత్రమే — హామీ కాదు.', analysing: 'మీ జాతకాన్ని పరిశీలిస్తున్నాను…',
   faqTitle: 'తరచుగా అడిగే ప్రశ్నలు', relatedLinks: 'సంబంధిత పేజీలు', linkHome: 'హోమ్', linkJathagam: 'ఉచిత జాతకం', linkRasi: 'నేటి రాశి ఫలం', linkAi: 'సంప్రదింపు', linkServices: 'సేవలు',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam ద్వారా, యజమాని Selvaganapathi. ఉచిత జాతకం, రాశి ఫలాలు, పంచాంగం మరియు జాతక సంప్రదింపు.',
+  allRasis: '12 రాశులు', atAGlance: 'ఒక చూపులో', downloadCard: 'కార్డు డౌన్‌లోడ్', founderAstrologer: 'వ్యవస్థాపకుడు & జ్యోతిష్కుడు', interiorTrust: '100% ఆన్‌లైన్ · పారదర్శక INR ధరలు · Selvaganapathi ప్రత్యక్ష మార్గదర్శకం', yamagandam: 'యమగండం', mostPopular: 'అత్యంత ప్రాచుర్యం', sendBirthDetails: 'జనన వివరాలు పంపండి',
 }
 
 const ml: Pack = {
@@ -336,6 +348,7 @@ const ml: Pack = {
   greetingAi: 'നമസ്കാരം! ഞാൻ മോക്ഷിത ജ്യോതിഡത്തിന്റെ ജാതകംയാണ്. നിങ്ങളുടെ ജാതകത്തെക്കുറിച്ച് എന്ത് ചോദിക്കാൻ ആഗ്രഹിക്കുന്നു?', tapOne: 'ഇവയിൽ ഒന്ന് തൊടുക:', aiDisclaimer: 'Jathagam മറുപടികൾ ജ്യോതിഷ മാർഗനിർദേശം മാത്രം — ഉറപ്പല്ല.', analysing: 'നിങ്ങളുടെ ജാതകം പരിശോധിക്കുന്നു…',
   faqTitle: 'പതിവ് ചോദ്യങ്ങൾ', relatedLinks: 'ബന്ധപ്പെട്ട പേജുകൾ', linkHome: 'ഹോം', linkJathagam: 'സൗജന്യ ജാതകം', linkRasi: 'ഇന്നത്തെ രാശിഫലം', linkAi: 'ആലോചന', linkServices: 'സേവനങ്ങൾ',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam നൽകുന്നത്, ഉടമ Selvaganapathi. സൗജന്യ ജാതകം, രാശിഫലം, പഞ്ചാംഗം, ജാതക ആലോചന.',
+  allRasis: '12 രാശികൾ', atAGlance: 'ഒറ്റനോട്ടത്തിൽ', downloadCard: 'കാർഡ് ഡൗൺലോഡ്', founderAstrologer: 'സ്ഥാപകനും ജ്യോതിഷിയും', interiorTrust: '100% ഓൺലൈൻ · വ്യക്തമായ INR നിരക്ക് · Selvaganapathiയുടെ നേരിട്ടുള്ള മാർഗനിർദേശം', yamagandam: 'യമകണ്ടം', mostPopular: 'ഏറ്റവും ജനപ്രിയം', sendBirthDetails: 'ജനന വിവരങ്ങൾ അയയ്ക്കുക',
 }
 
 const kn: Pack = {
@@ -371,6 +384,7 @@ const kn: Pack = {
   greetingAi: 'ನಮಸ್ಕಾರ! ನಾನು ಮೋಕ್ಷಿತ ಜ್ಯೋತಿಡಮ್‌ನ ಜಾತಕ. ನಿಮ್ಮ ಜಾತಕದ ಬಗ್ಗೆ ಏನು ಕೇಳಲು ಬಯಸುತ್ತೀರಿ?', tapOne: 'ಇವುಗಳಲ್ಲಿ ಒಂದನ್ನು ಒತ್ತಿ:', aiDisclaimer: 'Jathagam ಉತ್ತರಗಳು ಜ್ಯೋತಿಷ್ಯ ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ — ಖಾತರಿ ಅಲ್ಲ.', analysing: 'ನಿಮ್ಮ ಜಾತಕವನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇನೆ…',
   faqTitle: 'ಪದೇ ಪದೇ ಕೇಳುವ ಪ್ರಶ್ನೆಗಳು', relatedLinks: 'ಸಂಬಂಧಿತ ಪುಟಗಳು', linkHome: 'ಮುಖಪುಟ', linkJathagam: 'ಉಚಿತ ಜಾತಕ', linkRasi: 'ಇಂದಿನ ರಾಶಿ ಭವಿಷ್ಯ', linkAi: 'ಸಮಾಲೋಚನೆ', linkServices: 'ಸೇವೆಗಳು',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam ನೀಡುವುದು, ಮಾಲೀಕರು Selvaganapathi. ಉಚಿತ ಜಾತಕ, ರಾಶಿ ಭವಿಷ್ಯ, ಪಂಚಾಂಗ ಮತ್ತು ಜಾತಕ ಸಮಾಲೋಚನೆ.',
+  allRasis: '12 ರಾಶಿಗಳು', atAGlance: 'ಒಂದು ನೋಟದಲ್ಲಿ', downloadCard: 'ಕಾರ್ಡ್ ಡೌನ್‌ಲೋಡ್', founderAstrologer: 'ಸಂಸ್ಥಾಪಕ ಮತ್ತು ಜ್ಯೋತಿಷಿ', interiorTrust: '100% ಆನ್‌ಲೈನ್ · ಪಾರದರ್ಶಕ INR ಶುಲ್ಕ · Selvaganapathi ನೇರ ಮಾರ್ಗದರ್ಶನ', yamagandam: 'ಯಮಗಂಡ', mostPopular: 'ಅತ್ಯಂತ ಜನಪ್ರಿಯ', sendBirthDetails: 'ಜನನ ವಿವರ ಕಳುಹಿಸಿ',
 }
 
 const mr: Pack = {
@@ -406,6 +420,7 @@ const mr: Pack = {
   greetingAi: 'नमस्कार! मी मोक्षिता ज्योतिषमचा कुंडली आहे. तुमच्या कुंडलीबद्दल काय विचारायचे आहे?', tapOne: 'यापैकी एक निवडा:', aiDisclaimer: 'Jathagam उत्तरे केवळ ज्योतिष मार्गदर्शन आहेत — हमी नाही.', analysing: 'तुमची कुंडली पाहत आहे…',
   faqTitle: 'नेहमी विचारले जाणारे प्रश्न', relatedLinks: 'संबंधित पृष्ठे', linkHome: 'मुख्यपृष्ठ', linkJathagam: 'मोफत कुंडली', linkRasi: 'आजचे राशिभविष्य', linkAi: 'परामर्श', linkServices: 'सेवा',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam कडून, मालक Selvaganapathi. मोफत कुंडली, राशिभविष्य, पंचांग आणि कुंडली सल्ला.',
+  allRasis: 'सर्व १२', atAGlance: 'एका दृष्टिक्षेपात', downloadCard: 'कार्ड डाउनलोड करा', founderAstrologer: 'संस्थापक आणि ज्योतिषी', interiorTrust: '१००% ऑनलाइन · पारदर्शक INR शुल्क · Selvaganapathi यांचे थेट मार्गदर्शन', yamagandam: 'यमगंड', mostPopular: 'सर्वाधिक लोकप्रिय', sendBirthDetails: 'जन्म तपशील पाठवा',
 }
 
 const bn: Pack = {
@@ -441,6 +456,7 @@ const bn: Pack = {
   greetingAi: 'নমস্কার! আমি মোক্ষিতা জ্যোতিদমের কুষ্ঠি। আপনার কুষ্ঠি নিয়ে কী জানতে চান?', tapOne: 'এগুলোর একটি বেছে নিন:', aiDisclaimer: 'Jathagam উত্তর শুধুই জ্যোতিষ নির্দেশনা — নিশ্চয়তা নয়।', analysing: 'আপনার কুষ্ঠি দেখছি…',
   faqTitle: 'প্রায়শই জিজ্ঞাসিত প্রশ্ন', relatedLinks: 'সম্পর্কিত পাতা', linkHome: 'হোম', linkJathagam: 'বিনামূল্যে কুষ্ঠি', linkRasi: 'আজকের রাশিফল', linkAi: 'কুষ্ঠি', linkServices: 'সেবা',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam প্রদত্ত, মালিক Selvaganapathi। বিনামূল্যে কুষ্ঠি, রাশিফল, পঞ্জিকা এবং কুষ্ঠি পরামর্শ।',
+  allRasis: '১২ রাশি', atAGlance: 'এক নজরে', downloadCard: 'কার্ড ডাউনলোড', founderAstrologer: 'প্রতিষ্ঠাতা ও জ্যোতিষী', interiorTrust: '১০০% অনলাইন · স্বচ্ছ INR মূল্য · Selvaganapathi-এর সরাসরি নির্দেশনা', yamagandam: 'যমগণ্ড', mostPopular: 'সবচেয়ে জনপ্রিয়', sendBirthDetails: 'জন্মের তথ্য পাঠান',
 }
 
 const gu: Pack = {
@@ -476,6 +492,7 @@ const gu: Pack = {
   greetingAi: 'નમસ્તે! હું મોક્ષિતા જ્યોતિડમનો કુંડળી છું. તમારી કુંડળી વિશે શું પૂછવું છે?', tapOne: 'આમાંથી એક પસંદ કરો:', aiDisclaimer: 'Jathagam જવાબો માત્ર જ્યોતિષ માર્ગદર્શન છે — ખાતરી નથી.', analysing: 'તમારી કુંડળી જોઈ રહ્યો છું…',
   faqTitle: 'વારંવાર પૂછાતા પ્રશ્નો', relatedLinks: 'સંબંધિત પૃષ્ઠો', linkHome: 'હોમ', linkJathagam: 'મફત કુંડળી', linkRasi: 'આજનું રાશિફળ', linkAi: 'કુંડળી', linkServices: 'સેવાઓ',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam દ્વારા, માલિક Selvaganapathi. મફત કુંડળી, રાશિફળ, પંચાંગ અને કુંડળી સલાહ.',
+  allRasis: '12 રાશિ', atAGlance: 'એક નજરમાં', downloadCard: 'કાર્ડ ડાઉનલોડ', founderAstrologer: 'સ્થાપક અને જ્યોતિષી', interiorTrust: '100% ઑનલાઇન · પારદર્શક INR શુલ્ક · Selvaganapathiનું સીધું માર્ગદર્શન', yamagandam: 'યમગંડ', mostPopular: 'સૌથી લોકપ્રિય', sendBirthDetails: 'જન્મ વિગતો મોકલો',
 }
 
 export const MESSAGES: Record<Lang, Messages> = { ta, en, hi, te, ml, kn, mr, bn, gu }

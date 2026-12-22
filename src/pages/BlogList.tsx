@@ -1,5 +1,5 @@
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, ErrorNote, Loading, PageHero } from '../components/Decor.tsx'
+import { ErrorNote, Loading, PageHead } from '../components/Decor.tsx'
 import { BlogCard } from '../components/Cards.tsx'
 import { useContent } from '../lib/useContent.ts'
 import { CONTENT_MODE } from '../content/index.ts'
@@ -11,10 +11,9 @@ export default function BlogList() {
   return (
     <>
       <Seo path={lp('/blog')} title={t.navBlog} description={t.blogsLead} />
-      <PageHero badge={CONTENT_MODE === 'sample' ? t.sampleBanner : undefined} kicker={t.navBlog} title={t.navBlog} lead={t.blogsLead} />
-      <section className="block" style={{ paddingTop: 12 }}>
+      <PageHead badge={CONTENT_MODE === 'sample' ? t.sampleBanner : undefined} kicker={t.navBlog} title={t.navBlog} lead={t.blogsLead} />
+      <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
-          <DeepamDivider />
           {loading && <Loading />}
           {error && <ErrorNote message={error} />}
           {data && data.length === 0 && <p className="empty">{t.blogsSoon}</p>}

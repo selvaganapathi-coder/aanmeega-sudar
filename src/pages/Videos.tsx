@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, ErrorNote, Loading, PageHero } from '../components/Decor.tsx'
+import { ErrorNote, Loading, PageHead } from '../components/Decor.tsx'
 import { VideoCard } from '../components/Cards.tsx'
 import { useContent } from '../lib/useContent.ts'
 import type { Video } from '../content/types.ts'
@@ -13,10 +13,9 @@ export default function Videos() {
   return (
     <>
       <Seo path={lp('/videos')} title={t.videosTitle} description={t.videosLead} />
-      <PageHero kicker="YouTube" title={t.videosTitle} lead={t.videosLead} />
-      <section className="block" style={{ paddingTop: 12 }}>
+      <PageHead kicker="YouTube" title={t.videosTitle} lead={t.videosLead} />
+      <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
-          <DeepamDivider />
           {playing && (
             <div className="video-player">
               {playing.youtubeId ? (

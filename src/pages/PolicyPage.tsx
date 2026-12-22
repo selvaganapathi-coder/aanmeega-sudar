@@ -1,5 +1,5 @@
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, PageHero } from '../components/Decor.tsx'
+import { PageHead } from '../components/Decor.tsx'
 import { BilingualBlocks, LangJump, Sections } from '../components/Bilingual.tsx'
 import { POLICIES } from '../content/policies.ts'
 import { SITE } from '../config/site.ts'
@@ -13,10 +13,9 @@ export default function PolicyPage({ id }: { id: keyof typeof POLICIES }) {
   return (
     <>
       <Seo path={lp(p.path)} title={title} description={p.descriptionEn} />
-      <PageHero kicker={`${p.titleEn} · ${SITE.businessName}`} title={title} lead={`${SITE.brandEn} · Owner ${SITE.ownerName}`} />
-      <section className="block policy-page" style={{ paddingTop: 12 }}>
+      <PageHead kicker={`${p.titleEn} · ${SITE.businessName}`} title={title} lead={`${SITE.brandEn} · Owner ${SITE.ownerName}`} />
+      <section className="block policy-page" style={{ paddingTop: 8 }}>
         <div className="wrap">
-          <DeepamDivider />
           <div className="palan-panel policy-panel">
             <p className="meta">
               {formatTa(SITE.policiesUpdated)} · Last updated: {formatEn(SITE.policiesUpdated)}

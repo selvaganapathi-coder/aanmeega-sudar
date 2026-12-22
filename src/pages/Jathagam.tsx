@@ -1,5 +1,6 @@
+import { useState, type FormEvent } from 'react'
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, PageHero, WaIcon } from '../components/Decor.tsx'
+import { PageHead, WaIcon } from '../components/Decor.tsx'
 import { FaqBlock, RelatedLinks } from '../components/Faq.tsx'
 import { LLink } from '../components/LLink.tsx'
 import { HowToBook } from '../components/HowToBook.tsx'
@@ -10,26 +11,40 @@ import { useI18n } from '../i18n/I18nProvider.tsx'
 export default function Jathagam() {
   const { t, lp, lang } = useI18n()
   const report = PRICE_LIST.find((s) => s.slug === 'horoscope-report') ?? PRICE_LIST[0]
+  const [name, setName] = useState('')
+  const [birthDate, setBirthDate] = useState('')
+  const [birthTime, setBirthTime] = useState('')
+  const [birthPlace, setBirthPlace] = useState('')
+  const [phone, setPhone] = useState('')
+
+  const send = (e: FormEvent) => {
+    e.preventDefault()
+    const text = `Vanakkam ${SITE.businessName}. I would like a jathagam / kundli report.\n${t.name}: ${name}\n${t.birthDate}: ${birthDate}\n${t.birthTime}: ${birthTime}\n${t.birthPlace}: ${birthPlace}${phone ? `\n${t.phone}: ${phone}` : ''}`
+    window.open(whatsappLink(text), '_blank', 'noopener')
+  }
+
   return (
     <>
       <Seo path={lp('/jathagam')} />
-      <PageHero kicker={`${t.navAi} · ${SITE.businessName}`} title={t.jathagamTitle} lead={t.jathagamLead} />
-      <section className="block" style={{ paddingTop: 12 }}>
+      <PageHead kicker={`${t.navAi} · ${SITE.businessName}`} title={t.jathagamTitle} lead={t.interiorTrust} />
+      <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
-          <DeepamDivider />
-          <div className="palan-panel">
+          <form className="jathagam-form" onSubmit={send}>
             <h2>{lang === 'ta' ? report.titleTa : report.titleEn}</h2>
             <p>{lang === 'ta' ? report.descTa : report.descEn}</p>
             <p><strong>₹{report.priceInr}</strong> · {SITE.brandEn} · {SITE.businessName} · {t.ownerLabel}: {SITE.ownerName}</p>
+            <label>{t.name}<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
+            <label>{t.birthDate}<input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} required /></label>
+            <label>{t.birthTime}<input type="time" value={birthTime} onChange={(e) => setBirthTime(e.target.value)} /></label>
+            <label>{t.birthPlace}<input value={birthPlace} onChange={(e) => setBirthPlace(e.target.value)} autoComplete="address-level2" /></label>
+            <label>{t.whatsappPhone}<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" /></label>
+            <button type="submit" className="btn btn-wa"><WaIcon /> {t.sendBirthDetails}</button>
             <div className="hero-actions">
-              <a className="btn btn-wa" href={whatsappLink(`Vanakkam ${SITE.businessName}. I would like a jathagam / kundli report.`)} target="_blank" rel="noopener">
-                <WaIcon /> {t.bookWa}
-              </a>
               <LLink className="btn btn-secondary" to="/consultation">{t.heroCtaConsult}</LLink>
               <LLink className="btn btn-ghost" to="/pricing">{t.navServices}</LLink>
             </div>
-          </div>
-          <div className="palan-panel"><HowToBook /></div>
+          </form>
+          <div className="palan-panel" style={{ marginTop: 20 }}><HowToBook /></div>
         </div>
       </section>
       <FaqBlock />

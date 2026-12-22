@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, ErrorNote, Kolam, Loading, SampleTag, SectionHead } from '../components/Decor.tsx'
+import { ErrorNote, Loading, SampleTag, SectionHead } from '../components/Decor.tsx'
 import { BlogCard } from '../components/Cards.tsx'
 import { LLink } from '../components/LLink.tsx'
 import { useContent } from '../lib/useContent.ts'
@@ -45,12 +45,10 @@ export default function BlogArticle() {
           </div>
         </div>
       </article>
-      <Kolam />
       {others.length > 0 && (
         <section className="block">
           <div className="wrap">
             <SectionHead kicker={t.navBlog} title={t.blogsTitle} />
-            <DeepamDivider />
             <div className="card-grid">{others.map((o) => <BlogCard key={o.id} post={o} showPill={false} />)}</div>
           </div>
         </section>
