@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SITE, whatsappLink } from '../config/site.ts'
 import { CONTENT_MODE } from '../content/index.ts'
@@ -63,24 +63,78 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
+function BrandLockup({ className }: { className?: string }) {
+  return (
+    <img
+      className={className}
+      src="/brand/header-lockup-cream.webp"
+      width={720}
+      height={130}
+      alt={`${SITE.brandEn} by ${SITE.businessName} · ${SITE.businessNameTa}`}
+      decoding="async"
+    />
+  )
+}
+
+function AuspiciousItems({ items, sample }: { items: [string, string][]; sample?: string }) {
+  return (
+    <>
+      <span className="aus-om" aria-hidden="true">ௐ</span>
+      {items.map(([k, v]) => (
+        <span key={k} className="aus-item"><b>{k}</b> {v}</span>
+      ))}
+      {sample && <span className="aus-sample">{sample}</span>}
+    </>
+  )
+}
+
 function AuspiciousBar() {
   const { data } = useContent((r) => r.getTodayPanchangam(), 'pan')
   const { t, lp, lang } = useI18n()
-  const items: [string, string | undefined][] = [
-    ['📅', formatLong(data?.date ?? todayIST(), lang)],
-    [t.tithi, data?.tithi?.replace(/^\s*\[மாதிரி\s*\/\s*SAMPLE\]\s*/, '')],
-    [t.nakshatra, data?.nakshatram],
-    [t.nallaNeram, data?.nallaNeram],
-    [t.rahuKalam, data?.rahuKalam],
-  ]
+  const trackRef = useRef<HTMLSpanElement>(null)
+  const [paused, setPaused] = useState(false)
+  const items: [string, string][] = (
+    [
+      ['📅', formatLong(data?.date ?? todayIST(), lang)],
+      [t.tithi, data?.tithi?.replace(/^\s*\[மாதிரி\s*\/\s*SAMPLE\]\s*/, '')],
+      [t.nakshatra, data?.nakshatram],
+      [t.nallaNeram, data?.nallaNeram],
+      [t.rahuKalam, data?.rahuKalam],
+    ] as [string, string | undefined][]
+  ).filter((row): row is [string, string] => Boolean(row[1]))
+
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    const apply = () => {
+      const half = track.scrollWidth / 2
+      const seconds = Math.max(24, Math.min(56, half / 38))
+      track.style.animationDuration = `${seconds}s`
+    }
+    apply()
+    const ro = new ResizeObserver(apply)
+    ro.observe(track)
+    return () => ro.disconnect()
+  }, [lang, data?.date, data?.tithi, data?.nakshatram, data?.nallaNeram, data?.rahuKalam])
+
   return (
-    <Link to={lp('/#panchangam')} className="aus-bar" aria-label={t.panchangamKicker}>
-      <span className="aus-inner">
-        <span className="aus-om" aria-hidden="true">ௐ</span>
-        {items.filter(([, v]) => v).map(([k, v]) => (
-          <span key={k} className="aus-item"><b>{k}</b> {v}</span>
-        ))}
-        {data?.isSample && <span className="aus-sample">{t.sampleTag}</span>}
+    <Link
+      to={lp('/#panchangam')}
+      className={`aus-bar${paused ? ' is-paused' : ''}`}
+      aria-label={t.panchangamKicker}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onPointerDown={() => setPaused(true)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <span className="aus-track" ref={trackRef}>
+        <span className="aus-inner">
+          <AuspiciousItems items={items} sample={data?.isSample ? t.sampleTag : undefined} />
+        </span>
+        <span className="aus-inner" aria-hidden="true">
+          <AuspiciousItems items={items} sample={data?.isSample ? t.sampleTag : undefined} />
+        </span>
       </span>
     </Link>
   )
@@ -114,7 +168,7 @@ export function Header() {
       <header className="site-header">
         <div className="header-inner">
           <Link className="logo-link" to={lp('/')} aria-label={`${SITE.brandEn} — ${t.navHome}`}>
-            <img src="/brand/header-lockup-cream.webp" width="720" height="130" alt={`${SITE.brandEn} by ${SITE.businessName} · ${SITE.businessNameTa}`} />
+            <BrandLockup />
           </Link>
           <nav className="main" aria-label={t.navHome}>
             <NavItems />
@@ -188,10 +242,15 @@ export function Footer() {
     <footer className="site" id="site-footer">
       <div className="wrap foot-grid foot-grid-4">
         <div>
-          <h3>{SITE.brandEn}</h3>
-          <p>{brand}</p>
+          <Link className="footer-brand" to={lp('/')}>
+            <img src="/brand/icon-192.png" width="56" height="56" alt="" />
+            <span>
+              <strong>{SITE.brandEn}</strong>
+              <small>{brand}</small>
+            </span>
+          </Link>
           <p>{t.byBusiness} {SITE.businessName}</p>
-          <p>{business} · {SITE.businessNameTa}</p>
+          <p>{business === SITE.businessNameTa ? business : `${business} · ${SITE.businessNameTa}`}</p>
           <p>
             {t.whatsappPhone}: <a href={whatsappLink()} rel="noopener" target="_blank">{SITE.phone}</a>
           </p>

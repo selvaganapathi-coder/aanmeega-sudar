@@ -63,7 +63,7 @@
 .login-card .muted{margin:0 0 12px}
 .login-card .btn{width:100%}
 .login-card .admin-banner{border-radius:12px;margin:0 0 14px}
-.login-logo{width:100%;max-width:300px;height:auto}
+.login-logo{width:100%;max-width:300px;height:auto;object-fit:contain}
 .admin-loading{text-align:center;padding:40px;color:var(--muted)}
 .cover-field{margin:0 0 14px}
 .cover-preview{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:0 0 10px;border:1px solid var(--line)}

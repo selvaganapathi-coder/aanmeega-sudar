@@ -80,10 +80,10 @@ export function SectionHead({ kicker, title, lead }: { kicker: string; title: st
   )
 }
 
-export function PageHero({ kicker, title, lead, badge, rasi }: { kicker: string; title: string; lead?: string; badge?: string; rasi?: { slug: RasiSlug; accent: Accent; title: string } }) {
+export function PageHero({ kicker, title, lead, badge, rasi, compact }: { kicker: string; title: string; lead?: string; badge?: string; rasi?: { slug: RasiSlug; accent: Accent; title: string }; compact?: boolean }) {
   return (
     <>
-      <section className="page-hero">
+      <section className={`page-hero${compact ? ' page-hero-compact' : ''}`}>
         <div className={`wrap page-hero-grid${rasi ? " rasi-hero-layout" : ""}`}>
           <div className="page-hero-art">
             {rasi ? (
