@@ -30,9 +30,12 @@ npx vite preview --port 4173 & node scripts/screenshots.mjs screenshots   # Play
 
 ## Routes
 
-`/`, `/rasi-palan`, `/rasi-palan/:rasi` (mesham … meenam), `/blog`, `/blog/:slug`, `/videos`,
+Tamil (default, unprefixed): `/`, `/jathagam`, `/rasi-palan`, `/rasi-palan/:rasi` (mesham … meenam), `/blog`, `/blog/:slug`, `/videos`,
 `/consultation`, `/pricing`, `/about`, `/contact`, `/terms`, `/privacy`, `/refund-policy`,
 `/service-delivery`, `/disclaimer`, `/admin`.
+
+Other languages use a prefix: `/en/…`, `/hi/…`, `/te/…`, `/ml/…`, `/kn/…`, `/mr/…`, `/bn/…`, `/gu/…`.
+`/ta/…` redirects to the unprefixed Tamil URL.
 
 ## Cloudflare Pages settings (connect the GitHub repo in the Cloudflare dashboard)
 
@@ -44,11 +47,12 @@ npx vite preview --port 4173 & node scripts/screenshots.mjs screenshots   # Play
 | Build output directory | `dist` |
 | Root directory | `/` |
 | Node version | env var `NODE_VERSION` = `24` (needs 22.18+; the postbuild script imports .ts files) |
-| Env vars (production) | `VITE_NOINDEX=0` (or unset), `VITE_SITE_URL=https://aanmeega-sudar.pages.dev` |
+| Env vars (production) | `VITE_NOINDEX` unset, `VITE_SITE_URL=https://aanmeegasudar.in`, optional `VITE_GOOGLE_SITE_VERIFICATION` |
 | Env vars (preview only) | `VITE_NOINDEX=1` |
 | Env vars (later, Supabase) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (anon/publishable key only) |
 
-- SPA fallback: `public/_redirects` → `/*  /index.html  200` (prerendered `*.html` files are served first).
+- Unknown URLs return `404.html` with HTTP 404. Admin client routes rewrite to `/admin`.
+- `*.pages.dev` preview hosts stay `noindex`; `https://aanmeegasudar.in` is indexable.
 - Headers: `public/_headers` (cache rules; preview builds add `X-Robots-Tag: noindex`).
 - **Production mode is live since 16 Dec 2026** (approved by the Chairman): public pages are indexable, `robots.txt` allows
   crawling (except `/admin`) and points to `sitemap.xml`. Admin pages always carry `noindex` (meta + `X-Robots-Tag`).

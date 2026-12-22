@@ -1,1 +1,10 @@
-/*    /index.html   200
+# Cloudflare Pages. No catch-all: unknown URLs get /404.html with a real 404 status.
+# Tamil stays on unprefixed URLs. /ta/* permanently redirects to the unprefixed Tamil URL.
+/ta              /                 301
+/ta/             /                 301
+/ta/*            /:splat           301
+# Panchangam lives on the home page.
+/panchangam      /#panchangam   301
+/panchangam/     /#panchangam   301
+# Client-side admin routes share one shell.
+/admin/*         /admin         200

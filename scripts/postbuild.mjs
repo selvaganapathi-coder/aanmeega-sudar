@@ -1,13 +1,17 @@
-// Post-build: writes per-route index.html files with route-specific <title>, description,
-// canonical and Open Graph tags (so link previews and crawlers see them without JS),
-// plus sitemap.xml and robots.txt. Production (public, indexable) is the default; preview builds set VITE_NOINDEX=1
-// and get noindex + Disallow: /. Admin pages are always noindex.
+// Post-build: writes per-route HTML shells with localized title, description, canonical,
+// hreflang, Open Graph, Twitter and JSON-LD. Then prerender.mjs fills in visible body HTML.
+// Production origin defaults to https://aanmeegasudar.in. Preview builds (VITE_NOINDEX=1)
+// and any pages.dev origin stay noindex. Admin is always noindex.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { samplePosts, staticRoutes } from '../src/seo/routes.ts'
-import { pageTitle } from '../src/seo/meta.ts'
+import { localizedPostRoutes, samplePosts, staticRoutes } from '../src/seo/routes.ts'
+import { hreflangLinks } from '../src/seo/pages.ts'
+import { jsonLdFor } from '../src/seo/jsonld.ts'
 import { SITE } from '../src/config/site.ts'
+import { LANG_INFO } from '../src/i18n/languages.ts'
+import { stripLangPrefix } from '../src/i18n/paths.ts'
+import { googleFontHref } from '../src/i18n/fonts.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -26,7 +30,8 @@ function loadEnv() {
 }
 const env = loadEnv()
 const ORIGIN = (env.VITE_SITE_URL || SITE.siteUrl).replace(/\/$/, '')
-const NOINDEX = env.VITE_NOINDEX === '1'
+const NOINDEX = env.VITE_NOINDEX === '1' || /\.pages\.dev$/i.test(new URL(ORIGIN).hostname)
+const VERIFY = env.VITE_GOOGLE_SITE_VERIFICATION || ''
 const abs = (p) => (/^https?:/.test(p) ? p : ORIGIN + p)
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -51,46 +56,56 @@ const template = readFileSync(join(dist, 'index.html'), 'utf8')
 
 function render(meta) {
   let html = template
-  const set = (re, val) => { html = html.replace(re, val) }
-  set(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`)
-  set(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(meta.description)}" />`)
-  set(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${esc(meta.title)}" />`)
-  set(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${esc(meta.description)}" />`)
-  set(/<meta property="og:type" content="[^"]*" \/>/, `<meta property="og:type" content="${meta.type || 'website'}" />`)
-  set(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${esc(abs(meta.image))}" />\n    <meta property="og:url" content="${esc(abs(meta.path))}" />\n    <link rel="canonical" href="${esc(abs(meta.path))}" />`)
-  // Twitter cards fall back to og:* — add explicit title/description/image for rasi and other pages.
-  if (!/<meta name="twitter:title"/.test(html)) {
-    html = html.replace('<meta name="twitter:card" content="summary_large_image" />',
-      `<meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${esc(meta.title)}" />
-    <meta name="twitter:description" content="${esc(meta.description)}" />
-    <meta name="twitter:image" content="${esc(abs(meta.image))}" />`)
-  }
-  html = html.replace(/(<meta property="og:image" content="[^"]*" \/>)/, '$1\n    <meta property="og:image:alt" content="' + esc(meta.title) + '" />')
-  set('<!--robots-->', NOINDEX ? '<meta name="robots" content="noindex, nofollow" />' : '')
+  const lang = meta.lang || 'ta'
+  const info = LANG_INFO[lang]
+  const bare = stripLangPrefix(meta.path).path
+  html = html.replace(/<html lang="[^"]*"/, `<html lang="${info.html}"`)
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`)
+  html = html.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(meta.description)}" />`)
+  html = html.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${esc(meta.title)}" />`)
+  html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${esc(meta.description)}" />`)
+  html = html.replace(/<meta property="og:type" content="[^"]*" \/>/, `<meta property="og:type" content="${meta.type || 'website'}" />`)
+  html = html.replace(/<meta property="og:locale" content="[^"]*" \/>/, `<meta property="og:locale" content="${info.og}" />`)
+  const extras = []
+  extras.push(`<meta property="og:image" content="${esc(abs(meta.image))}" />`)
+  extras.push(`<meta property="og:url" content="${esc(abs(meta.path))}" />`)
+  extras.push(`<meta property="og:image:alt" content="${esc(meta.title)}" />`)
+  extras.push(`<link rel="canonical" href="${esc(abs(meta.path))}" />`)
+  for (const alt of hreflangLinks(bare, ORIGIN)) extras.push(`<link rel="alternate" hreflang="${alt.hreflang}" href="${esc(alt.href)}" />`)
+  extras.push(`<meta name="twitter:card" content="summary_large_image" />`)
+  extras.push(`<meta name="twitter:title" content="${esc(meta.title)}" />`)
+  extras.push(`<meta name="twitter:description" content="${esc(meta.description)}" />`)
+  extras.push(`<meta name="twitter:image" content="${esc(abs(meta.image))}" />`)
+  if (VERIFY) extras.push(`<meta name="google-site-verification" content="${esc(VERIFY)}" />`)
+  const font = googleFontHref(lang)
+  if (font) extras.push(`<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href="${esc(font)}" />`)
+  for (const block of jsonLdFor(ORIGIN, meta)) extras.push(`<script type="application/ld+json">${JSON.stringify(block).replace(/</g, '\\u003c')}</script>`)
+  html = html.replace(/<meta property="og:image" content="[^"]*" \/>/, extras.join('\n    '))
+  html = html.replace('<!--robots-->', NOINDEX ? '<meta name="robots" content="noindex, nofollow" />' : '<meta name="robots" content="index, follow" />')
+  html = html.replace('<div id="root"></div>', `<div id="root"><main><h1>${esc(meta.h1 || meta.title)}</h1><p>${esc(meta.description)}</p><p>${esc(SITE.brandEn)} · ${esc(SITE.businessName)} · Owner: ${esc(SITE.ownerName)}</p></main></div>`)
   return html
 }
 
 function write(path, html) {
-  // Cloudflare Pages serves /about from about.html (and redirects /about.html → /about), keeping clean URLs.
   const file = path === '/' ? join(dist, 'index.html') : join(dist, `${path.slice(1)}.html`)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, html)
+  if (path !== '/' && !path.endsWith('.html')) {
+    const dirIndex = join(dist, path.slice(1), 'index.html')
+    mkdirSync(dirname(dirIndex), { recursive: true })
+    writeFileSync(dirIndex, html)
+  }
 }
 
 const routes = staticRoutes()
 const posts = (await supabasePosts()) ?? samplePosts().map((p) => ({ ...p, image: p.image.replace(/\.webp$/, '-og.jpg').includes('blog-temple') ? '/images/blog-temple-og.jpg' : p.image }))
-const all = [
-  ...routes,
-  ...posts.map((p) => ({ path: `/blog/${p.slug}`, title: pageTitle(p.title), description: p.excerpt, image: p.image, type: 'article', priority: 0.7, changefreq: 'monthly' })),
-]
+const all = [...routes, ...localizedPostRoutes(posts)]
 for (const m of all) write(m.path, render(m))
 
-// Admin and 404 fallback keep the generic shell (noindex for admin always).
-write('/admin', render({ path: '/admin', title: `நிர்வாகம் · ${SITE.brandTa}`, description: 'Admin', image: '/og-default.jpg' }).replace('<!--robots-->', '').replace(/<meta name="robots"[^>]*>/, '') .replace('</title>', '</title>\n    <meta name="robots" content="noindex, nofollow" />'))
+const noindexHtml = (html) => html.replace('<!--robots-->', '').replace(/<meta name="robots"[^>]*>/, '').replace('</title>', '</title>\n    <meta name="robots" content="noindex, nofollow" />')
+write('/admin', noindexHtml(render({ path: '/admin', lang: 'ta', title: `Admin · ${SITE.brandEn}`, description: 'Admin', image: '/og-default.jpg', h1: 'Admin', priority: 0, changefreq: 'yearly' })))
+write('/404', noindexHtml(render({ path: '/404', lang: 'ta', title: `Page not found · ${SITE.brandEn}`, description: 'Page not found', image: '/og-default.jpg', h1: 'Page not found', priority: 0, changefreq: 'yearly' })))
 
-// Render static hosting (RENDER=true during its builds) has no clean-URL lookup of about.html, so also write
-// about/index.html, and give the client-side admin routes their own shell copies.
 if (process.env.RENDER) {
   const copy = (path, html) => {
     const file = join(dist, path.slice(1), 'index.html')
@@ -99,13 +114,17 @@ if (process.env.RENDER) {
   }
   for (const m of all) if (m.path !== '/') copy(m.path, render(m))
   const adminShell = readFileSync(join(dist, 'admin.html'), 'utf8')
-  for (const a of ['/admin', '/admin/login', '/admin/rasi-palan', '/admin/panchangam', '/admin/blogs', '/admin/blogs/new', '/admin/videos', '/admin/consultation', '/admin/inquiries', '/admin/settings']) copy(a, adminShell)
+  for (const a of ['/admin', '/admin/login', '/admin/rasi-palan', '/admin/panchangam', '/admin/blogs', '/admin/blogs/new', '/admin/videos', '/admin/consultation', '/admin/inquiries', '/admin/page-views', '/admin/settings']) copy(a, adminShell)
 }
 
 const today = new Date().toISOString().slice(0, 10)
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${all.map((m) => `  <url><loc>${esc(abs(m.path))}</loc><lastmod>${today}</lastmod><changefreq>${m.changefreq}</changefreq><priority>${m.priority.toFixed(1)}</priority></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${all.map((m) => {
+  const bare = stripLangPrefix(m.path).path
+  const alts = hreflangLinks(bare, ORIGIN).map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`).join('\n')
+  return `  <url>\n    <loc>${esc(abs(m.path))}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${m.changefreq}</changefreq>\n    <priority>${m.priority.toFixed(1)}</priority>\n${alts}\n  </url>`
+}).join('\n')}
 </urlset>
 `
 writeFileSync(join(dist, 'sitemap.xml'), sitemap)
@@ -119,4 +138,5 @@ if (NOINDEX) {
   const h = join(dist, '_headers')
   writeFileSync(h, readFileSync(h, 'utf8').replace('/*\n', '/*\n  X-Robots-Tag: noindex, nofollow\n'))
 }
+writeFileSync(join(dist, 'seo-routes.json'), JSON.stringify(all.map((m) => m.path)))
 console.log(`postbuild: ${all.length} routes prerendered (meta), sitemap.xml + robots.txt written; noindex=${NOINDEX}; origin=${ORIGIN}`)

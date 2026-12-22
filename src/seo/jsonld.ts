@@ -1,0 +1,101 @@
+import { SITE } from '../config/site.ts'
+import { faqsFor } from '../i18n/faq.ts'
+import { LANG_INFO, type Lang } from '../i18n/languages.ts'
+import { localizePath } from '../i18n/paths.ts'
+import { BRAND } from '../i18n/brand.ts'
+import type { PageSeo } from './pages.ts'
+
+const originOf = (origin: string) => origin.replace(/\/$/, '')
+
+export function organizationLd(origin: string, lang: Lang) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.brandEn,
+    alternateName: [SITE.brandTa, BRAND[lang], SITE.businessName, SITE.businessNameTa],
+    url: originOf(origin) + '/',
+    logo: originOf(origin) + '/brand/icon-512.png',
+    email: SITE.email,
+    telephone: SITE.phone,
+    founder: { '@type': 'Person', name: SITE.ownerName, alternateName: SITE.ownerNameTa },
+    legalName: SITE.legalName,
+    areaServed: 'IN',
+  }
+}
+
+export function websiteLd(origin: string, lang: Lang) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.brandEn,
+    alternateName: SITE.brandTa,
+    url: originOf(origin) + localizePath(lang, '/'),
+    inLanguage: LANG_INFO[lang].html,
+    publisher: { '@type': 'Organization', name: SITE.businessName },
+  }
+}
+
+export function breadcrumbLd(origin: string, lang: Lang, crumbs: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: originOf(origin) + localizePath(lang, c.path),
+    })),
+  }
+}
+
+export function faqLd(lang: Lang) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqsFor(lang).map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  }
+}
+
+export function serviceLd(origin: string, lang: Lang, seo: PageSeo) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    name: `${SITE.brandEn} · ${SITE.businessName}`,
+    description: seo.description,
+    url: originOf(origin) + seo.path,
+    areaServed: 'IN',
+    provider: { '@type': 'Organization', name: SITE.businessName, founder: SITE.ownerName },
+    availableLanguage: ['ta', 'en', 'hi', 'te', 'ml', 'kn', 'mr', 'bn', 'gu'],
+    inLanguage: LANG_INFO[lang].html,
+  }
+}
+
+export function articleLd(origin: string, lang: Lang, seo: PageSeo) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: seo.h1,
+    description: seo.description,
+    image: seo.image.startsWith('http') ? seo.image : originOf(origin) + seo.image,
+    inLanguage: LANG_INFO[lang].html,
+    author: { '@type': 'Organization', name: SITE.businessName },
+    publisher: { '@type': 'Organization', name: SITE.brandEn, logo: { '@type': 'ImageObject', url: originOf(origin) + '/brand/icon-512.png' } },
+    mainEntityOfPage: originOf(origin) + seo.path,
+  }
+}
+
+export function jsonLdFor(origin: string, seo: PageSeo): object[] {
+  const lang = seo.lang
+  const bare = seo.path.replace(new RegExp(`^/${lang}(?=/|$)`), '') || '/'
+  const crumbs = [{ name: BRAND[lang], path: '/' }]
+  if (bare !== '/') crumbs.push({ name: seo.h1, path: bare })
+  const blocks: object[] = [organizationLd(origin, lang), websiteLd(origin, lang), breadcrumbLd(origin, lang, crumbs)]
+  if (bare === '/' || bare === '/jathagam' || bare === '/rasi-palan') blocks.push(faqLd(lang))
+  if (bare === '/pricing' || bare === '/consultation' || bare === '/jathagam') blocks.push(serviceLd(origin, lang, seo))
+  if (seo.type === 'article') blocks.push(articleLd(origin, lang, seo))
+  return blocks
+}

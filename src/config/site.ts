@@ -11,6 +11,9 @@ export const SITE = {
   /** Trading / business name — must be spelled exactly like this everywhere. */
   businessName: 'Mokshitha Jothidam',
   businessNameTa: 'மோக்ஷிதா ஜோதிடம்',
+  /** Owner's display name, shown on every public page. */
+  ownerName: 'Selvaganapathi',
+  ownerNameTa: 'செல்வகணபதி',
   /** Registered legal name of the proprietor / entity. */
   legalName: 'Mokshitha Jothidam',
   legalNameTa: 'மோக்ஷிதா ஜோதிடம்',
@@ -20,7 +23,7 @@ export const SITE = {
   /** WhatsApp number in international format, digits only (used for wa.me links). */
   whatsappNumber: '919894958643',
   /** Public origin, used for canonical URLs, OG tags and sitemap. Overridden by VITE_SITE_URL. */
-  siteUrl: 'https://aanmeega-sudar.pages.dev',
+  siteUrl: 'https://aanmeegasudar.in',
   /** Policy "last updated" date (ISO). */
   policiesUpdated: '2026-12-06',
   gstRegistered: false,
