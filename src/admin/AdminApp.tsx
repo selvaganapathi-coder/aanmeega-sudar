@@ -14,6 +14,7 @@ import ConsultationAdmin from './ConsultationAdmin.tsx'
 import InquiriesAdmin from './InquiriesAdmin.tsx'
 import SettingsAdmin from './SettingsAdmin.tsx'
 import PageViewsAdmin from './PageViewsAdmin.tsx'
+import { markAdminDevice } from '../lib/pageViews.ts'
 import '../styles/admin.css'
 
 interface AuthCtx {
@@ -33,7 +34,10 @@ function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AdminSession | null>(null)
   const [ready, setReady] = useState(false)
   useEffect(() => {
-    getRepo().then((r) => r.auth.getSession()).then(setSession).catch(() => setSession(null)).finally(() => setReady(true))
+    getRepo().then((r) => r.auth.getSession()).then((s) => {
+      if (s?.isAdmin) markAdminDevice()
+      setSession(s)
+    }).catch(() => setSession(null)).finally(() => setReady(true))
   }, [])
   const signIn = useCallback(async (email: string, password: string) => {
     const s = await (await getRepo()).auth.signIn(email, password)

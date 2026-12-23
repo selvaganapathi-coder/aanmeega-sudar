@@ -11,7 +11,7 @@ const ITEMS = [
   { to: '/admin/videos', t: 'வீடியோக்கள்', e: 'YouTube links' },
   { to: '/admin/consultation', t: 'ஆலோசனை', e: 'Consultation cards & WhatsApp text' },
   { to: '/admin/inquiries', t: 'முன்பதிவுகள்', e: 'Booking inquiries from the website' },
-  { to: '/admin/page-views', t: 'பார்வைகள்', e: 'Public page views by path and language' },
+  { to: '/admin/page-views', t: 'பார்வைகள்', e: 'Unique visitors and total page views' },
   { to: '/admin/settings', t: 'அமைப்புகள்', e: 'Site name, tagline, WhatsApp, social links' },
 ]
 
