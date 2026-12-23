@@ -72,6 +72,7 @@ export interface Messages {
   trustReply: string
   trustMatch: string
   readMore: string
+  readTimeMin: string
   rasiPalanTitle: string
   rasiPalanLead: string
   chooseRasi: string
@@ -188,7 +189,7 @@ const ta: Pack = {
   consultTitle: 'ஆலோசனை', consultLead: 'அனைத்து சேவைகளும் ஆன்லைனில்.', servicesAll: 'அனைத்து சேவைகளும் கட்டணமும்',
   aboutKicker: 'எங்களைப் பற்றி', aboutLead: 'ஆன்மீகச் சுடர் என்பது மோக்ஷிதா ஜோதிடம் (Mokshitha Jothidam) வழங்கும் ஜோதிட இணையதளம். உரிமையாளர்: செல்வகணபதி.', aboutMore: 'மேலும் அறிய',
   trustOnline: '100% ஆன்லைன் அறிக்கைகள்', trustReply: '2 மணி நேரத்தில் பதில்', trustMatch: '10 பொருத்தம் & முழு ஜாதகம்',
-  readMore: 'மேலும் படிக்க', rasiPalanTitle: 'ராசி பலன்', rasiPalanLead: 'மேஷம் முதல் மீனம் வரை — ஒரு ராசியைத் தேர்ந்தெடுக்கவும். தினசரி, வார, மாத பலன்களை இங்கே படிக்கலாம்.',
+  readMore: 'மேலும் படிக்க', readTimeMin: 'நிமிடம்', rasiPalanTitle: 'ராசி பலன்', rasiPalanLead: 'மேஷம் முதல் மீனம் வரை — ஒரு ராசியைத் தேர்ந்தெடுக்கவும். தினசரி, வார, மாத பலன்களை இங்கே படிக்கலாம்.',
   chooseRasi: 'ராசி தேர்வு', palanSoon: 'இந்தக் காலத்திற்கான பலன் விரைவில் பதிவேற்றப்படும்.', luckyNumber: 'அதிர்ஷ்ட எண்', luckyColour: 'அதிர்ஷ்ட நிறம்', luckyDirection: 'அதிர்ஷ்ட திசை', copyLink: 'இணைப்பை நகலெடு', copied: 'நகலெடுக்கப்பட்டது',
   prevRasi: 'முந்தைய ராசி', nextRasi: 'அடுத்த ராசி', otherPeriods: 'மற்ற கால பலன்கள்', shareImageCard: 'பட அட்டையுடன் பகிர்க', shareWhatsApp: 'வாட்ஸ்அப்', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'பகிர முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', shareIgHint: 'படம் பதிவிறக்கப்பட்டது — Instagram-இல் பதிவிடவும்.',
   blogsLead: 'ஆன்மீகம், கோயில், பூஜை, நவக்கிரகம் மற்றும் பரிகாரம் பற்றிய கட்டுரைகள்.', blogsSoon: 'கட்டுரைகள் விரைவில்.', articleTamilOnly: 'இந்தக் கட்டுரை இப்போது தமிழில் மட்டும் உள்ளது.', videosSoon: 'வீடியோக்கள் விரைவில்.',
@@ -224,7 +225,7 @@ const en: Pack = {
   consultTitle: 'Consultation', consultLead: 'Every service is online.', servicesAll: 'All services and prices',
   aboutKicker: 'About us', aboutLead: 'Aanmeega Sudar is the astrology website of Mokshitha Jothidam. Owner: Selvaganapathi.', aboutMore: 'Learn more',
   trustOnline: '100% online reports', trustReply: 'Reply within 2 hours', trustMatch: 'Marriage matching & full kundli',
-  readMore: 'Read more', rasiPalanTitle: 'Horoscope / Rashifal', rasiPalanLead: 'From Aries to Pisces — choose a sign. Read daily, weekly and monthly forecasts here.',
+  readMore: 'Read more', readTimeMin: 'min', rasiPalanTitle: 'Horoscope / Rashifal', rasiPalanLead: 'From Aries to Pisces — choose a sign. Read daily, weekly and monthly forecasts here.',
   chooseRasi: 'Choose a sign', palanSoon: 'The forecast for this period will be published shortly.', luckyNumber: 'Lucky number', luckyColour: 'Lucky colour', luckyDirection: 'Lucky direction', copyLink: 'Copy link', copied: 'Copied',
   prevRasi: 'Previous sign', nextRasi: 'Next sign', otherPeriods: 'Other periods', shareImageCard: 'Share image card', shareWhatsApp: 'WhatsApp', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'Could not share, please try again.', shareIgHint: 'Image downloaded — post it on Instagram.',
   blogsLead: 'Articles on spirituality, temples, puja, navagraha and remedies.', blogsSoon: 'Articles coming soon.', articleTamilOnly: 'This article is currently available in Tamil.', videosSoon: 'Videos coming soon.',
@@ -260,7 +261,7 @@ const hi: Pack = {
   consultTitle: 'परामर्श', consultLead: 'सभी सेवाएँ ऑनलाइन हैं।', servicesAll: 'सभी सेवाएँ और शुल्क',
   aboutKicker: 'हमारे बारे में', aboutLead: 'Aanmeega Sudar, Mokshitha Jothidam की ज्योतिष वेबसाइट है। स्वामी: Selvaganapathi।', aboutMore: 'और जानें',
   trustOnline: '100% ऑनलाइन रिपोर्ट', trustReply: '2 घंटे में उत्तर', trustMatch: 'विवाह मिलान और पूरी कुंडली',
-  readMore: 'और पढ़ें', rasiPalanTitle: 'राशिफल', rasiPalanLead: 'मेष से मीन तक — एक राशि चुनें। दैनिक, साप्ताहिक और मासिक फल यहाँ पढ़ें।',
+  readMore: 'और पढ़ें', readTimeMin: 'मिनट', rasiPalanTitle: 'राशिफल', rasiPalanLead: 'मेष से मीन तक — एक राशि चुनें। दैनिक, साप्ताहिक और मासिक फल यहाँ पढ़ें।',
   chooseRasi: 'राशि चुनें', palanSoon: 'इस अवधि का फल शीघ्र प्रकाशित होगा।', luckyNumber: 'शुभ अंक', luckyColour: 'शुभ रंग', luckyDirection: 'शुभ दिशा', copyLink: 'लिंक कॉपी करें', copied: 'कॉपी हो गया',
   prevRasi: 'पिछली राशि', nextRasi: 'अगली राशि', otherPeriods: 'अन्य अवधियाँ', shareImageCard: 'चित्र कार्ड साझा करें', shareWhatsApp: 'व्हाट्सऐप', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'साझा नहीं हो सका। फिर कोशिश करें।', shareIgHint: 'चित्र डाउनलोड हो गया — Instagram पर पोस्ट करें।',
   blogsLead: 'आध्यात्म, मंदिर, पूजा, नवग्रह और उपाय पर लेख।', blogsSoon: 'लेख शीघ्र आएँगे।', articleTamilOnly: 'यह लेख अभी तमिल में उपलब्ध है।', videosSoon: 'वीडियो शीघ्र आएँगे।',
@@ -296,7 +297,7 @@ const te: Pack = {
   consultTitle: 'సంప్రదింపు', consultLead: 'అన్ని సేవలు ఆన్‌లైన్‌లో.', servicesAll: 'అన్ని సేవలు మరియు ధరలు',
   aboutKicker: 'మా గురించి', aboutLead: 'Aanmeega Sudar అనేది Mokshitha Jothidam జ్యోతిష వెబ్‌సైట్. యజమాని: Selvaganapathi.', aboutMore: 'మరింత తెలుసుకోండి',
   trustOnline: '100% ఆన్‌లైన్ నివేదికలు', trustReply: '2 గంటల్లో సమాధానం', trustMatch: 'వివాహ పొంతన & పూర్తి జాతకం',
-  readMore: 'ఇంకా చదవండి', rasiPalanTitle: 'రాశి ఫలాలు', rasiPalanLead: 'మేషం నుంచి మీనం వరకు — ఒక రాశిని ఎంచుకోండి. రోజువారీ, వార, నెల ఫలాలు ఇక్కడ చదవండి.',
+  readMore: 'ఇంకా చదవండి', readTimeMin: 'నిమి.', rasiPalanTitle: 'రాశి ఫలాలు', rasiPalanLead: 'మేషం నుంచి మీనం వరకు — ఒక రాశిని ఎంచుకోండి. రోజువారీ, వార, నెల ఫలాలు ఇక్కడ చదవండి.',
   chooseRasi: 'రాశి ఎంపిక', palanSoon: 'ఈ కాలానికి ఫలం త్వరలో ప్రచురితమవుతుంది.', luckyNumber: 'అదృష్ట సంఖ్య', luckyColour: 'అదృష్ట రంగు', luckyDirection: 'అదృష్ట దిశ', copyLink: 'లింక్ కాపీ చేయండి', copied: 'కాపీ అయింది',
   prevRasi: 'మునుపటి రాశి', nextRasi: 'తదుపరి రాశి', otherPeriods: 'ఇతర కాలాలు', shareImageCard: 'చిత్ర కార్డుతో పంచుకోండి', shareWhatsApp: 'వాట్సాప్', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'పంచుకోలేకపోయాం. మళ్లీ ప్రయత్నించండి.', shareIgHint: 'చిత్రం డౌన్‌లోడ్ అయింది — Instagramలో పోస్ట్ చేయండి.',
   blogsLead: 'ఆధ్యాత్మికత, ఆలయం, పూజ, నవగ్రహం మరియు పరిహారాలపై వ్యాసాలు.', blogsSoon: 'వ్యాసాలు త్వరలో.', articleTamilOnly: 'ఈ వ్యాసం ప్రస్తుతం తమిళంలో మాత్రమే అందుబాటులో ఉంది.', videosSoon: 'వీడియోలు త్వరలో.',
@@ -332,7 +333,7 @@ const ml: Pack = {
   consultTitle: 'ആലോചന', consultLead: 'എല്ലാ സേവനങ്ങളും ഓൺലൈനിൽ.', servicesAll: 'എല്ലാ സേവനങ്ങളും നിരക്കും',
   aboutKicker: 'ഞങ്ങളെക്കുറിച്ച്', aboutLead: 'Aanmeega Sudar എന്നത് Mokshitha Jothidam ന്റെ ജ്യോതിഷ വെബ്സൈറ്റാണ്. ഉടമ: Selvaganapathi.', aboutMore: 'കൂടുതൽ അറിയുക',
   trustOnline: '100% ഓൺലൈൻ റിപ്പോർട്ടുകൾ', trustReply: '2 മണിക്കൂറിനുള്ളിൽ മറുപടി', trustMatch: 'വിവാഹ പൊരുത്തവും പൂർണ ജാതകവും',
-  readMore: 'കൂടുതൽ വായിക്കുക', rasiPalanTitle: 'രാശിഫലം', rasiPalanLead: 'മേടം മുതൽ മീനം വരെ — ഒരു രാശി തിരഞ്ഞെടുക്കുക. ദൈനംദിന, ആഴ്ച, മാസ ഫലങ്ങൾ ഇവിടെ വായിക്കാം.',
+  readMore: 'കൂടുതൽ വായിക്കുക', readTimeMin: 'മിനിറ്റ്', rasiPalanTitle: 'രാശിഫലം', rasiPalanLead: 'മേടം മുതൽ മീനം വരെ — ഒരു രാശി തിരഞ്ഞെടുക്കുക. ദൈനംദിന, ആഴ്ച, മാസ ഫലങ്ങൾ ഇവിടെ വായിക്കാം.',
   chooseRasi: 'രാശി തിരഞ്ഞെടുക്കുക', palanSoon: 'ഈ കാലയളവിലെ ഫലം ഉടൻ പ്രസിദ്ധീകരിക്കും.', luckyNumber: 'ഭാഗ്യ നമ്പർ', luckyColour: 'ഭാഗ്യ നിറം', luckyDirection: 'ഭാഗ്യ ദിശ', copyLink: 'ലിങ്ക് പകർത്തുക', copied: 'പകർത്തി',
   prevRasi: 'മുമ്പത്തെ രാശി', nextRasi: 'അടുത്ത രാശി', otherPeriods: 'മറ്റ് കാലയളവുകൾ', shareImageCard: 'ചിത്ര കാർഡ് പങ്കിടുക', shareWhatsApp: 'വാട്ട്‌സ്ആപ്പ്', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'പങ്കിടാനായില്ല. വീണ്ടും ശ്രമിക്കുക.', shareIgHint: 'ചിത്രം ഡൗൺലോഡ് ചെയ്തു — Instagram-ൽ പോസ്റ്റ് ചെയ്യുക.',
   blogsLead: 'ആത്മീയത, ക്ഷേത്രം, പൂജ, നവഗ്രഹം, പരിഹാരം എന്നിവയെക്കുറിച്ചുള്ള ലേഖനങ്ങൾ.', blogsSoon: 'ലേഖനങ്ങൾ ഉടൻ.', articleTamilOnly: 'ഈ ലേഖനം ഇപ്പോൾ തമിഴിൽ മാത്രമാണ് ലഭ്യം.', videosSoon: 'വീഡിയോകൾ ഉടൻ.',
@@ -368,7 +369,7 @@ const kn: Pack = {
   consultTitle: 'ಸಮಾಲೋಚನೆ', consultLead: 'ಎಲ್ಲಾ ಸೇವೆಗಳು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ.', servicesAll: 'ಎಲ್ಲಾ ಸೇವೆಗಳು ಮತ್ತು ಶುಲ್ಕ',
   aboutKicker: 'ನಮ್ಮ ಬಗ್ಗೆ', aboutLead: 'Aanmeega Sudar ಎಂಬುದು Mokshitha Jothidam ನ ಜ್ಯೋತಿಷ್ಯ ವೆಬ್‌ಸೈಟ್. ಮಾಲೀಕರು: Selvaganapathi.', aboutMore: 'ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ',
   trustOnline: '100% ಆನ್‌ಲೈನ್ ವರದಿಗಳು', trustReply: '2 ಗಂಟೆಯಲ್ಲಿ ಉತ್ತರ', trustMatch: 'ವಿವಾಹ ಹೊಂದಾಣಿಕೆ ಮತ್ತು ಪೂರ್ಣ ಜಾತಕ',
-  readMore: 'ಇನ್ನಷ್ಟು ಓದಿ', rasiPalanTitle: 'ರಾಶಿ ಭವಿಷ್ಯ', rasiPalanLead: 'ಮೇಷದಿಂದ ಮೀನದವರೆಗೆ — ಒಂದು ರಾಶಿ ಆಯ್ಕೆಮಾಡಿ. ದೈನಂದಿನ, ವಾರ ಮತ್ತು ಮಾಸಿಕ ಫಲ ಇಲ್ಲಿ ಓದಿ.',
+  readMore: 'ಇನ್ನಷ್ಟು ಓದಿ', readTimeMin: 'ನಿಮಿಷ', rasiPalanTitle: 'ರಾಶಿ ಭವಿಷ್ಯ', rasiPalanLead: 'ಮೇಷದಿಂದ ಮೀನದವರೆಗೆ — ಒಂದು ರಾಶಿ ಆಯ್ಕೆಮಾಡಿ. ದೈನಂದಿನ, ವಾರ ಮತ್ತು ಮಾಸಿಕ ಫಲ ಇಲ್ಲಿ ಓದಿ.',
   chooseRasi: 'ರಾಶಿ ಆಯ್ಕೆ', palanSoon: 'ಈ ಅವಧಿಯ ಫಲ ಶೀಘ್ರದಲ್ಲಿ ಪ್ರಕಟವಾಗುತ್ತದೆ.', luckyNumber: 'ಅದೃಷ್ಟ ಸಂಖ್ಯೆ', luckyColour: 'ಅದೃಷ್ಟ ಬಣ್ಣ', luckyDirection: 'ಅದೃಷ್ಟ ದಿಕ್ಕು', copyLink: 'ಲಿಂಕ್ ನಕಲಿಸಿ', copied: 'ನಕಲಿಸಲಾಗಿದೆ',
   prevRasi: 'ಹಿಂದಿನ ರಾಶಿ', nextRasi: 'ಮುಂದಿನ ರಾಶಿ', otherPeriods: 'ಇತರ ಅವಧಿಗಳು', shareImageCard: 'ಚಿತ್ರ ಕಾರ್ಡ್ ಹಂಚಿಕೊಳ್ಳಿ', shareWhatsApp: 'ವಾಟ್ಸಾಪ್', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'ಹಂಚಿಕೊಳ್ಳಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.', shareIgHint: 'ಚಿತ್ರ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ — Instagram ನಲ್ಲಿ ಪೋಸ್ಟ್ ಮಾಡಿ.',
   blogsLead: 'ಆಧ್ಯಾತ್ಮ, ದೇವಾಲಯ, ಪೂಜೆ, ನವಗ್ರಹ ಮತ್ತು ಪರಿಹಾರಗಳ ಕುರಿತ ಲೇಖನಗಳು.', blogsSoon: 'ಲೇಖನಗಳು ಶೀಘ್ರದಲ್ಲಿ.', articleTamilOnly: 'ಈ ಲೇಖನ ಈಗ ತಮಿಳಿನಲ್ಲಿ ಮಾತ್ರ ಲಭ್ಯವಿದೆ.', videosSoon: 'ವೀಡಿಯೊಗಳು ಶೀಘ್ರದಲ್ಲಿ.',
@@ -404,7 +405,7 @@ const mr: Pack = {
   consultTitle: 'सल्ला', consultLead: 'सर्व सेवा ऑनलाइन आहेत.', servicesAll: 'सर्व सेवा आणि शुल्क',
   aboutKicker: 'आमच्याबद्दल', aboutLead: 'Aanmeega Sudar ही Mokshitha Jothidam ची ज्योतिष वेबसाइट आहे. मालक: Selvaganapathi.', aboutMore: 'अधिक जाणून घ्या',
   trustOnline: '१००% ऑनलाइन अहवाल', trustReply: '२ तासांत उत्तर', trustMatch: 'विवाह जुळवणी आणि पूर्ण कुंडली',
-  readMore: 'अधिक वाचा', rasiPalanTitle: 'राशिभविष्य', rasiPalanLead: 'मेष ते मीन — एक रास निवडा. दैनिक, साप्ताहिक आणि मासिक भविष्य येथे वाचा.',
+  readMore: 'अधिक वाचा', readTimeMin: 'मिनिटे', rasiPalanTitle: 'राशिभविष्य', rasiPalanLead: 'मेष ते मीन — एक रास निवडा. दैनिक, साप्ताहिक आणि मासिक भविष्य येथे वाचा.',
   chooseRasi: 'रास निवडा', palanSoon: 'या कालावधीचे भविष्य लवकरच प्रकाशित होईल.', luckyNumber: 'शुभ अंक', luckyColour: 'शुभ रंग', luckyDirection: 'शुभ दिशा', copyLink: 'लिंक कॉपी करा', copied: 'कॉपी झाले',
   prevRasi: 'मागील रास', nextRasi: 'पुढील रास', otherPeriods: 'इतर कालावधी', shareImageCard: 'चित्र कार्ड शेअर करा', shareWhatsApp: 'व्हॉट्सअॅप', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'शेअर करता आले नाही. पुन्हा प्रयत्न करा.', shareIgHint: 'चित्र डाउनलोड झाले — Instagram वर पोस्ट करा.',
   blogsLead: 'अध्यात्म, मंदिर, पूजा, नवग्रह आणि उपाय यावरील लेख.', blogsSoon: 'लेख लवकरच.', articleTamilOnly: 'हा लेख सध्या फक्त तमिळमध्ये उपलब्ध आहे.', videosSoon: 'व्हिडिओ लवकरच.',
@@ -440,7 +441,7 @@ const bn: Pack = {
   consultTitle: 'পরামর্শ', consultLead: 'সব সেবা অনলাইনে।', servicesAll: 'সব সেবা ও মূল্য',
   aboutKicker: 'আমাদের সম্পর্কে', aboutLead: 'Aanmeega Sudar হলো Mokshitha Jothidam-এর জ্যোতিষ ওয়েবসাইট। মালিক: Selvaganapathi।', aboutMore: 'আরও জানুন',
   trustOnline: '১০০% অনলাইন রিপোর্ট', trustReply: '২ ঘণ্টায় উত্তর', trustMatch: 'বিবাহ মিল ও পূর্ণ কুষ্ঠি',
-  readMore: 'আরও পড়ুন', rasiPalanTitle: 'রাশিফল', rasiPalanLead: 'মেষ থেকে মীন — একটি রাশি বেছে নিন। দৈনিক, সাপ্তাহিক ও মাসিক ফল এখানে পড়ুন।',
+  readMore: 'আরও পড়ুন', readTimeMin: 'মিনিট', rasiPalanTitle: 'রাশিফল', rasiPalanLead: 'মেষ থেকে মীন — একটি রাশি বেছে নিন। দৈনিক, সাপ্তাহিক ও মাসিক ফল এখানে পড়ুন।',
   chooseRasi: 'রাশি বেছে নিন', palanSoon: 'এই সময়ের ফল শিগগির প্রকাশিত হবে।', luckyNumber: 'শুভ সংখ্যা', luckyColour: 'শুভ রং', luckyDirection: 'শুভ দিক', copyLink: 'লিংক কপি করুন', copied: 'কপি হয়েছে',
   prevRasi: 'আগের রাশি', nextRasi: 'পরের রাশি', otherPeriods: 'অন্যান্য সময়', shareImageCard: 'ছবি কার্ড শেয়ার করুন', shareWhatsApp: 'হোয়াটসঅ্যাপ', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'শেয়ার করা যায়নি। আবার চেষ্টা করুন।', shareIgHint: 'ছবি ডাউনলোড হয়েছে — Instagram-এ পোস্ট করুন।',
   blogsLead: 'আধ্যাত্মিকতা, মন্দির, পূজা, নবগ্রহ ও প্রতিকার নিয়ে নিবন্ধ।', blogsSoon: 'নিবন্ধ শিগগির আসছে।', articleTamilOnly: 'এই নিবন্ধটি এখন শুধু তামিল ভাষায় পাওয়া যাচ্ছে।', videosSoon: 'ভিডিও শিগগির আসছে।',
@@ -476,7 +477,7 @@ const gu: Pack = {
   consultTitle: 'સલાહ', consultLead: 'બધી સેવાઓ ઑનલાઇન છે.', servicesAll: 'બધી સેવાઓ અને શુલ્ક',
   aboutKicker: 'અમારા વિશે', aboutLead: 'Aanmeega Sudar એ Mokshitha Jothidam ની જ્યોતિષ વેબસાઇટ છે. માલિક: Selvaganapathi.', aboutMore: 'વધુ જાણો',
   trustOnline: '100% ઑનલાઇન અહેવાલ', trustReply: '2 કલાકમાં જવાબ', trustMatch: 'લગ્ન મેળ અને પૂરી કુંડળી',
-  readMore: 'વધુ વાંચો', rasiPalanTitle: 'રાશિફળ', rasiPalanLead: 'મેષથી મીન સુધી — એક રાશિ પસંદ કરો. દૈનિક, સાપ્તાહિક અને માસિક ફળ અહીં વાંચો.',
+  readMore: 'વધુ વાંચો', readTimeMin: 'મિનિટ', rasiPalanTitle: 'રાશિફળ', rasiPalanLead: 'મેષથી મીન સુધી — એક રાશિ પસંદ કરો. દૈનિક, સાપ્તાહિક અને માસિક ફળ અહીં વાંચો.',
   chooseRasi: 'રાશિ પસંદ કરો', palanSoon: 'આ સમયગાળાનું ફળ ટૂંક સમયમાં પ્રકાશિત થશે.', luckyNumber: 'શુભ અંક', luckyColour: 'શુભ રંગ', luckyDirection: 'શુભ દિશા', copyLink: 'લિંક કૉપિ કરો', copied: 'કૉપિ થયું',
   prevRasi: 'પાછલી રાશિ', nextRasi: 'આગલી રાશિ', otherPeriods: 'અન્ય સમયગાળા', shareImageCard: 'ચિત્ર કાર્ડ શેર કરો', shareWhatsApp: 'વોટ્સએપ', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'શેર થઈ શક્યું નહીં. ફરી પ્રયાસ કરો.', shareIgHint: 'ચિત્ર ડાઉનલોડ થયું — Instagram પર પોસ્ટ કરો.',
   blogsLead: 'અધ્યાત્મ, મંદિર, પૂજા, નવગ્રહ અને ઉપાય પરના લેખો.', blogsSoon: 'લેખો ટૂંક સમયમાં.', articleTamilOnly: 'આ લેખ હાલમાં ફક્ત તમિલમાં ઉપલબ્ધ છે.', videosSoon: 'વીડિયો ટૂંક સમયમાં.',

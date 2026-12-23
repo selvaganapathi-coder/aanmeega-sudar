@@ -4,6 +4,7 @@ import { isLangPublic, resolveBlogPost } from '../src/content/blogI18n.ts'
 import { articleHreflangLinks, articleSeoDecision, articleSitemapLangs } from '../src/seo/blogSeo.ts'
 import { localizedPostRoutes, samplePosts } from '../src/seo/routes.ts'
 import { hreflangLinks } from '../src/seo/pages.ts'
+import { blogAuthor, blogCategory, blogDate, blogReadTime, displayLangForPost } from '../src/i18n/blogDisplay.ts'
 
 const fail = []
 const ok = (cond, msg) => { if (!cond) fail.push(msg); else console.log('PASS', msg) }
@@ -55,6 +56,18 @@ ok(paths.includes('/blog/sample-article-pooja') && !paths.includes('/en/blog/sam
 ok(articleSitemapLangs(['ta', 'en']).join(',') === 'ta,en', 'sitemap langs keep published versions only')
 ok(routes.filter((r) => r.path === '/en/blog/sample-article-temple')[0]?.contentLang === 'en', 'English prerender route uses English inLanguage')
 ok(routes.every((r) => r.hreflangLangs?.includes('ta')), 'every article route keeps Tamil in hreflang')
+
+ok(displayLangForPost('en', false, 'en') === 'en', 'translated article byline uses English')
+ok(displayLangForPost('en', true, 'ta') === 'ta', 'fallback article byline stays Tamil')
+ok(displayLangForPost('ta', false, 'ta') === 'ta', 'Tamil article byline stays Tamil')
+ok(blogAuthor('en') === 'Mokshitha Jothidam', 'English byline uses the English business name')
+ok(blogAuthor('ta') === 'மோக்ஷிதா ஜோதிடம்', 'Tamil byline keeps the Tamil business name')
+ok(blogDate('2026-12-23', 'en').includes('December'), 'English date uses Intl month names')
+ok(/டிசம்பர்/.test(blogDate('2026-12-23', 'ta')), 'Tamil date stays in Tamil')
+ok(blogReadTime(3, 'en') === '3 min', 'English read time uses min')
+ok(blogReadTime(3, 'ta').includes('நிமிடம்'), 'Tamil read time uses நிமிடம்')
+ok(blogCategory('கட்டுரை', 'en', 'Articles') === 'Article', 'English category is localized')
+ok(blogCategory('கட்டுரை', 'ta', 'கட்டுரைகள்') === 'கட்டுரை', 'Tamil category stays Tamil')
 
 if (fail.length) {
   console.error('FAILED:\n' + fail.join('\n'))

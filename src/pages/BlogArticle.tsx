@@ -4,12 +4,13 @@ import { ErrorNote, Loading, SampleTag, SectionHead } from '../components/Decor.
 import { BlogCard } from '../components/Cards.tsx'
 import { LLink } from '../components/LLink.tsx'
 import { useContent } from '../lib/useContent.ts'
-import { formatTa } from '../lib/dates.ts'
 import { sanitizeHtml } from '../lib/sanitize.ts'
 import { SITE } from '../config/site.ts'
 import NotFound from './NotFound.tsx'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 import { articleSeoDecision } from '../seo/blogSeo.ts'
+import { blogAuthor, blogCategory, blogDate, blogReadTime, displayLangForPost } from '../i18n/blogDisplay.ts'
+import { MESSAGES } from '../i18n/messages.ts'
 
 export default function BlogArticle() {
   const { slug = '' } = useParams()
@@ -21,6 +22,8 @@ export default function BlogArticle() {
   const p = post.data
   if (!p) return <NotFound />
   const seo = articleSeoDecision({ pageLang: lang, slug: p.slug, availableLangs: p.availableLangs, fallback: p.fallback })
+  const displayLang = displayLangForPost(lang, p.fallback, p.contentLang)
+  const display = MESSAGES[displayLang]
   const others = (related.data ?? []).filter((x) => x.slug !== p.slug).slice(0, 3)
   const image = p.coverUrl.replace(/\.webp$/, '-og.jpg').startsWith('/images/blog-temple') ? '/images/blog-temple-og.jpg' : p.coverUrl
   return (
@@ -39,10 +42,10 @@ export default function BlogArticle() {
       <article className="article-page" lang={seo.contentLang === 'ta' ? 'ta-IN' : undefined}>
         <div className="wrap">
           {p.fallback && <p className="article-fallback-note" role="status">{t.articleTamilOnly}</p>}
-          <p className="kicker">{p.category || t.navBlog}</p>
+          <p className="kicker">{blogCategory(p.category, displayLang, display.navBlog)}</p>
           <h1>{p.title}</h1>
           <p className="meta">
-            {p.author} · {formatTa(p.publishedAt)} · {p.readMinutes} min {p.isSample && <SampleTag>{t.sampleBanner}</SampleTag>}
+            {blogAuthor(displayLang)} · {blogDate(p.publishedAt, displayLang)} · {blogReadTime(p.readMinutes, displayLang)} {p.isSample && <SampleTag>{display.sampleBanner}</SampleTag>}
           </p>
           {p.coverUrl && (
             <div className="article-illu-wrap">

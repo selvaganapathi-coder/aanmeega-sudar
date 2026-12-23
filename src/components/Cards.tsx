@@ -1,11 +1,12 @@
 import type { SyntheticEvent } from 'react'
 import type { BlogPost, ConsultationService, Video } from '../content/types.ts'
-import { formatTa } from '../lib/dates.ts'
 import { SITE, whatsappLink } from '../config/site.ts'
 import { PRICE_LIST } from '../config/services.ts'
 import { SampleTag, WaIcon } from './Decor.tsx'
 import { LLink } from './LLink.tsx'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import { blogAuthor, blogCategory, blogDate, blogReadTime, displayLangForPost } from '../i18n/blogDisplay.ts'
+import { MESSAGES } from '../i18n/messages.ts'
 
 /** Local temple artwork used whenever a cover is missing, a placeholder, or fails to load. */
 const BLOG_ART = ['/images/blog-temple-640.webp', '/images/blog-remedies-640.webp', '/images/blog-planets-640.webp', '/images/blog-pooja-640.webp', '/images/blog-kolam-640.webp', '/images/blog-river-lamps-640.webp']
@@ -24,24 +25,24 @@ const onErr = (fallback: string) => (e: SyntheticEvent<HTMLImageElement>) => {
   }
 }
 
-const cleanCategory = (c: string) => c.replace(/^\s*\[மாதிரி\s*\/\s*SAMPLE\]\s*/, '').trim()
-
 export function BlogCard({ post, showPill = true }: { post: BlogPost; showPill?: boolean }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const displayLang = displayLangForPost(lang, post.fallback, post.contentLang)
+  const display = MESSAGES[displayLang]
   const fallback = pick(BLOG_ART, post.slug || post.id)
   const src = !post.coverUrl ? fallback : post.coverUrl.startsWith('/images/') ? post.coverUrl.replace(/(-640)?\.webp$/, '-640.webp') : post.coverUrl
-  const cat = cleanCategory(post.category || '') || t.navBlog
+  const cat = blogCategory(post.category || '', displayLang, display.navBlog)
   return (
     <article className="card lift">
       <LLink className="card-media" to={`/blog/${post.slug}`} tabIndex={-1} aria-hidden="true">
         <img src={src} onError={onErr(fallback)} alt="" loading="lazy" decoding="async" width="640" height="400" />
         <span className="media-shade" />
         {showPill && <span className="media-pill">{cat}</span>}
-        <span className="media-foot">📖 {post.readMinutes} min</span>
+        <span className="media-foot">📖 {blogReadTime(post.readMinutes, displayLang)}</span>
       </LLink>
       <div className="body">
         <p className="meta">
-          {formatTa(post.publishedAt)} · {post.author} {post.isSample && <SampleTag>{t.sampleTag}</SampleTag>}
+          {blogDate(post.publishedAt, displayLang)} · {blogAuthor(displayLang)} {post.isSample && <SampleTag>{display.sampleTag}</SampleTag>}
         </p>
         <h3>{post.title}</h3>
         <p>{post.excerpt}</p>
