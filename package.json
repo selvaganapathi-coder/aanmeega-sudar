@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
     "test": "node --experimental-strip-types scripts/test-page-views.mjs && node scripts/verify-blog-i18n.mjs && node scripts/verify-seo.mjs && node scripts/verify-analytics.mjs",
-    "test:e2e": "node scripts/e2e-blog-fallback.mjs",
+    "test:e2e": "node scripts/e2e-blog-fallback.mjs && node --experimental-strip-types scripts/e2e-analytics-fixes.mjs",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {

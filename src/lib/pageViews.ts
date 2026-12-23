@@ -13,6 +13,7 @@ import {
   emptyStore,
   isTrackablePath,
   isValidVisitorId,
+  recordPageViewArgs,
   sampleAdminStore,
   shouldSkipTracking,
   summarizeStore,
@@ -121,6 +122,10 @@ function bumpLocal(path: string, lang: string, id: string) {
   writeStore(applyLocalPageView(readStore(), { date: todayIST(), path, lang, visitorId: id }))
 }
 
+function pageViewTestHarness(): boolean {
+  return typeof window !== 'undefined' && Boolean((window as Window & { __AS_PAGEVIEW_TEST__?: boolean }).__AS_PAGEVIEW_TEST__)
+}
+
 function skipNow(pathname: string): boolean {
   if (typeof window === 'undefined') return true
   return shouldSkipTracking({
@@ -131,8 +136,11 @@ function skipNow(pathname: string): boolean {
     adminDevice: isAdminDevice(),
     excludeDevice: isExcludeDevice(),
     signedInAdmin: signedInOnThisBrowser(),
+    allowTestHarness: pageViewTestHarness(),
   })
 }
+
+export { recordPageViewArgs }
 
 /** Fire-and-forget public page view. Never throws into the UI. */
 export function trackPageView(pathname: string, lang: Lang): void {
@@ -150,15 +158,16 @@ export function trackPageView(pathname: string, lang: Lang): void {
       if (skipNow(pathname)) return
       const id = visitorId()
       if (!id) return
+      const args = recordPageViewArgs(pathname, lang, id)
       if (CONTENT_MODE !== 'supabase') {
-        bumpLocal(path, lang, id)
+        bumpLocal(args.p_path, args.p_lang, args.p_visitor_id)
         return
       }
       void import('@supabase/supabase-js').then(({ createClient }) => {
         const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
-        return sb.rpc('record_page_view', { p_path: path, p_lang: lang, p_visitor_id: id })
+        return sb.rpc('record_page_view', args)
       }).catch(() => {
-        try { bumpLocal(path, lang, id) } catch { /* storage blocked */ }
+        try { bumpLocal(args.p_path, args.p_lang, args.p_visitor_id) } catch { /* storage blocked */ }
       })
     } catch {
       /* never break the page */
