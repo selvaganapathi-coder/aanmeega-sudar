@@ -9,7 +9,7 @@
     "preview": "vite preview --port 4173",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
-    "test": "node scripts/verify-blog-i18n.mjs && node scripts/verify-seo.mjs",
+    "test": "node scripts/verify-blog-i18n.mjs && node scripts/verify-seo.mjs && node scripts/verify-analytics.mjs",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {

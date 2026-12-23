@@ -50,6 +50,7 @@ Other languages use a prefix: `/en/…`, `/hi/…`, `/te/…`, `/ml/…`, `/kn/�
 | Env vars (production) | `VITE_NOINDEX` unset, `VITE_SITE_URL=https://aanmeegasudar.in`, optional `VITE_GOOGLE_SITE_VERIFICATION` |
 | Env vars (preview only) | `VITE_NOINDEX=1` |
 | Env vars (later, Supabase) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (anon/publishable key only) |
+| Env vars (optional analytics) | `VITE_GA4_ID` (`G-XXXX`), `VITE_CLARITY_ID`. Leave either empty to keep that tool fully absent (no script requests). |
 
 - Unknown URLs return `404.html` with HTTP 404. Admin client routes rewrite to `/admin`.
 - `*.pages.dev` preview hosts stay `noindex`; `https://aanmeegasudar.in` is indexable.
@@ -62,3 +63,20 @@ Other languages use a prefix: `/en/…`, `/hi/…`, `/te/…`, `/ml/…`, `/kn/�
   logged-in Cloudflare account or `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`).
 
 No custom domain is connected. No payment gateway is integrated.
+
+## Visitor analytics (optional, free)
+
+Google Analytics 4 and Microsoft Clarity load only when the matching build env var is set:
+
+- `VITE_GA4_ID` — GA4 measurement ID (`G-XXXX`)
+- `VITE_CLARITY_ID` — Microsoft Clarity project ID
+
+Scripts are injected asynchronously after first paint. Nothing is requested when an ID is unset. Tracking is skipped on `/admin`, when an admin session is present, on localhost, and for bots / `navigator.webdriver`. The existing Supabase `record_page_view` counter is unchanged.
+
+SPA route changes send one GA4 `page_view` with path, title and `site_language` (register `site_language` as an event-scoped custom dimension in GA4). Custom events (no names, phones, emails, birth details or payment amounts):
+
+`whatsapp_click`, `phone_click`, `email_click`, `cta_click`, `rasi_share`, `jathagam_form_start`, `jathagam_form_submit`, `birth_details_form_start`, `birth_details_form_submit`, `payment_start`, `payment_success`, `payment_failure`, `language_switch`, `blog_article_read`.
+
+Payment events fire when the page receives `window.dispatchEvent(new CustomEvent('as:analytics-payment', { detail: { status: 'start' | 'success' | 'failure', service_slug } }))`, or when code calls `trackPayment()`. Amounts are never sent.
+
+Clarity masks form fields. There is currently no Content-Security-Policy in `public/_headers`. If a CSP is added later, allow only: `https://www.googletagmanager.com`, `https://*.google-analytics.com`, `https://*.analytics.google.com`, `https://*.google.com`, `https://*.clarity.ms`, `https://c.bing.com`.

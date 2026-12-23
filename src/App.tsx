@@ -17,6 +17,7 @@ import NotFound from './pages/NotFound.tsx'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { PREFIXED_LANGS } from './i18n/languages.ts'
 import { localizePath, stripLangPrefix } from './i18n/paths.ts'
+import { AnalyticsTracker } from './components/AnalyticsTracker.tsx'
 
 const AdminApp = lazy(() => import('./admin/AdminApp.tsx'))
 
@@ -75,6 +76,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
+        <AnalyticsTracker />
       </I18nProvider>
     </BrowserRouter>
   )

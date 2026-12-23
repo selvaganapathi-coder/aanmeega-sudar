@@ -29,7 +29,7 @@ export default function Jathagam() {
       <PageHead kicker={`${t.navAi} · ${SITE.businessName}`} title={t.jathagamTitle} lead={t.interiorTrust} />
       <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
-          <form className="jathagam-form" onSubmit={send}>
+          <form className="jathagam-form" onSubmit={send} data-clarity-mask="true">
             <h2>{lang === 'ta' ? report.titleTa : report.titleEn}</h2>
             <p>{lang === 'ta' ? report.descTa : report.descEn}</p>
             <p><strong>₹{report.priceInr}</strong> · {SITE.brandEn} · {SITE.businessName} · {t.ownerLabel}: {SITE.ownerName}</p>
