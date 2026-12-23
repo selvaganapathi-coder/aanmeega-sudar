@@ -1,5 +1,5 @@
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, ErrorNote, Loading, PageHero } from '../components/Decor.tsx'
+import { ErrorNote, Loading, PageHead } from '../components/Decor.tsx'
 import { ConsultCard } from '../components/Cards.tsx'
 import { HowToBook } from '../components/HowToBook.tsx'
 import { InquiryForm } from '../components/InquiryForm.tsx'
@@ -15,10 +15,9 @@ export default function Consultation() {
   return (
     <>
       <Seo path={lp('/consultation')} title={t.consultPageTitle} description={`${t.consultPageLead} ${SITE.businessName}. WhatsApp ${SITE.phone}.`} />
-      <PageHero kicker={t.navConsult} title={t.consultPageTitle} lead={`${t.consultPageLead} WhatsApp: ${SITE.phone}.`} />
-      <section className="block" style={{ paddingTop: 12 }}>
+      <PageHead kicker={t.navConsult} title={t.consultPageTitle} lead={t.interiorTrust} />
+      <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
-          <DeepamDivider />
           {loading && <Loading />}
           {error && <ErrorNote message={error} />}
           <div className="card-grid">{data?.map((s, i) => <ConsultCard key={s.id} service={s} index={i} />)}</div>

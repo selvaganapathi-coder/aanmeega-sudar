@@ -1,4 +1,3 @@
-import { RasiChip } from './RasiIcon.tsx'
 import { rasiArt, type RasiInfo } from '../content/rasi.ts'
 import type { Period } from '../content/types.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
@@ -7,33 +6,31 @@ import { LLink } from './LLink.tsx'
 export const rasiPalanHref = (slug: string, period: Period) =>
   `/rasi-palan/${slug}${period === 'daily' ? '' : `?period=${period}`}`
 
-export function RasiCard({ rasi, period, excerpt, loading }: {
+export function RasiCard({ rasi, period, excerpt, loading, eager }: {
   rasi: RasiInfo
   period: Period
   excerpt?: string
   loading?: boolean
+  eager?: boolean
 }) {
-  const { t, rasi: rasiLabel } = useI18n()
+  const { t, rasi: rasiLabel, lang } = useI18n()
   const name = rasiLabel(rasi.slug)
-  const body = excerpt !== undefined || loading
+  const subtitle = excerpt !== undefined || loading
     ? (excerpt || (loading ? '…' : t.palanSoon))
-    : rasi.en
+    : (lang === 'en' ? rasi.en.replace(/^.*\((.*)\)$/, '$1') : rasi.en)
   return (
     <LLink className={`rasi-card c-${rasi.accent}`} to={rasiPalanHref(rasi.slug, period)}>
       <div className="rasi-card-media">
         <img
           src={rasiArt(rasi.slug, 640)}
-          alt={name}
-          width={640}
-          height={640}
-          loading="lazy"
+          alt=""
+          width={56}
+          height={56}
+          loading={eager ? 'eager' : 'lazy'}
         />
-        <span className="rasi-card-badge">
-          <RasiChip slug={rasi.slug} accent={rasi.accent} size={36} />
-        </span>
       </div>
       <h3>{name}</h3>
-      <p>{body}</p>
+      <p>{subtitle}</p>
     </LLink>
   )
 }

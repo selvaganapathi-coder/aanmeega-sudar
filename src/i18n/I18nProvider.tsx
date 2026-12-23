@@ -37,6 +37,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = LANG_INFO[lang].html
+    document.documentElement.setAttribute('data-lang', lang)
     applyLanguageFonts(lang)
     try { localStorage.setItem(LANG_STORAGE_KEY, lang) } catch { /* private mode */ }
   }, [lang])

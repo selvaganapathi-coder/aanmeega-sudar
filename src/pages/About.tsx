@@ -1,5 +1,5 @@
 import { Seo } from '../components/Seo.tsx'
-import { DeepamDivider, PageHero } from '../components/Decor.tsx'
+import { PageHead } from '../components/Decor.tsx'
 import { BilingualBlocks, LangJump } from '../components/Bilingual.tsx'
 import { BusinessDetails } from '../components/BusinessCard.tsx'
 import { LLink } from '../components/LLink.tsx'
@@ -12,10 +12,9 @@ export default function About() {
   return (
     <>
       <Seo path={lp('/about')} title={t.aboutTitle} description={t.aboutLead} />
-      <PageHero kicker={`${t.aboutTitle} · ${SITE.businessName}`} title={t.aboutTitle} lead={t.aboutLead} />
-      <section className="block" style={{ paddingTop: 12 }}>
+      <PageHead kicker={`${t.aboutTitle} · ${SITE.businessName}`} title={t.aboutTitle} lead={t.aboutLead} />
+      <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
-          <DeepamDivider />
           <div className="palan-panel policy-panel">
             {lang === 'ta' || lang === 'en' ? <LangJump /> : null}
             {lang === 'ta' || lang === 'en' ? (
