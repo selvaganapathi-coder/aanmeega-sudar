@@ -49,6 +49,22 @@ ok(!sitemap.includes(`${origin}/hi/blog/sample-article-temple`), 'sitemap omits 
 ok(sitemap.includes(`${origin}/blog/sample-article-pooja`), 'sitemap includes Tamil-only pooja article')
 ok(!sitemap.includes(`${origin}/en/blog/sample-article-pooja`), 'sitemap omits fallback English pooja URL')
 
+const fallbackArticle = join(dist, 'en/blog/sample-article-pooja.html')
+ok(existsSync(fallbackArticle), 'fallback English pooja URL is prerendered')
+if (existsSync(fallbackArticle)) {
+  const html = readFileSync(fallbackArticle, 'utf8')
+  ok(html.includes('noindex'), 'fallback English pooja URL is noindex')
+  ok(html.includes(`rel="canonical" href="${origin}/blog/sample-article-pooja"`), 'fallback English pooja canonical points to Tamil')
+  ok(!html.includes('Page not found'), 'fallback English pooja title is the article, not 404')
+  ok(html.includes('lang="ta-IN"') || html.includes('lang="ta"'), 'fallback English pooja html lang is Tamil')
+}
+ok(existsSync(join(dist, 'hi/blog/sample-article-temple.html')), 'missing Hindi temple URL is prerendered as fallback')
+if (existsSync(join(dist, 'hi/blog/sample-article-temple.html'))) {
+  const html = readFileSync(join(dist, 'hi/blog/sample-article-temple.html'), 'utf8')
+  ok(html.includes('noindex'), 'Hindi temple fallback is noindex')
+  ok(html.includes(`rel="canonical" href="${origin}/blog/sample-article-temple"`), 'Hindi temple fallback canonical points to Tamil')
+}
+
 const enArticle = join(dist, 'en/blog/sample-article-temple.html')
 ok(existsSync(enArticle), 'English temple article is prerendered')
 if (existsSync(enArticle)) {
@@ -59,8 +75,6 @@ if (existsSync(enArticle)) {
   ok(html.includes('lang="en-IN"') || html.includes('lang="en"'), 'English article sets html lang')
   ok(html.includes('"inLanguage":"en-IN"') || html.includes('"inLanguage":"en"'), 'English article JSON-LD uses English inLanguage')
 }
-ok(!existsSync(join(dist, 'en/blog/sample-article-pooja.html')), 'fallback English pooja URL is not prerendered')
-ok(!existsSync(join(dist, 'hi/blog/sample-article-temple.html')), 'missing Hindi temple URL is not prerendered')
 
 ok(existsSync(join(dist, '404.html')), '404.html exists')
 const admin = readFileSync(join(dist, 'admin.html'), 'utf8')

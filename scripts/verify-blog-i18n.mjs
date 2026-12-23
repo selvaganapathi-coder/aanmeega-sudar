@@ -2,7 +2,7 @@
 import { sampleBlogPosts } from '../src/content/sampleData.ts'
 import { isLangPublic, resolveBlogPost } from '../src/content/blogI18n.ts'
 import { articleHreflangLinks, articleSeoDecision, articleSitemapLangs } from '../src/seo/blogSeo.ts'
-import { localizedPostRoutes, samplePosts } from '../src/seo/routes.ts'
+import { localizedFallbackRoutes, localizedPostRoutes, samplePosts } from '../src/seo/routes.ts'
 import { hreflangLinks } from '../src/seo/pages.ts'
 import { blogAuthor, blogCategory, blogDate, blogReadTime, displayLangForPost } from '../src/i18n/blogDisplay.ts'
 
@@ -53,6 +53,12 @@ const paths = routes.map((r) => r.path)
 ok(paths.includes('/blog/sample-article-temple') && paths.includes('/en/blog/sample-article-temple'), 'sitemap routes include Tamil and English temple URLs')
 ok(!paths.includes('/hi/blog/sample-article-temple'), 'sitemap routes omit missing Hindi temple URL')
 ok(paths.includes('/blog/sample-article-pooja') && !paths.includes('/en/blog/sample-article-pooja'), 'sitemap routes omit fallback English pooja URL')
+const fallbacks = localizedFallbackRoutes(samplePosts())
+const fallbackPaths = fallbacks.map((r) => r.path)
+ok(fallbackPaths.includes('/en/blog/sample-article-pooja'), 'fallback prerender list includes English pooja URL')
+ok(fallbackPaths.includes('/hi/blog/sample-article-temple'), 'fallback prerender list includes Hindi temple URL')
+ok(!fallbackPaths.includes('/en/blog/sample-article-temple'), 'fallback prerender list skips existing English temple URL')
+ok(fallbacks.every((r) => r.noindex && r.canonicalPath?.startsWith('/blog/')), 'fallback routes are noindex with Tamil canonical')
 ok(articleSitemapLangs(['ta', 'en']).join(',') === 'ta,en', 'sitemap langs keep published versions only')
 ok(routes.filter((r) => r.path === '/en/blog/sample-article-temple')[0]?.contentLang === 'en', 'English prerender route uses English inLanguage')
 ok(routes.every((r) => r.hreflangLangs?.includes('ta')), 'every article route keeps Tamil in hreflang')

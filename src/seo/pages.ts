@@ -23,6 +23,10 @@ export interface PageSeo {
   hreflangLangs?: Lang[]
   /** Override html lang / JSON-LD inLanguage when the body is in another language. */
   contentLang?: Lang
+  /** Fallback language URLs stay reachable but must not be indexed. */
+  noindex?: boolean
+  /** Canonical path when it differs from `path` (Tamil URL on a fallback page). */
+  canonicalPath?: string
 }
 
 const brandLine = (lang: Lang) => `${BRAND[lang]} · ${SITE.brandEn} · ${SITE.businessName}`

@@ -47,10 +47,12 @@ for (const path of routes) {
   let html = await page.content()
   html = html.replace(/<script type="module" src="\/src\/main.tsx"><\/script>/, '')
   html = html.replaceAll('http://127.0.0.1:4179', '').replaceAll('http://localhost:4179', '')
-  const noindex = process.env.VITE_NOINDEX === '1'
-  html = html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/, noindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow">')
+  const previewNoindex = process.env.VITE_NOINDEX === '1'
+  const pageNoindex = /<meta name="robots" content="[^"]*noindex/i.test(html)
+  html = html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/, previewNoindex || pageNoindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow">')
+  const liveLang = await page.evaluate(() => document.documentElement.lang)
   const langMatch = path.match(/^\/(en|hi|te|ml|kn|mr|bn|gu)(?:\/|$)/)
-  const htmlLang = langMatch ? `${langMatch[1]}-IN` : 'ta-IN'
+  const htmlLang = liveLang || (langMatch ? `${langMatch[1]}-IN` : 'ta-IN')
   html = html.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`)
   const file = path === '/' ? join(dist, 'index.html') : join(dist, `${path.slice(1)}.html`)
   mkdirSync(dirname(file), { recursive: true })

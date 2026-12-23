@@ -1,5 +1,5 @@
 /* Small service worker: network-first for pages, cache-first for static assets. No API caching. */
-const VERSION = 'as-v1'
+const VERSION = 'as-v2'
 const STATIC = `${VERSION}-static`
 const PAGES = `${VERSION}-pages`
 const PRECACHE = ['/', '/manifest.webmanifest', '/brand/header-lockup-cream.webp', '/brand/hero-art.webp']

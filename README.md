@@ -53,6 +53,8 @@ Other languages use a prefix: `/en/…`, `/hi/…`, `/te/…`, `/ml/…`, `/kn/�
 | Env vars (optional analytics) | `VITE_GA4_ID` (`G-XXXX`), `VITE_CLARITY_ID`. Leave either empty to keep that tool fully absent (no script requests). |
 
 - Unknown URLs return `404.html` with HTTP 404. Admin client routes rewrite to `/admin`.
+- Missing language article URLs such as `/en/blog/<tamil-only-slug>` are prerendered as 200 fallbacks: Tamil article, `noindex`, canonical to the Tamil URL. They stay out of `sitemap.xml`.
+- HTML is served with `Cache-Control: public, max-age=0, s-maxage=60, must-revalidate` so a new deploy does not keep a week-old article page at the edge.
 - `*.pages.dev` preview hosts stay `noindex`; `https://aanmeegasudar.in` is indexable.
 - Headers: `public/_headers` (cache rules; preview builds add `X-Robots-Tag: noindex`).
 - **Production mode is live since 16 Dec 2026** (approved by the Chairman): public pages are indexable, `robots.txt` allows
