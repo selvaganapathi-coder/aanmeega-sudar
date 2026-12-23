@@ -43,6 +43,8 @@ lazy-loaded, so the sample build doesn't ship it. No secrets are committed; see 
 | `consultations` | `published = true` | `order by sort_order` | Consultation cards |
 | `rasi_catalog` | all | not read (the 12 rasis are static in `src/content/rasi.ts`, same keys) | — |
 | `site_settings` | single row | not read in v1 (business details come from `src/config/site.ts`) | — |
+| `page_view_daily` | admin only | admin `rpc('page_view_stats')` | Page views |
+| `page_view_page_visitor` / `page_view_site_visitor` | none (RPC only) | written by `rpc('record_page_view', { p_path, p_lang, p_visitor_id })` | Page views |
 
 ### Column mapping
 

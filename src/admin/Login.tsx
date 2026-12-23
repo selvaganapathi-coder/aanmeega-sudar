@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAdminAuth } from './AdminApp.tsx'
 import { CONTENT_MODE } from '../content/index.ts'
 import { SITE } from '../config/site.ts'
+import { markAdminDevice } from '../lib/pageViews.ts'
 
 export default function Login() {
   const { session, signIn } = useAdminAuth()
@@ -22,7 +23,10 @@ export default function Login() {
     try {
       const s = await signIn(email, password)
       if (!s.isAdmin) setErr('இந்தக் கணக்கு நிர்வாகி அல்ல. / This account is not an admin.')
-      else nav(from, { replace: true })
+      else {
+        markAdminDevice()
+        nav(from, { replace: true })
+      }
     } catch (ex) {
       setErr(ex instanceof Error ? ex.message : String(ex))
     } finally {
