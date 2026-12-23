@@ -44,7 +44,7 @@ export function InquiryForm() {
     )
 
   return (
-    <form className="inquiry-card" onSubmit={submit} aria-labelledby="inq-title" data-testid="inquiry-form">
+    <form className="inquiry-card" onSubmit={submit} aria-labelledby="inq-title" data-testid="inquiry-form" data-clarity-mask="true">
       <h2 id="inq-title">முன்பதிவு கோரிக்கை · Booking inquiry</h2>
       <p className="muted">விவரங்களை அனுப்புங்கள் — நாங்கள் தொடர்புகொள்வோம். பணம் இங்கே வசூலிக்கப்படாது. / Send your details and we will contact you. No payment is taken here.</p>
       <div className="inq-grid">

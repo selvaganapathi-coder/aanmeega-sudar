@@ -25,7 +25,7 @@ export const SITE = {
   /** Public origin, used for canonical URLs, OG tags and sitemap. Overridden by VITE_SITE_URL. */
   siteUrl: 'https://aanmeegasudar.in',
   /** Policy "last updated" date (ISO). */
-  policiesUpdated: '2026-12-06',
+  policiesUpdated: '2026-12-23',
   gstRegistered: false,
 } as const
 

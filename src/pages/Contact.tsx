@@ -42,7 +42,7 @@ export default function Contact() {
               </div>
               <BusinessDetails />
             </div>
-            <form className="palan-panel contact-form" onSubmit={send('whatsapp')} noValidate>
+            <form className="palan-panel contact-form" onSubmit={send('whatsapp')} noValidate data-clarity-mask="true">
               <h2>{t.sendMessage}</h2>
               <label>{t.name} *<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
               <label>{t.phone}<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" /></label>
