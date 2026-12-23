@@ -60,6 +60,8 @@ declare
   pan_draft int;
   posts_pub int;
   posts_draft int;
+  trans_pub int;
+  trans_draft int;
   videos_pub int;
   videos_draft int;
   consult_pub int;
@@ -73,6 +75,12 @@ begin
   select count(*) into pan_draft from public.panchangam where not published;
   select count(*) into posts_pub from public.posts where published_at is not null and published_at <= now();
   select count(*) into posts_draft from public.posts where published_at is null;
+  select count(*) into trans_pub from public.post_translations t
+    join public.posts p on p.id = t.post_id
+    where t.published and p.published_at is not null and p.published_at <= now();
+  select count(*) into trans_draft from public.post_translations t
+    join public.posts p on p.id = t.post_id
+    where not t.published or p.published_at is null;
   select count(*) into videos_pub from public.videos where published;
   select count(*) into videos_draft from public.videos where not published;
   select count(*) into consult_pub from public.consultations where published;
@@ -97,6 +105,12 @@ begin
   end if;
   if posts_draft <> 0 then
     raise exception 'anon must not see draft posts, got %', posts_draft;
+  end if;
+  if trans_pub < 3 then
+    raise exception 'anon should see published Tamil translations, got %', trans_pub;
+  end if;
+  if trans_draft <> 0 then
+    raise exception 'anon must not see draft translations, got %', trans_draft;
   end if;
   if videos_pub < 3 then
     raise exception 'anon should see published videos, got %', videos_pub;

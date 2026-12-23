@@ -3,16 +3,25 @@
  * Pure module: no JSX, no import.meta.env.
  */
 import { sampleBlogPosts } from '../content/sampleData.ts'
+import { publicLangs } from '../content/blogI18n.ts'
 import { allLocalizedPages, seoFor, type PageSeo } from './pages.ts'
-import { LANGS } from '../i18n/languages.ts'
+import { type Lang } from '../i18n/languages.ts'
+import { articleSitemapLangs } from './blogSeo.ts'
 
 export type { PageSeo }
+
+export interface PostLangMeta {
+  title: string
+  excerpt: string
+}
 
 export interface PostMeta {
   slug: string
   title: string
   excerpt: string
   image: string
+  langs: Lang[]
+  byLang?: Partial<Record<Lang, PostLangMeta>>
 }
 
 export function staticRoutes(): PageSeo[] {
@@ -20,14 +29,28 @@ export function staticRoutes(): PageSeo[] {
 }
 
 export function samplePosts(): PostMeta[] {
-  return sampleBlogPosts().map((p) => ({ slug: p.slug, title: p.title, excerpt: p.seoDescription || p.excerpt, image: p.coverUrl }))
+  return sampleBlogPosts().map((p) => {
+    const langs = publicLangs(p)
+    const byLang: PostMeta['byLang'] = {}
+    for (const lang of langs) {
+      const t = p.translations[lang]
+      if (!t) continue
+      byLang[lang] = { title: t.seoTitle || t.title, excerpt: t.seoDescription || t.excerpt }
+    }
+    return { slug: p.slug, title: p.title, excerpt: p.seoDescription || p.excerpt, image: p.coverUrl, langs, byLang }
+  })
 }
 
 export function localizedPostRoutes(posts: PostMeta[]): PageSeo[] {
   const out: PageSeo[] = []
-  for (const lang of LANGS) {
-    for (const p of posts) {
-      out.push(seoFor(lang, `/blog/${p.slug}`, { title: `${p.title} · Aanmeega Sudar`, description: p.excerpt, h1: p.title, image: p.image, type: 'article' }))
+  for (const p of posts) {
+    const langs = articleSitemapLangs(p.langs?.length ? p.langs : ['ta'])
+    for (const lang of langs) {
+      const loc = p.byLang?.[lang]
+      const title = loc?.title || p.title
+      const excerpt = loc?.excerpt || p.excerpt
+      const seo = seoFor(lang, `/blog/${p.slug}`, { title: `${title} · Aanmeega Sudar`, description: excerpt, h1: title, image: p.image, type: 'article' })
+      out.push({ ...seo, hreflangLangs: langs, contentLang: lang })
     }
   }
   return out

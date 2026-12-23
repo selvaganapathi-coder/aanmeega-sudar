@@ -19,6 +19,10 @@ export interface PageSeo {
   priority: number
   changefreq: 'daily' | 'weekly' | 'monthly' | 'yearly'
   h1: string
+  /** When set, hreflang lists only these languages (blog articles). */
+  hreflangLangs?: Lang[]
+  /** Override html lang / JSON-LD inLanguage when the body is in another language. */
+  contentLang?: Lang
 }
 
 const brandLine = (lang: Lang) => `${BRAND[lang]} · ${SITE.brandEn} · ${SITE.businessName}`
@@ -176,8 +180,9 @@ export function allLocalizedPages(): PageSeo[] {
   return out
 }
 
-export function hreflangLinks(barePath: string, origin: string): { hreflang: string; href: string }[] {
-  const links = LANGS.map((lang) => ({ hreflang: LANG_INFO[lang].html, href: origin + localizePath(lang, barePath) }))
+export function hreflangLinks(barePath: string, origin: string, langs: readonly Lang[] = LANGS): { hreflang: string; href: string }[] {
+  const list = langs.length ? langs : LANGS
+  const links = list.map((lang) => ({ hreflang: LANG_INFO[lang].html, href: origin + localizePath(lang, barePath) }))
   links.push({ hreflang: 'x-default', href: origin + localizePath('ta', barePath) })
   return links
 }

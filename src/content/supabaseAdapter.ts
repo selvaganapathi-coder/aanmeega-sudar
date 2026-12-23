@@ -1,8 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { ContentRepo } from './repo.ts'
-import type { ConsultationInquiry, SiteSettings, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
+import type { ConsultationInquiry, SiteSettings, BlogPost, BlogTranslation, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
 import { addDays, todayIST } from '../lib/dates.ts'
 import { SITE } from '../config/site.ts'
+import { DEFAULT_LANG, isLang, LANGS, type Lang } from '../i18n/languages.ts'
+import { ensurePostTranslations, isLangPublic, resolveBlogPost, translationFilled, withTamilDisplay } from './blogI18n.ts'
 
 /**
  * Supabase adapter, built against Backend's contract (docs/CONTENT_CONTRACT.md, from
@@ -54,22 +56,62 @@ export function createSupabaseRepo(url: string, anonKey: string): ContentRepo {
     ...(p.id ? { id: p.id } : {}), date: p.date, thithi: nul(p.tithi), nakshatram: nul(p.nakshatram), yogam: nul(p.yogam),
     rahu_kalam: nul(p.rahuKalam), yamagandam: nul(p.yamagandam), nalla_neram: nul(p.nallaNeram), notes: nul(p.notes), published: p.published,
   })
-  const toPost = (r: Row): BlogPost => {
-    const body = s(r.body)
+  const toTranslation = (r: Row): BlogTranslation | null => {
+    const lang = s(r.lang)
+    if (!isLang(lang)) return null
     return {
-      id: s(r.id), slug: s(r.slug), title: s(r.title_ta), excerpt: s(r.excerpt), bodyHtml: body, coverUrl: publicUrl(s(r.cover_image)),
-      coverAlt: s(r.title_ta), category: s(r.category), author: SITE.businessNameTa, publishedAt: s(r.published_at ?? r.created_at),
-      readMinutes: readMinutes(body), status: r.published_at ? 'published' : 'draft', seoTitle: so(r.seo_title),
-      seoDescription: so(r.seo_description), ogImage: r.og_image ? publicUrl(s(r.og_image)) : undefined, tags: (r.tags as string[] | null) ?? [],
-      isSample: looksSample(r.title_ta),
+      lang, title: s(r.title), excerpt: s(r.excerpt), bodyHtml: s(r.body), coverAlt: s(r.cover_alt) || s(r.title),
+      seoTitle: so(r.seo_title), seoDescription: so(r.seo_description), published: !!r.published,
     }
   }
-  const fromPost = (p: BlogPost): Row => ({
-    ...(p.id ? { id: p.id } : {}), title_ta: p.title, slug: p.slug, excerpt: nul(p.excerpt), body: p.bodyHtml,
-    cover_image: nul(p.coverUrl), category: nul(p.category), tags: p.tags ?? [],
-    published_at: p.status === 'published' ? new Date(p.publishedAt).toISOString() : null,
-    seo_title: nul(p.seoTitle), seo_description: nul(p.seoDescription), og_image: nul(p.ogImage),
+  const translationsFromRow = (r: Row): BlogPost['translations'] => {
+    const nested = r.post_translations
+    const out: BlogPost['translations'] = {}
+    if (Array.isArray(nested)) {
+      for (const item of nested) {
+        const t = toTranslation(item as Row)
+        if (t) out[t.lang] = t
+      }
+    }
+    if (!out.ta) {
+      out.ta = {
+        lang: 'ta', title: s(r.title_ta), excerpt: s(r.excerpt), bodyHtml: s(r.body), coverAlt: s(r.title_ta),
+        seoTitle: so(r.seo_title), seoDescription: so(r.seo_description), published: !!r.published_at,
+      }
+    }
+    return out
+  }
+  const toPost = (r: Row): BlogPost => {
+    const translations = translationsFromRow(r)
+    const tamil = translations.ta
+    const body = tamil?.bodyHtml || s(r.body)
+    return withTamilDisplay({
+      id: s(r.id), slug: s(r.slug), title: tamil?.title || s(r.title_ta), excerpt: tamil?.excerpt || s(r.excerpt), bodyHtml: body,
+      coverUrl: publicUrl(s(r.cover_image)), coverAlt: tamil?.coverAlt || s(r.title_ta), category: s(r.category), author: SITE.businessNameTa,
+      publishedAt: s(r.published_at ?? r.created_at), readMinutes: readMinutes(body), status: r.published_at ? 'published' : 'draft',
+      seoTitle: tamil?.seoTitle ?? so(r.seo_title), seoDescription: tamil?.seoDescription ?? so(r.seo_description),
+      ogImage: r.og_image ? publicUrl(s(r.og_image)) : undefined, tags: (r.tags as string[] | null) ?? [],
+      isSample: looksSample(tamil?.title || r.title_ta), translations, contentLang: 'ta', fallback: false, availableLangs: [],
+    })
+  }
+  const fromPost = (p: BlogPost): Row => {
+    const tamil = p.translations.ta
+    return {
+      ...(p.id ? { id: p.id } : {}), title_ta: tamil?.title || p.title, slug: p.slug, excerpt: nul(tamil?.excerpt || p.excerpt), body: tamil?.bodyHtml || p.bodyHtml,
+      cover_image: nul(p.coverUrl), category: nul(p.category), tags: p.tags ?? [],
+      published_at: p.status === 'published' ? new Date(p.publishedAt).toISOString() : null,
+      seo_title: nul(tamil?.seoTitle || p.seoTitle), seo_description: nul(tamil?.seoDescription || p.seoDescription), og_image: nul(p.ogImage),
+    }
+  }
+  const fromTranslation = (postId: string, t: BlogTranslation, postPublished: boolean): Row => ({
+    post_id: postId, lang: t.lang, title: t.title.trim(), excerpt: nul(t.excerpt), body: t.bodyHtml,
+    seo_title: nul(t.seoTitle), seo_description: nul(t.seoDescription), cover_alt: nul(t.coverAlt),
+    published: t.lang === 'ta' ? postPublished : t.published,
   })
+  const missingTranslations = (error: { message: string } | null) =>
+    !!error && /post_translations|schema cache|does not exist/i.test(error.message)
+  const POST_SELECT = '*, post_translations(*)'
+  const POST_SELECT_LEGACY = '*'
   const toVideo = (r: Row): Video => ({
     id: s(r.id), youtubeId: youtubeIdFromUrl(s(r.youtube_url)), title: s(r.title), publishedAt: s(r.created_at),
     sortOrder: Number(r.sort_order ?? 0), published: !!r.published, isSample: looksSample(r.title),
@@ -109,13 +151,23 @@ export function createSupabaseRepo(url: string, anonKey: string): ContentRepo {
       return r ? toPan(r) : null
     },
     async listBlogPosts(opts) {
-      let q = sb.from('posts').select('*').not('published_at', 'is', null).lte('published_at', new Date().toISOString()).order('published_at', { ascending: false })
-      if (opts?.limit) q = q.limit(opts.limit)
-      return rows(await q).map(toPost)
+      const lang: Lang = opts?.lang ?? DEFAULT_LANG
+      const run = (select: string) => {
+        let q = sb.from('posts').select(select).not('published_at', 'is', null).lte('published_at', new Date().toISOString()).order('published_at', { ascending: false })
+        if (opts?.limit && lang === DEFAULT_LANG) q = q.limit(opts.limit)
+        return q
+      }
+      let res = await run(POST_SELECT)
+      if (missingTranslations(res.error)) res = await run(POST_SELECT_LEGACY)
+      const list = rows(res).map(toPost).filter((p) => isLangPublic(p, lang)).map((p) => resolveBlogPost(p, lang))
+      return opts?.limit ? list.slice(0, opts.limit) : list
     },
-    async getBlogPost(slug) {
-      const r = one(await sb.from('posts').select('*').eq('slug', slug).not('published_at', 'is', null).lte('published_at', new Date().toISOString()).limit(1))
-      return r ? toPost(r) : null
+    async getBlogPost(slug, lang = DEFAULT_LANG) {
+      const run = (select: string) => sb.from('posts').select(select).eq('slug', slug).not('published_at', 'is', null).lte('published_at', new Date().toISOString()).limit(1)
+      let res = await run(POST_SELECT)
+      if (missingTranslations(res.error)) res = await run(POST_SELECT_LEGACY)
+      const r = one(res)
+      return r ? resolveBlogPost(toPost(r), lang) : null
     },
     async listVideos(opts) {
       let q = sb.from('videos').select('*').eq('published', true).order('sort_order').order('created_at', { ascending: false })
@@ -177,17 +229,39 @@ export function createSupabaseRepo(url: string, anonKey: string): ContentRepo {
       check(await sb.from('panchangam').delete().eq('id', id))
     },
     async listAllBlogPosts() {
-      return rows(await sb.from('posts').select('*').order('published_at', { ascending: false, nullsFirst: true })).map(toPost)
+      let res = await sb.from('posts').select(POST_SELECT).order('published_at', { ascending: false, nullsFirst: true })
+      if (missingTranslations(res.error)) res = await sb.from('posts').select(POST_SELECT_LEGACY).order('published_at', { ascending: false, nullsFirst: true })
+      return rows(res).map(toPost)
     },
     async getBlogPostById(id) {
-      const r = one(await sb.from('posts').select('*').eq('id', id).limit(1))
+      let res = await sb.from('posts').select(POST_SELECT).eq('id', id).limit(1)
+      if (missingTranslations(res.error)) res = await sb.from('posts').select(POST_SELECT_LEGACY).eq('id', id).limit(1)
+      const r = one(res)
       return r ? toPost(r) : null
     },
     async saveBlogPost(p) {
       // Store bucket paths (not full URLs) when the cover is in our images bucket.
       const marker = '/storage/v1/object/public/images/'
       const cover = p.coverUrl.includes(marker) ? p.coverUrl.split(marker)[1] : p.coverUrl
-      return toPost(one(await sb.from('posts').upsert(fromPost({ ...p, coverUrl: cover })).select()))
+      const ready = withTamilDisplay(ensurePostTranslations({ ...p, coverUrl: cover }))
+      const savedRow = one(await sb.from('posts').upsert(fromPost(ready)).select())
+      const postId = s(savedRow.id)
+      const postPublished = ready.status === 'published'
+      const filled = LANGS.map((lang) => ready.translations[lang]).filter((t): t is BlogTranslation => !!t && translationFilled(t))
+      const upsert = await sb.from('post_translations').upsert(filled.map((t) => fromTranslation(postId, t, postPublished)), { onConflict: 'post_id,lang' })
+      if (upsert.error && !missingTranslations(upsert.error)) throw new Error(upsert.error.message)
+      if (!upsert.error) {
+        const keep = new Set(filled.map((t) => t.lang))
+        const existing = rows(await sb.from('post_translations').select('lang').eq('post_id', postId))
+        for (const row of existing) {
+          const lang = s(row.lang)
+          if (lang !== 'ta' && isLang(lang) && !keep.has(lang)) {
+            check(await sb.from('post_translations').delete().eq('post_id', postId).eq('lang', lang))
+          }
+        }
+      }
+      const reload = await sb.from('posts').select(POST_SELECT).eq('id', postId).limit(1)
+      return toPost(missingTranslations(reload.error) ? savedRow : (one(reload) ?? savedRow))
     },
     async deleteBlogPost(id) {
       check(await sb.from('posts').delete().eq('id', id))

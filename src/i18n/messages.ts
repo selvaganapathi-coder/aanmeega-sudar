@@ -92,6 +92,7 @@ export interface Messages {
   shareIgHint: string
   blogsLead: string
   blogsSoon: string
+  articleTamilOnly: string
   videosSoon: string
   consultPageTitle: string
   consultPageLead: string
@@ -190,7 +191,7 @@ const ta: Pack = {
   readMore: 'மேலும் படிக்க', rasiPalanTitle: 'ராசி பலன்', rasiPalanLead: 'மேஷம் முதல் மீனம் வரை — ஒரு ராசியைத் தேர்ந்தெடுக்கவும். தினசரி, வார, மாத பலன்களை இங்கே படிக்கலாம்.',
   chooseRasi: 'ராசி தேர்வு', palanSoon: 'இந்தக் காலத்திற்கான பலன் விரைவில் பதிவேற்றப்படும்.', luckyNumber: 'அதிர்ஷ்ட எண்', luckyColour: 'அதிர்ஷ்ட நிறம்', luckyDirection: 'அதிர்ஷ்ட திசை', copyLink: 'இணைப்பை நகலெடு', copied: 'நகலெடுக்கப்பட்டது',
   prevRasi: 'முந்தைய ராசி', nextRasi: 'அடுத்த ராசி', otherPeriods: 'மற்ற கால பலன்கள்', shareImageCard: 'பட அட்டையுடன் பகிர்க', shareWhatsApp: 'வாட்ஸ்அப்', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'பகிர முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', shareIgHint: 'படம் பதிவிறக்கப்பட்டது — Instagram-இல் பதிவிடவும்.',
-  blogsLead: 'ஆன்மீகம், கோயில், பூஜை, நவக்கிரகம் மற்றும் பரிகாரம் பற்றிய கட்டுரைகள்.', blogsSoon: 'கட்டுரைகள் விரைவில்.', videosSoon: 'வீடியோக்கள் விரைவில்.',
+  blogsLead: 'ஆன்மீகம், கோயில், பூஜை, நவக்கிரகம் மற்றும் பரிகாரம் பற்றிய கட்டுரைகள்.', blogsSoon: 'கட்டுரைகள் விரைவில்.', articleTamilOnly: 'இந்தக் கட்டுரை இப்போது தமிழில் மட்டும் உள்ளது.', videosSoon: 'வீடியோக்கள் விரைவில்.',
   consultPageTitle: 'ஜோதிட ஆலோசனை', consultPageLead: 'அனைத்துச் சேவைகளும் ஆன்லைனில்.', priceTitle: 'சேவைகள் & கட்டணம்', priceLead: 'அனைத்துச் சேவைகளும் ஆன்லைனில்; விலை இந்திய ரூபாயில்.',
   aboutTitle: 'எங்களைப் பற்றி', contactTitle: 'தொடர்பு கொள்ள', contactLead: 'வாட்ஸ்அப், மின்னஞ்சல் அல்லது படிவம் மூலம் தொடர்பு கொள்ளுங்கள்.',
   sendMessage: 'செய்தி அனுப்புக', name: 'பெயர்', phone: 'தொலைபேசி', message: 'செய்தி', sendWa: 'வாட்ஸ்அப்பில் அனுப்பு', sendEmail: 'மின்னஞ்சலில் அனுப்பு', formNote: 'இந்தப் படிவம் உங்கள் வாட்ஸ்அப் அல்லது மின்னஞ்சல் செயலியைத் திறக்கும்.',
@@ -226,7 +227,7 @@ const en: Pack = {
   readMore: 'Read more', rasiPalanTitle: 'Horoscope / Rashifal', rasiPalanLead: 'From Aries to Pisces — choose a sign. Read daily, weekly and monthly forecasts here.',
   chooseRasi: 'Choose a sign', palanSoon: 'The forecast for this period will be published shortly.', luckyNumber: 'Lucky number', luckyColour: 'Lucky colour', luckyDirection: 'Lucky direction', copyLink: 'Copy link', copied: 'Copied',
   prevRasi: 'Previous sign', nextRasi: 'Next sign', otherPeriods: 'Other periods', shareImageCard: 'Share image card', shareWhatsApp: 'WhatsApp', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'Could not share, please try again.', shareIgHint: 'Image downloaded — post it on Instagram.',
-  blogsLead: 'Articles on spirituality, temples, puja, navagraha and remedies.', blogsSoon: 'Articles coming soon.', videosSoon: 'Videos coming soon.',
+  blogsLead: 'Articles on spirituality, temples, puja, navagraha and remedies.', blogsSoon: 'Articles coming soon.', articleTamilOnly: 'This article is currently available in Tamil.', videosSoon: 'Videos coming soon.',
   consultPageTitle: 'Astrology consultation', consultPageLead: 'All consultations are online.', priceTitle: 'Services & Pricing', priceLead: 'All services are online; prices are in Indian Rupees (INR).',
   aboutTitle: 'About us', contactTitle: 'Contact us', contactLead: 'Reach us on WhatsApp, by email, or with the form below.',
   sendMessage: 'Send a message', name: 'Name', phone: 'Phone', message: 'Message', sendWa: 'Send on WhatsApp', sendEmail: 'Send by email', formNote: 'This form opens your WhatsApp or email app; the website does not store anything.',
@@ -262,7 +263,7 @@ const hi: Pack = {
   readMore: 'और पढ़ें', rasiPalanTitle: 'राशिफल', rasiPalanLead: 'मेष से मीन तक — एक राशि चुनें। दैनिक, साप्ताहिक और मासिक फल यहाँ पढ़ें।',
   chooseRasi: 'राशि चुनें', palanSoon: 'इस अवधि का फल शीघ्र प्रकाशित होगा।', luckyNumber: 'शुभ अंक', luckyColour: 'शुभ रंग', luckyDirection: 'शुभ दिशा', copyLink: 'लिंक कॉपी करें', copied: 'कॉपी हो गया',
   prevRasi: 'पिछली राशि', nextRasi: 'अगली राशि', otherPeriods: 'अन्य अवधियाँ', shareImageCard: 'चित्र कार्ड साझा करें', shareWhatsApp: 'व्हाट्सऐप', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'साझा नहीं हो सका। फिर कोशिश करें।', shareIgHint: 'चित्र डाउनलोड हो गया — Instagram पर पोस्ट करें।',
-  blogsLead: 'आध्यात्म, मंदिर, पूजा, नवग्रह और उपाय पर लेख।', blogsSoon: 'लेख शीघ्र आएँगे।', videosSoon: 'वीडियो शीघ्र आएँगे।',
+  blogsLead: 'आध्यात्म, मंदिर, पूजा, नवग्रह और उपाय पर लेख।', blogsSoon: 'लेख शीघ्र आएँगे।', articleTamilOnly: 'यह लेख अभी तमिल में उपलब्ध है।', videosSoon: 'वीडियो शीघ्र आएँगे।',
   consultPageTitle: 'ज्योतिष परामर्श', consultPageLead: 'सभी परामर्श ऑनलाइन हैं।', priceTitle: 'सेवाएँ और शुल्क', priceLead: 'सभी सेवाएँ ऑनलाइन हैं; शुल्क भारतीय रुपये में हैं।',
   aboutTitle: 'हमारे बारे में', contactTitle: 'संपर्क करें', contactLead: 'व्हाट्सऐप, ईमेल या नीचे दिए फ़ॉर्म से संपर्क करें।',
   sendMessage: 'संदेश भेजें', name: 'नाम', phone: 'फ़ोन', message: 'संदेश', sendWa: 'व्हाट्सऐप पर भेजें', sendEmail: 'ईमेल से भेजें', formNote: 'यह फ़ॉर्म आपका व्हाट्सऐप या ईमेल ऐप खोलता है।',
@@ -298,7 +299,7 @@ const te: Pack = {
   readMore: 'ఇంకా చదవండి', rasiPalanTitle: 'రాశి ఫలాలు', rasiPalanLead: 'మేషం నుంచి మీనం వరకు — ఒక రాశిని ఎంచుకోండి. రోజువారీ, వార, నెల ఫలాలు ఇక్కడ చదవండి.',
   chooseRasi: 'రాశి ఎంపిక', palanSoon: 'ఈ కాలానికి ఫలం త్వరలో ప్రచురితమవుతుంది.', luckyNumber: 'అదృష్ట సంఖ్య', luckyColour: 'అదృష్ట రంగు', luckyDirection: 'అదృష్ట దిశ', copyLink: 'లింక్ కాపీ చేయండి', copied: 'కాపీ అయింది',
   prevRasi: 'మునుపటి రాశి', nextRasi: 'తదుపరి రాశి', otherPeriods: 'ఇతర కాలాలు', shareImageCard: 'చిత్ర కార్డుతో పంచుకోండి', shareWhatsApp: 'వాట్సాప్', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'పంచుకోలేకపోయాం. మళ్లీ ప్రయత్నించండి.', shareIgHint: 'చిత్రం డౌన్‌లోడ్ అయింది — Instagramలో పోస్ట్ చేయండి.',
-  blogsLead: 'ఆధ్యాత్మికత, ఆలయం, పూజ, నవగ్రహం మరియు పరిహారాలపై వ్యాసాలు.', blogsSoon: 'వ్యాసాలు త్వరలో.', videosSoon: 'వీడియోలు త్వరలో.',
+  blogsLead: 'ఆధ్యాత్మికత, ఆలయం, పూజ, నవగ్రహం మరియు పరిహారాలపై వ్యాసాలు.', blogsSoon: 'వ్యాసాలు త్వరలో.', articleTamilOnly: 'ఈ వ్యాసం ప్రస్తుతం తమిళంలో మాత్రమే అందుబాటులో ఉంది.', videosSoon: 'వీడియోలు త్వరలో.',
   consultPageTitle: 'జ్యోతిష సంప్రదింపు', consultPageLead: 'అన్ని సంప్రదింపులు ఆన్‌లైన్‌లో.', priceTitle: 'సేవలు & ధరలు', priceLead: 'అన్ని సేవలు ఆన్‌లైన్‌లో; ధరలు భారతీయ రూపాయల్లో.',
   aboutTitle: 'మా గురించి', contactTitle: 'సంప్రదించండి', contactLead: 'వాట్సాప్, ఇమెయిల్ లేదా క్రింది ఫారమ్ ద్వారా సంప్రదించండి.',
   sendMessage: 'సందేశం పంపండి', name: 'పేరు', phone: 'ఫోన్', message: 'సందేశం', sendWa: 'వాట్సాప్‌లో పంపండి', sendEmail: 'ఇమెయిల్‌లో పంపండి', formNote: 'ఈ ఫారమ్ మీ వాట్సాప్ లేదా ఇమెయిల్ యాప్‌ను తెరుస్తుంది.',
@@ -334,7 +335,7 @@ const ml: Pack = {
   readMore: 'കൂടുതൽ വായിക്കുക', rasiPalanTitle: 'രാശിഫലം', rasiPalanLead: 'മേടം മുതൽ മീനം വരെ — ഒരു രാശി തിരഞ്ഞെടുക്കുക. ദൈനംദിന, ആഴ്ച, മാസ ഫലങ്ങൾ ഇവിടെ വായിക്കാം.',
   chooseRasi: 'രാശി തിരഞ്ഞെടുക്കുക', palanSoon: 'ഈ കാലയളവിലെ ഫലം ഉടൻ പ്രസിദ്ധീകരിക്കും.', luckyNumber: 'ഭാഗ്യ നമ്പർ', luckyColour: 'ഭാഗ്യ നിറം', luckyDirection: 'ഭാഗ്യ ദിശ', copyLink: 'ലിങ്ക് പകർത്തുക', copied: 'പകർത്തി',
   prevRasi: 'മുമ്പത്തെ രാശി', nextRasi: 'അടുത്ത രാശി', otherPeriods: 'മറ്റ് കാലയളവുകൾ', shareImageCard: 'ചിത്ര കാർഡ് പങ്കിടുക', shareWhatsApp: 'വാട്ട്‌സ്ആപ്പ്', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'പങ്കിടാനായില്ല. വീണ്ടും ശ്രമിക്കുക.', shareIgHint: 'ചിത്രം ഡൗൺലോഡ് ചെയ്തു — Instagram-ൽ പോസ്റ്റ് ചെയ്യുക.',
-  blogsLead: 'ആത്മീയത, ക്ഷേത്രം, പൂജ, നവഗ്രഹം, പരിഹാരം എന്നിവയെക്കുറിച്ചുള്ള ലേഖനങ്ങൾ.', blogsSoon: 'ലേഖനങ്ങൾ ഉടൻ.', videosSoon: 'വീഡിയോകൾ ഉടൻ.',
+  blogsLead: 'ആത്മീയത, ക്ഷേത്രം, പൂജ, നവഗ്രഹം, പരിഹാരം എന്നിവയെക്കുറിച്ചുള്ള ലേഖനങ്ങൾ.', blogsSoon: 'ലേഖനങ്ങൾ ഉടൻ.', articleTamilOnly: 'ഈ ലേഖനം ഇപ്പോൾ തമിഴിൽ മാത്രമാണ് ലഭ്യം.', videosSoon: 'വീഡിയോകൾ ഉടൻ.',
   consultPageTitle: 'ജ്യോതിഷ ആലോചന', consultPageLead: 'എല്ലാ ആലോചനകളും ഓൺലൈനിൽ.', priceTitle: 'സേവനങ്ങളും നിരക്കും', priceLead: 'എല്ലാ സേവനങ്ങളും ഓൺലൈനിൽ; നിരക്ക് ഇന്ത്യൻ രൂപയിൽ.',
   aboutTitle: 'ഞങ്ങളെക്കുറിച്ച്', contactTitle: 'ബന്ധപ്പെടുക', contactLead: 'വാട്ട്‌സ്ആപ്പ്, ഇമെയിൽ അല്ലെങ്കിൽ താഴെയുള്ള ഫോം വഴി ബന്ധപ്പെടുക.',
   sendMessage: 'സന്ദേശം അയയ്ക്കുക', name: 'പേര്', phone: 'ഫോൺ', message: 'സന്ദേശം', sendWa: 'വാട്ട്‌സ്ആപ്പിൽ അയയ്ക്കുക', sendEmail: 'ഇമെയിലിൽ അയയ്ക്കുക', formNote: 'ഈ ഫോം നിങ്ങളുടെ വാട്ട്‌സ്ആപ്പ് അല്ലെങ്കിൽ ഇമെയിൽ ആപ്പ് തുറക്കും.',
@@ -370,7 +371,7 @@ const kn: Pack = {
   readMore: 'ಇನ್ನಷ್ಟು ಓದಿ', rasiPalanTitle: 'ರಾಶಿ ಭವಿಷ್ಯ', rasiPalanLead: 'ಮೇಷದಿಂದ ಮೀನದವರೆಗೆ — ಒಂದು ರಾಶಿ ಆಯ್ಕೆಮಾಡಿ. ದೈನಂದಿನ, ವಾರ ಮತ್ತು ಮಾಸಿಕ ಫಲ ಇಲ್ಲಿ ಓದಿ.',
   chooseRasi: 'ರಾಶಿ ಆಯ್ಕೆ', palanSoon: 'ಈ ಅವಧಿಯ ಫಲ ಶೀಘ್ರದಲ್ಲಿ ಪ್ರಕಟವಾಗುತ್ತದೆ.', luckyNumber: 'ಅದೃಷ್ಟ ಸಂಖ್ಯೆ', luckyColour: 'ಅದೃಷ್ಟ ಬಣ್ಣ', luckyDirection: 'ಅದೃಷ್ಟ ದಿಕ್ಕು', copyLink: 'ಲಿಂಕ್ ನಕಲಿಸಿ', copied: 'ನಕಲಿಸಲಾಗಿದೆ',
   prevRasi: 'ಹಿಂದಿನ ರಾಶಿ', nextRasi: 'ಮುಂದಿನ ರಾಶಿ', otherPeriods: 'ಇತರ ಅವಧಿಗಳು', shareImageCard: 'ಚಿತ್ರ ಕಾರ್ಡ್ ಹಂಚಿಕೊಳ್ಳಿ', shareWhatsApp: 'ವಾಟ್ಸಾಪ್', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'ಹಂಚಿಕೊಳ್ಳಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.', shareIgHint: 'ಚಿತ್ರ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ — Instagram ನಲ್ಲಿ ಪೋಸ್ಟ್ ಮಾಡಿ.',
-  blogsLead: 'ಆಧ್ಯಾತ್ಮ, ದೇವಾಲಯ, ಪೂಜೆ, ನವಗ್ರಹ ಮತ್ತು ಪರಿಹಾರಗಳ ಕುರಿತ ಲೇಖನಗಳು.', blogsSoon: 'ಲೇಖನಗಳು ಶೀಘ್ರದಲ್ಲಿ.', videosSoon: 'ವೀಡಿಯೊಗಳು ಶೀಘ್ರದಲ್ಲಿ.',
+  blogsLead: 'ಆಧ್ಯಾತ್ಮ, ದೇವಾಲಯ, ಪೂಜೆ, ನವಗ್ರಹ ಮತ್ತು ಪರಿಹಾರಗಳ ಕುರಿತ ಲೇಖನಗಳು.', blogsSoon: 'ಲೇಖನಗಳು ಶೀಘ್ರದಲ್ಲಿ.', articleTamilOnly: 'ಈ ಲೇಖನ ಈಗ ತಮಿಳಿನಲ್ಲಿ ಮಾತ್ರ ಲಭ್ಯವಿದೆ.', videosSoon: 'ವೀಡಿಯೊಗಳು ಶೀಘ್ರದಲ್ಲಿ.',
   consultPageTitle: 'ಜ್ಯೋತಿಷ್ಯ ಸಮಾಲೋಚನೆ', consultPageLead: 'ಎಲ್ಲಾ ಸಮಾಲೋಚನೆಗಳು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ.', priceTitle: 'ಸೇವೆಗಳು ಮತ್ತು ಶುಲ್ಕ', priceLead: 'ಎಲ್ಲಾ ಸೇವೆಗಳು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ; ಶುಲ್ಕ ಭಾರತೀಯ ರೂಪಾಯಿಯಲ್ಲಿ.',
   aboutTitle: 'ನಮ್ಮ ಬಗ್ಗೆ', contactTitle: 'ಸಂಪರ್ಕಿಸಿ', contactLead: 'ವಾಟ್ಸಾಪ್, ಇಮೇಲ್ ಅಥವಾ ಕೆಳಗಿನ ಫಾರ್ಮ್ ಮೂಲಕ ಸಂಪರ್ಕಿಸಿ.',
   sendMessage: 'ಸಂದೇಶ ಕಳುಹಿಸಿ', name: 'ಹೆಸರು', phone: 'ದೂರವಾಣಿ', message: 'ಸಂದೇಶ', sendWa: 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ', sendEmail: 'ಇಮೇಲ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ', formNote: 'ಈ ಫಾರ್ಮ್ ನಿಮ್ಮ ವಾಟ್ಸಾಪ್ ಅಥವಾ ಇಮೇಲ್ ಅಪ್ಲಿಕೇಶನ್ ತೆರೆಯುತ್ತದೆ.',
@@ -406,7 +407,7 @@ const mr: Pack = {
   readMore: 'अधिक वाचा', rasiPalanTitle: 'राशिभविष्य', rasiPalanLead: 'मेष ते मीन — एक रास निवडा. दैनिक, साप्ताहिक आणि मासिक भविष्य येथे वाचा.',
   chooseRasi: 'रास निवडा', palanSoon: 'या कालावधीचे भविष्य लवकरच प्रकाशित होईल.', luckyNumber: 'शुभ अंक', luckyColour: 'शुभ रंग', luckyDirection: 'शुभ दिशा', copyLink: 'लिंक कॉपी करा', copied: 'कॉपी झाले',
   prevRasi: 'मागील रास', nextRasi: 'पुढील रास', otherPeriods: 'इतर कालावधी', shareImageCard: 'चित्र कार्ड शेअर करा', shareWhatsApp: 'व्हॉट्सअॅप', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'शेअर करता आले नाही. पुन्हा प्रयत्न करा.', shareIgHint: 'चित्र डाउनलोड झाले — Instagram वर पोस्ट करा.',
-  blogsLead: 'अध्यात्म, मंदिर, पूजा, नवग्रह आणि उपाय यावरील लेख.', blogsSoon: 'लेख लवकरच.', videosSoon: 'व्हिडिओ लवकरच.',
+  blogsLead: 'अध्यात्म, मंदिर, पूजा, नवग्रह आणि उपाय यावरील लेख.', blogsSoon: 'लेख लवकरच.', articleTamilOnly: 'हा लेख सध्या फक्त तमिळमध्ये उपलब्ध आहे.', videosSoon: 'व्हिडिओ लवकरच.',
   consultPageTitle: 'ज्योतिष सल्ला', consultPageLead: 'सर्व सल्ला ऑनलाइन आहे.', priceTitle: 'सेवा आणि शुल्क', priceLead: 'सर्व सेवा ऑनलाइन आहेत; शुल्क भारतीय रुपयांत आहे.',
   aboutTitle: 'आमच्याबद्दल', contactTitle: 'संपर्क करा', contactLead: 'व्हॉट्सअ‍ॅप, ईमेल किंवा खालील फॉर्मने संपर्क करा.',
   sendMessage: 'संदेश पाठवा', name: 'नाव', phone: 'फोन', message: 'संदेश', sendWa: 'व्हॉट्सअ‍ॅपवर पाठवा', sendEmail: 'ईमेलने पाठवा', formNote: 'हा फॉर्म तुमचे व्हॉट्सअ‍ॅप किंवा ईमेल अ‍ॅप उघडतो.',
@@ -442,7 +443,7 @@ const bn: Pack = {
   readMore: 'আরও পড়ুন', rasiPalanTitle: 'রাশিফল', rasiPalanLead: 'মেষ থেকে মীন — একটি রাশি বেছে নিন। দৈনিক, সাপ্তাহিক ও মাসিক ফল এখানে পড়ুন।',
   chooseRasi: 'রাশি বেছে নিন', palanSoon: 'এই সময়ের ফল শিগগির প্রকাশিত হবে।', luckyNumber: 'শুভ সংখ্যা', luckyColour: 'শুভ রং', luckyDirection: 'শুভ দিক', copyLink: 'লিংক কপি করুন', copied: 'কপি হয়েছে',
   prevRasi: 'আগের রাশি', nextRasi: 'পরের রাশি', otherPeriods: 'অন্যান্য সময়', shareImageCard: 'ছবি কার্ড শেয়ার করুন', shareWhatsApp: 'হোয়াটসঅ্যাপ', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'শেয়ার করা যায়নি। আবার চেষ্টা করুন।', shareIgHint: 'ছবি ডাউনলোড হয়েছে — Instagram-এ পোস্ট করুন।',
-  blogsLead: 'আধ্যাত্মিকতা, মন্দির, পূজা, নবগ্রহ ও প্রতিকার নিয়ে নিবন্ধ।', blogsSoon: 'নিবন্ধ শিগগির আসছে।', videosSoon: 'ভিডিও শিগগির আসছে।',
+  blogsLead: 'আধ্যাত্মিকতা, মন্দির, পূজা, নবগ্রহ ও প্রতিকার নিয়ে নিবন্ধ।', blogsSoon: 'নিবন্ধ শিগগির আসছে।', articleTamilOnly: 'এই নিবন্ধটি এখন শুধু তামিল ভাষায় পাওয়া যাচ্ছে।', videosSoon: 'ভিডিও শিগগির আসছে।',
   consultPageTitle: 'জ্যোতিষ পরামর্শ', consultPageLead: 'সব পরামর্শ অনলাইনে।', priceTitle: 'সেবা ও মূল্য', priceLead: 'সব সেবা অনলাইনে; মূল্য ভারতীয় টাকায়।',
   aboutTitle: 'আমাদের সম্পর্কে', contactTitle: 'যোগাযোগ করুন', contactLead: 'হোয়াটসঅ্যাপ, ইমেইল বা নিচের ফর্ম দিয়ে যোগাযোগ করুন।',
   sendMessage: 'বার্তা পাঠান', name: 'নাম', phone: 'ফোন', message: 'বার্তা', sendWa: 'হোয়াটসঅ্যাপে পাঠান', sendEmail: 'ইমেইলে পাঠান', formNote: 'এই ফর্ম আপনার হোয়াটসঅ্যাপ বা ইমেইল অ্যাপ খোলে।',
@@ -478,7 +479,7 @@ const gu: Pack = {
   readMore: 'વધુ વાંચો', rasiPalanTitle: 'રાશિફળ', rasiPalanLead: 'મેષથી મીન સુધી — એક રાશિ પસંદ કરો. દૈનિક, સાપ્તાહિક અને માસિક ફળ અહીં વાંચો.',
   chooseRasi: 'રાશિ પસંદ કરો', palanSoon: 'આ સમયગાળાનું ફળ ટૂંક સમયમાં પ્રકાશિત થશે.', luckyNumber: 'શુભ અંક', luckyColour: 'શુભ રંગ', luckyDirection: 'શુભ દિશા', copyLink: 'લિંક કૉપિ કરો', copied: 'કૉપિ થયું',
   prevRasi: 'પાછલી રાશિ', nextRasi: 'આગલી રાશિ', otherPeriods: 'અન્ય સમયગાળા', shareImageCard: 'ચિત્ર કાર્ડ શેર કરો', shareWhatsApp: 'વોટ્સએપ', shareInstagram: 'Instagram', shareFacebook: 'Facebook', shareFailed: 'શેર થઈ શક્યું નહીં. ફરી પ્રયાસ કરો.', shareIgHint: 'ચિત્ર ડાઉનલોડ થયું — Instagram પર પોસ્ટ કરો.',
-  blogsLead: 'અધ્યાત્મ, મંદિર, પૂજા, નવગ્રહ અને ઉપાય પરના લેખો.', blogsSoon: 'લેખો ટૂંક સમયમાં.', videosSoon: 'વીડિયો ટૂંક સમયમાં.',
+  blogsLead: 'અધ્યાત્મ, મંદિર, પૂજા, નવગ્રહ અને ઉપાય પરના લેખો.', blogsSoon: 'લેખો ટૂંક સમયમાં.', articleTamilOnly: 'આ લેખ હાલમાં ફક્ત તમિલમાં ઉપલબ્ધ છે.', videosSoon: 'વીડિયો ટૂંક સમયમાં.',
   consultPageTitle: 'જ્યોતિષ સલાહ', consultPageLead: 'બધી સલાહ ઑનલાઇન છે.', priceTitle: 'સેવાઓ અને શુલ્ક', priceLead: 'બધી સેવાઓ ઑનલાઇન છે; શુલ્ક ભારતીય રૂપિયામાં છે.',
   aboutTitle: 'અમારા વિશે', contactTitle: 'સંપર્ક કરો', contactLead: 'વોટ્સએપ, ઈમેલ અથવા નીચેના ફોર્મથી સંપર્ક કરો.',
   sendMessage: 'સંદેશ મોકલો', name: 'નામ', phone: 'ફોન', message: 'સંદેશ', sendWa: 'વોટ્સએપ પર મોકલો', sendEmail: 'ઈમેલથી મોકલો', formNote: 'આ ફોર્મ તમારી વોટ્સએપ અથવા ઈમેલ એપ ખોલે છે.',

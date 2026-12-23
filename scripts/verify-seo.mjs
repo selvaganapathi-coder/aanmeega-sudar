@@ -43,6 +43,25 @@ for (const [file, lang] of samples) {
   if (process.env.VITE_NOINDEX !== '1') ok(!html.includes('noindex'), `${file} is indexable in production`)
 }
 
+ok(sitemap.includes(`${origin}/blog/sample-article-temple`), 'sitemap includes Tamil temple article')
+ok(sitemap.includes(`${origin}/en/blog/sample-article-temple`), 'sitemap includes English temple article')
+ok(!sitemap.includes(`${origin}/hi/blog/sample-article-temple`), 'sitemap omits missing Hindi temple article')
+ok(sitemap.includes(`${origin}/blog/sample-article-pooja`), 'sitemap includes Tamil-only pooja article')
+ok(!sitemap.includes(`${origin}/en/blog/sample-article-pooja`), 'sitemap omits fallback English pooja URL')
+
+const enArticle = join(dist, 'en/blog/sample-article-temple.html')
+ok(existsSync(enArticle), 'English temple article is prerendered')
+if (existsSync(enArticle)) {
+  const html = readFileSync(enArticle, 'utf8')
+  ok(html.includes('hreflang="ta-IN"') && html.includes('hreflang="en-IN"'), 'English article hreflang includes Tamil and English')
+  ok(!html.includes('rel="alternate" hreflang="hi-IN"'), 'English article hreflang omits missing Hindi')
+  ok(html.includes('hreflang="x-default"'), 'English article has x-default')
+  ok(html.includes('lang="en-IN"') || html.includes('lang="en"'), 'English article sets html lang')
+  ok(html.includes('"inLanguage":"en-IN"') || html.includes('"inLanguage":"en"'), 'English article JSON-LD uses English inLanguage')
+}
+ok(!existsSync(join(dist, 'en/blog/sample-article-pooja.html')), 'fallback English pooja URL is not prerendered')
+ok(!existsSync(join(dist, 'hi/blog/sample-article-temple.html')), 'missing Hindi temple URL is not prerendered')
+
 ok(existsSync(join(dist, '404.html')), '404.html exists')
 const admin = readFileSync(join(dist, 'admin.html'), 'utf8')
 ok(admin.includes('noindex'), 'admin is noindex')

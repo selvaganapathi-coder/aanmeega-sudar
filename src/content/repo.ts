@@ -1,3 +1,4 @@
+import type { Lang } from '../i18n/languages.ts'
 import type { AdminSession, ConsultationInquiry, InquiryStatus, NewInquiry, SiteSettings, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
 
 /** Read side used by the public site. */
@@ -9,8 +10,8 @@ export interface ContentReader {
   getRasiPalan(rasi: RasiSlug): Promise<Record<Period, RasiPalan | null>>
   /** Panchangam for today (IST), or the most recent earlier entry. */
   getTodayPanchangam(): Promise<Panchangam | null>
-  listBlogPosts(opts?: { limit?: number }): Promise<BlogPost[]>
-  getBlogPost(slug: string): Promise<BlogPost | null>
+  listBlogPosts(opts?: { limit?: number; lang?: Lang }): Promise<BlogPost[]>
+  getBlogPost(slug: string, lang?: Lang): Promise<BlogPost | null>
   listVideos(opts?: { limit?: number }): Promise<Video[]>
   listServices(): Promise<ConsultationService[]>
   /** Public booking inquiry (insert-only for visitors). */

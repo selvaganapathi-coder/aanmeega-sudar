@@ -1,4 +1,5 @@
-import type { BlogPost, ConsultationService, Panchangam, RasiPalan, Video } from './types.ts'
+import type { BlogPost, BlogTranslation, ConsultationService, Panchangam, RasiPalan, Video } from './types.ts'
+import { resolveBlogPost } from './blogI18n.ts'
 import { PRICE_LIST } from '../config/services.ts'
 import { bookingMessage } from '../config/booking.ts'
 import { RASIS, PERIODS, SAMPLE_LABEL } from './rasi.ts'
@@ -53,16 +54,59 @@ const sampleBody = (n: string) => `
 <p>மாதிரி உரை — கோயில், பூஜை, நவக்கிரகம் மற்றும் பரிகாரம் குறித்த உண்மையான உள்ளடக்கம் பின்னர் சேர்க்கப்படும்.</p>
 <ul><li>மாதிரி பட்டியல் உருப்படி ஒன்று</li><li>மாதிரி பட்டியல் உருப்படி இரண்டு</li></ul>`
 
+const taVersion = (title: string, excerpt: string, bodyHtml: string, coverAlt: string, seoDescription?: string): BlogTranslation => ({
+  lang: 'ta', title, excerpt, bodyHtml, coverAlt, seoDescription, published: true,
+})
+
+/** Labelled English sample written for layout checks. Other languages stay empty until the owner writes them. */
+const sampleEnglishTemple = (): BlogTranslation => ({
+  lang: 'en',
+  title: 'Sample article — temple lamps',
+  excerpt: 'Sample English text for the article layout. This is not a real prediction.',
+  bodyHtml: `<p>${SAMPLE_LABEL} — This English sample shows how a manually written article looks. It is placeholder copy for layout only.</p>
+<p>The owner writes each language in the admin panel. Empty languages stay unpublished until that writing is saved.</p>
+<h2>Sample subheading</h2>
+<p>Temple, puja, navagraha and remedy articles will appear here after they are written.</p>
+<ul><li>Sample list item one</li><li>Sample list item two</li></ul>`,
+  coverAlt: 'South Indian temple gopuram in golden light — sample image',
+  seoTitle: 'Sample article — temple lamps · Aanmeega Sudar',
+  seoDescription: 'Sample English article for Aanmeega Sudar layout checks.',
+  published: true,
+})
+
+function samplePost(
+  partial: Omit<BlogPost, 'translations' | 'contentLang' | 'fallback' | 'availableLangs' | 'title' | 'excerpt' | 'bodyHtml' | 'coverAlt'> & {
+    ta: BlogTranslation
+    extra?: BlogTranslation[]
+  },
+): BlogPost {
+  const translations: BlogPost['translations'] = { ta: partial.ta }
+  for (const t of partial.extra ?? []) translations[t.lang] = t
+  const { ta, extra: _extra, ...rest } = partial
+  void _extra
+  return resolveBlogPost({
+    ...rest,
+    title: ta.title,
+    excerpt: ta.excerpt,
+    bodyHtml: ta.bodyHtml,
+    coverAlt: ta.coverAlt,
+    seoDescription: ta.seoDescription,
+    translations,
+    contentLang: 'ta',
+    fallback: false,
+    availableLangs: [],
+  }, 'ta')
+}
+
 export function sampleBlogPosts(today = todayIST()): BlogPost[] {
   const base = { author: 'மோக்ஷிதா ஜோதிடம்', status: 'published' as const, isSample: true, readMinutes: 3 }
   return [
-    { ...base, id: 'sample-1', slug: 'sample-article-temple', title: 'மாதிரிக் கட்டுரை — இங்கே தலைப்பு வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('இரண்டாம்'), coverUrl: '/images/blog-temple.webp', coverAlt: 'தென்னிந்திய கோபுரம் — பொன் ஒளி, மாதிரி படம்', category: 'கட்டுரை', publishedAt: today, seoDescription: 'மாதிரிக் கட்டுரை — ஆன்மீகச் சுடர் (Sample article).' },
-    { ...base, id: 'sample-2', slug: 'sample-article-pooja', title: 'மாதிரிக் கட்டுரை — இரண்டாம் தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('இரண்டாம்'), coverUrl: '/images/blog-pooja.webp', coverAlt: 'பூஜை அலங்காரம் — விளக்குகளும் பூக்களும், மாதிரி படம்', category: 'பஞ்சாங்கம்', publishedAt: addDays(today, -3) },
-    { ...base, id: 'sample-3', slug: 'sample-article-planets', title: 'மாதிரிக் கட்டுரை — மூன்றாம் தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('மூன்றாம்'), coverUrl: '/images/blog-planets.webp', coverAlt: 'நவக்கிரகத் தோற்றம் — பொன் கோள்கள், மாதிரி படம்', category: 'ஆலோசனை', publishedAt: addDays(today, -7) },
-    { ...base, id: 'sample-4', slug: 'sample-article-remedies', title: 'மாதிரிக் கட்டுரை — நான்காம் தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('நான்காம்'), coverUrl: '/images/blog-remedies.webp', coverAlt: 'பரிகாரப் பொருட்கள் — மாதிரி படம்', category: 'பரிகாரம்', publishedAt: addDays(today, -15) },
-    { ...base, id: 'sample-5', slug: 'sample-article-kolam', title: 'மாதிரிக் கட்டுரை — கோலம் பற்றிய தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('ஐந்தாம்'), coverUrl: '/images/blog-kolam.webp', coverAlt: 'காலைக் கோலமும் விளக்கும் — மாதிரி படம், அசல் சித்திரம்', category: 'பஞ்சாங்கம்', publishedAt: addDays(today, -20) },
-    { ...base, id: 'sample-6', slug: 'sample-article-lamps', title: 'மாதிரிக் கட்டுரை — தீபங்கள் பற்றிய தலைப்பு இங்கே வரும்', excerpt: 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', bodyHtml: sampleBody('ஆறாம்'), coverUrl: '/images/blog-river-lamps.webp', coverAlt: 'ஆற்றில் மிதக்கும் விளக்குகள் — மாதிரி படம், அசல் சித்திரம்', category: 'கட்டுரை', publishedAt: addDays(today, -25) },
-
+    samplePost({ ...base, id: 'sample-1', slug: 'sample-article-temple', coverUrl: '/images/blog-temple.webp', category: 'கட்டுரை', publishedAt: today, ta: taVersion('மாதிரிக் கட்டுரை — இங்கே தலைப்பு வரும்', 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', sampleBody('இரண்டாம்'), 'தென்னிந்திய கோபுரம் — பொன் ஒளி, மாதிரி படம்', 'மாதிரிக் கட்டுரை — ஆன்மீகச் சுடர் (Sample article).'), extra: [sampleEnglishTemple()] }),
+    samplePost({ ...base, id: 'sample-2', slug: 'sample-article-pooja', coverUrl: '/images/blog-pooja.webp', category: 'பஞ்சாங்கம்', publishedAt: addDays(today, -3), ta: taVersion('மாதிரிக் கட்டுரை — இரண்டாம் தலைப்பு இங்கே வரும்', 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', sampleBody('இரண்டாம்'), 'பூஜை அலங்காரம் — விளக்குகளும் பூக்களும், மாதிரி படம்') }),
+    samplePost({ ...base, id: 'sample-3', slug: 'sample-article-planets', coverUrl: '/images/blog-planets.webp', category: 'ஆலோசனை', publishedAt: addDays(today, -7), ta: taVersion('மாதிரிக் கட்டுரை — மூன்றாம் தலைப்பு இங்கே வரும்', 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', sampleBody('மூன்றாம்'), 'நவக்கிரகத் தோற்றம் — பொன் கோள்கள், மாதிரி படம்') }),
+    samplePost({ ...base, id: 'sample-4', slug: 'sample-article-remedies', coverUrl: '/images/blog-remedies.webp', category: 'பரிகாரம்', publishedAt: addDays(today, -15), ta: taVersion('மாதிரிக் கட்டுரை — நான்காம் தலைப்பு இங்கே வரும்', 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', sampleBody('நான்காம்'), 'பரிகாரப் பொருட்கள் — மாதிரி படம்') }),
+    samplePost({ ...base, id: 'sample-5', slug: 'sample-article-kolam', coverUrl: '/images/blog-kolam.webp', category: 'பஞ்சாங்கம்', publishedAt: addDays(today, -20), ta: taVersion('மாதிரிக் கட்டுரை — கோலம் பற்றிய தலைப்பு இங்கே வரும்', 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', sampleBody('ஐந்தாம்'), 'காலைக் கோலமும் விளக்கும் — மாதிரி படம், அசல் சித்திரம்') }),
+    samplePost({ ...base, id: 'sample-6', slug: 'sample-article-lamps', coverUrl: '/images/blog-river-lamps.webp', category: 'கட்டுரை', publishedAt: addDays(today, -25), ta: taVersion('மாதிரிக் கட்டுரை — தீபங்கள் பற்றிய தலைப்பு இங்கே வரும்', 'மாதிரி உரை — இங்கே சுருக்கமான அறிமுகம் வரும்.', sampleBody('ஆறாம்'), 'ஆற்றில் மிதக்கும் விளக்குகள் — மாதிரி படம், அசல் சித்திரம்') }),
   ]
 }
 

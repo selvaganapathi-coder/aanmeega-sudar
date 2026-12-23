@@ -9,22 +9,36 @@ import { sanitizeHtml } from '../lib/sanitize.ts'
 import { SITE } from '../config/site.ts'
 import NotFound from './NotFound.tsx'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import { articleSeoDecision } from '../seo/blogSeo.ts'
 
 export default function BlogArticle() {
   const { slug = '' } = useParams()
-  const post = useContent((r) => r.getBlogPost(slug), `post-${slug}`)
-  const related = useContent((r) => r.listBlogPosts({ limit: 4 }), 'blogs4')
-  const { t, lp } = useI18n()
+  const { t, lp, lang } = useI18n()
+  const post = useContent((r) => r.getBlogPost(slug, lang), `post-${slug}-${lang}`)
+  const related = useContent((r) => r.listBlogPosts({ limit: 4, lang }), `blogs4-${lang}`)
   if (post.loading) return <div className="wrap article-page"><Loading /></div>
   if (post.error) return <div className="wrap article-page"><ErrorNote message={post.error} /></div>
   const p = post.data
   if (!p) return <NotFound />
+  const seo = articleSeoDecision({ pageLang: lang, slug: p.slug, availableLangs: p.availableLangs, fallback: p.fallback })
   const others = (related.data ?? []).filter((x) => x.slug !== p.slug).slice(0, 3)
+  const image = p.coverUrl.replace(/\.webp$/, '-og.jpg').startsWith('/images/blog-temple') ? '/images/blog-temple-og.jpg' : p.coverUrl
   return (
     <>
-      <Seo path={lp(`/blog/${p.slug}`)} title={p.title} description={p.seoDescription || p.excerpt} image={p.coverUrl.replace(/\.webp$/, '-og.jpg').startsWith('/images/blog-temple') ? '/images/blog-temple-og.jpg' : p.coverUrl} type="article" />
-      <article className="article-page">
+      <Seo
+        path={lp(`/blog/${p.slug}`)}
+        title={p.seoTitle || p.title}
+        description={p.seoDescription || p.excerpt}
+        image={image}
+        type="article"
+        noindex={seo.noindex}
+        canonicalPath={seo.canonicalPath}
+        hreflangLangs={seo.hreflangLangs}
+        contentLang={seo.contentLang}
+      />
+      <article className="article-page" lang={seo.contentLang === 'ta' ? 'ta-IN' : undefined}>
         <div className="wrap">
+          {p.fallback && <p className="article-fallback-note" role="status">{t.articleTamilOnly}</p>}
           <p className="kicker">{p.category || t.navBlog}</p>
           <h1>{p.title}</h1>
           <p className="meta">
