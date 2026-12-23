@@ -8,6 +8,8 @@ export interface AnalyticsGateInput {
   webdriver: boolean
   userAgent: string
   adminSignedIn: boolean
+  /** Test harness only: allow localhost / webdriver so unit and e2e checks can observe hits. */
+  allowTestHarness?: boolean
 }
 
 const BOT =
@@ -47,7 +49,9 @@ export function canLoadAnalytics(input: AnalyticsGateInput): boolean {
   if (!hasAnalyticsIds(input.ga4Id, input.clarityId)) return false
   if (isAdminPath(input.pathname)) return false
   if (input.adminSignedIn) return false
-  if (isLocalHost(input.hostname)) return false
-  if (isLikelyBot(input.userAgent, input.webdriver)) return false
+  if (!input.allowTestHarness) {
+    if (isLocalHost(input.hostname)) return false
+    if (isLikelyBot(input.userAgent, input.webdriver)) return false
+  }
   return true
 }

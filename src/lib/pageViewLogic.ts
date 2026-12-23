@@ -1,4 +1,5 @@
 /** Pure page-view rules shared by the tracker, admin summary, and tests. */
+import { stripLangPrefix } from '../i18n/paths.ts'
 
 export const PRODUCTION_HOSTS = ['aanmeegasudar.in', 'www.aanmeegasudar.in', 'aanmeega-sudar.pages.dev'] as const
 
@@ -129,12 +130,28 @@ export function shouldSkipTracking(opts: {
   adminDevice?: boolean
   excludeDevice?: boolean
   signedInAdmin?: boolean
+  allowTestHarness?: boolean
 }): boolean {
   if (opts.pathname.startsWith('/admin')) return true
-  if (!isProductionHost(opts.hostname)) return true
   if (opts.adminDevice || opts.excludeDevice || opts.signedInAdmin) return true
-  if (isAutomatedBrowser({ webdriver: opts.webdriver, userAgent: opts.userAgent })) return true
+  if (!opts.allowTestHarness) {
+    if (!isProductionHost(opts.hostname)) return true
+    if (isAutomatedBrowser({ webdriver: opts.webdriver, userAgent: opts.userAgent })) return true
+  }
   return false
+}
+
+/** Language-prefixed article URLs, including Tamil fallbacks, share one counter payload. */
+export function recordPageViewArgs(pathname: string, lang: string, visitorId: string): {
+  p_path: string
+  p_lang: string
+  p_visitor_id: string
+} {
+  return {
+    p_path: stripLangPrefix(pathname).path || '/',
+    p_lang: lang,
+    p_visitor_id: visitorId,
+  }
 }
 
 export function emptyStore(): LocalViewStore {

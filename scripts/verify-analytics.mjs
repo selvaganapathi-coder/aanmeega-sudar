@@ -36,6 +36,8 @@ ok(!canLoadAnalytics({ ...base, hostname: 'localhost' }), 'no load on localhost'
 ok(!canLoadAnalytics({ ...base, hostname: '127.0.0.1' }), 'no load on 127.0.0.1')
 ok(!canLoadAnalytics({ ...base, webdriver: true }), 'no load when navigator.webdriver is set')
 ok(!canLoadAnalytics({ ...base, userAgent: 'Googlebot/2.1' }), 'no load for obvious bots')
+ok(canLoadAnalytics({ ...base, hostname: '127.0.0.1', webdriver: true, allowTestHarness: true }), 'test harness may load analytics on localhost')
+ok(!canLoadAnalytics({ ...base, pathname: '/admin', hostname: '127.0.0.1', webdriver: true, allowTestHarness: true }), 'test harness still blocks /admin')
 
 ok(existsSync(join(dist, 'index.html')), 'dist/index.html exists (run npm run build first)')
 

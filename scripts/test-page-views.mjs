@@ -7,6 +7,7 @@ import {
   isProductionHost,
   isTrackablePath,
   isValidVisitorId,
+  recordPageViewArgs,
   shouldSkipTracking,
   summarizeStore,
 } from '../src/lib/pageViewLogic.ts'
@@ -47,6 +48,7 @@ const base = {
 }
 ok('a normal public visit is counted', !shouldSkipTracking(base))
 ok('admin pages are skipped', shouldSkipTracking({ ...base, pathname: '/admin/page-views' }))
+ok('admin pages stay skipped in the test harness', shouldSkipTracking({ ...base, pathname: '/admin', allowTestHarness: true }))
 ok('localhost visits are skipped', shouldSkipTracking({ ...base, hostname: 'localhost' }))
 ok('preview hosts are skipped', shouldSkipTracking({ ...base, hostname: 'feat.aanmeega-sudar.pages.dev' }))
 ok('admin device is skipped', shouldSkipTracking({ ...base, adminDevice: true }))
@@ -80,6 +82,12 @@ store = applyLocalPageView(store, { date: today, path: '/', lang: 'ta', visitorI
 store = applyLocalPageView(store, { date: today, path: '/nope', lang: 'ta', visitorId: B })
 const afterBad = summarizeStore(store, 'all', today)
 ok('invalid path or visitor id does not change counts', beforeBad.views === afterBad.views && beforeBad.unique === afterBad.unique)
+
+const fallbackArgs = recordPageViewArgs('/en/blog/sample-article-pooja', 'en', A)
+ok('fallback article uses the unique-count RPC payload', fallbackArgs.p_path === '/blog/sample-article-pooja' && fallbackArgs.p_lang === 'en' && fallbackArgs.p_visitor_id === A, JSON.stringify(fallbackArgs))
+const hindiFallback = recordPageViewArgs('/hi/blog/sample-article-pooja', 'hi', B)
+ok('Hindi fallback article uses the unique-count RPC payload', hindiFallback.p_path === '/blog/sample-article-pooja' && hindiFallback.p_visitor_id === B, JSON.stringify(hindiFallback))
+ok('fallback payload is not the old two-argument signature', 'p_visitor_id' in fallbackArgs && Object.keys(fallbackArgs).length === 3)
 
 const fails = results.filter((r) => !r.pass)
 console.log(`\n${results.length - fails.length}/${results.length} passed`)

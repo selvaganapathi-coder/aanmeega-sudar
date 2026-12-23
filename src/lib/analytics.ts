@@ -7,8 +7,8 @@ import {
   normalizeGa4Id,
 } from './analyticsGate.ts'
 
-const GA4_ID = normalizeGa4Id(import.meta.env.VITE_GA4_ID as string | undefined)
-const CLARITY_ID = normalizeClarityId(import.meta.env.VITE_CLARITY_ID as string | undefined)
+const BUILD_GA4_ID = normalizeGa4Id(import.meta.env.VITE_GA4_ID as string | undefined)
+const BUILD_CLARITY_ID = normalizeClarityId(import.meta.env.VITE_CLARITY_ID as string | undefined)
 const SAMPLE_SESSION_KEY = 'aanmeega-sudar:sample-session'
 
 const ALLOWED_PARAM = /^(site_language|page_path|page_title|page_location|platform|cta_id|form_id|article_slug|from_lang|to_lang|service_slug|payment_status)$/
@@ -22,16 +22,31 @@ interface Queued {
 
 let started = false
 let loaded = false
+let paused = false
 let lastPageKey = ''
 const queue: Queued[] = []
 const readArticles = new Set<string>()
 
+function testHarness(): boolean {
+  return typeof window !== 'undefined' && Boolean((window as Window & { __AS_ANALYTICS_TEST__?: boolean }).__AS_ANALYTICS_TEST__)
+}
+
+function runtimeGa4Id(): string {
+  const override = typeof window !== 'undefined' ? (window as Window & { __AS_GA4_ID__?: string }).__AS_GA4_ID__ : ''
+  return normalizeGa4Id(override || BUILD_GA4_ID)
+}
+
+function runtimeClarityId(): string {
+  const override = typeof window !== 'undefined' ? (window as Window & { __AS_CLARITY_ID__?: string }).__AS_CLARITY_ID__ : ''
+  return normalizeClarityId(override || BUILD_CLARITY_ID)
+}
+
 function envIds() {
-  return { ga4Id: GA4_ID, clarityId: CLARITY_ID }
+  return { ga4Id: runtimeGa4Id(), clarityId: runtimeClarityId() }
 }
 
 export function analyticsConfigured(): boolean {
-  return Boolean(GA4_ID || CLARITY_ID)
+  return Boolean(runtimeGa4Id() || runtimeClarityId())
 }
 
 function adminSignedIn(): boolean {
@@ -55,6 +70,7 @@ function currentGate(pathname = typeof location === 'undefined' ? '/' : location
     webdriver: typeof navigator !== 'undefined' && Boolean(navigator.webdriver),
     userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent || '',
     adminSignedIn: adminSignedIn(),
+    allowTestHarness: testHarness(),
   })
 }
 
@@ -96,7 +112,18 @@ function maskSensitiveFields(root: ParentNode = document) {
   })
 }
 
+function gaDisableKey(id = runtimeGa4Id()) {
+  return id ? `ga-disable-${id}` : ''
+}
+
+function setGaDisabled(disabled: boolean) {
+  const key = gaDisableKey()
+  if (!key) return
+  ;(window as unknown as Record<string, boolean>)[key] = disabled
+}
+
 function loadGa4() {
+  const GA4_ID = runtimeGa4Id()
   if (!GA4_ID || document.querySelector('script[data-as-ga4]')) return
   window.dataLayer = window.dataLayer || []
   // GA4 requires the Arguments object, not a rest array.
@@ -105,6 +132,7 @@ function loadGa4() {
     window.dataLayer!.push(arguments)
   }
   window.gtag('js', new Date())
+  window.gtag('set', { send_page_view: false })
   window.gtag('config', GA4_ID, {
     send_page_view: false,
     anonymize_ip: true,
@@ -120,6 +148,7 @@ function loadGa4() {
 }
 
 function loadClarity() {
+  const CLARITY_ID = runtimeClarityId()
   if (!CLARITY_ID || document.querySelector('script[data-as-clarity]')) return
   const w = window as Window & { clarity?: ((...args: unknown[]) => void) & { q?: unknown[] } }
   w.clarity = w.clarity || function clarity() {
@@ -146,14 +175,14 @@ function flushQueue() {
 }
 
 function sendNow(name: string, params: EventParams) {
-  if (!currentGate()) return
+  if (paused || !currentGate()) return
   const lang = params.site_language || siteLanguage()
   const payload = sanitize({ ...params, site_language: lang })
   try {
-    if (GA4_ID && window.gtag) window.gtag('event', name, payload)
+    if (runtimeGa4Id() && window.gtag) window.gtag('event', name, payload)
   } catch { /* never break the UI */ }
   try {
-    if (CLARITY_ID && window.clarity) {
+    if (runtimeClarityId() && window.clarity) {
       window.clarity('set', 'site_language', lang)
       if (name !== 'page_view') window.clarity('event', name)
     }
@@ -163,7 +192,7 @@ function sendNow(name: string, params: EventParams) {
 export function trackEvent(name: string, params: EventParams = {}): void {
   if (typeof window === 'undefined') return
   if (!analyticsConfigured()) return
-  if (!currentGate()) return
+  if (paused || !currentGate()) return
   const clean = sanitize(params)
   if (!loaded) {
     queue.push({ name, params: clean })
@@ -175,7 +204,7 @@ export function trackEvent(name: string, params: EventParams = {}): void {
 export function trackPageView(opts: { pathname: string; search?: string; lang?: Lang; title?: string }): void {
   if (typeof window === 'undefined') return
   if (!analyticsConfigured()) return
-  if (isAdminPath(opts.pathname) || !currentGate(opts.pathname)) return
+  if (paused || isAdminPath(opts.pathname) || !currentGate(opts.pathname)) return
   const lang = opts.lang || siteLanguage(opts.pathname)
   const path = pagePath(opts.pathname, opts.search || '')
   const title = opts.title || document.title
@@ -352,17 +381,46 @@ function bindUi() {
 }
 
 function loadScripts() {
-  if (!currentGate()) return
+  if (paused || !currentGate()) return
   loadGa4()
   loadClarity()
   flushQueue()
 }
 
+/** Stop GA4 and Clarity. Used when the visitor enters /admin after a public page. */
+export function pauseAnalytics(): void {
+  paused = true
+  queue.length = 0
+  setGaDisabled(true)
+  try {
+    window.clarity?.('stop')
+  } catch { /* clarity not loaded */ }
+}
+
+/** Resume public-page analytics after leaving /admin, unless the visit is otherwise excluded. */
+export function resumeAnalytics(): void {
+  if (typeof window === 'undefined') return
+  if (isAdminPath(location.pathname) || !currentGate()) {
+    pauseAnalytics()
+    return
+  }
+  paused = false
+  setGaDisabled(false)
+  try {
+    window.clarity?.('start')
+  } catch { /* clarity not loaded */ }
+  if (started && !loaded) afterFirstPaint(loadScripts)
+}
+
 /** Load GA4 / Clarity after first paint. No-ops when IDs are unset or the visit is excluded. */
 export function startAnalytics(): void {
-  if (typeof window === 'undefined' || started) return
+  if (typeof window === 'undefined') return
   if (!analyticsConfigured()) return
-  if (!currentGate()) return
+  if (paused || !currentGate()) return
+  if (started) {
+    if (!loaded) afterFirstPaint(loadScripts)
+    return
+  }
   started = true
   bindUi()
   afterFirstPaint(loadScripts)
