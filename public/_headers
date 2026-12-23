@@ -5,7 +5,14 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /index.html
-  Cache-Control: no-cache
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
+  CDN-Cache-Control: max-age=60, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
+  CDN-Cache-Control: max-age=60, must-revalidate
+/
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
+  CDN-Cache-Control: max-age=60, must-revalidate
 /sw.js
   Cache-Control: no-cache
 /manifest.webmanifest

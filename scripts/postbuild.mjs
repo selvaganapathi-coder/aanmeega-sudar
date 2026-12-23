@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { localizedPostRoutes, samplePosts, staticRoutes } from '../src/seo/routes.ts'
+import { localizedFallbackRoutes, localizedPostRoutes, samplePosts, staticRoutes } from '../src/seo/routes.ts'
 import { hreflangLinks } from '../src/seo/pages.ts'
 import { jsonLdFor } from '../src/seo/jsonld.ts'
 import { SITE } from '../src/config/site.ts'
@@ -80,9 +80,10 @@ function render(meta) {
   html = html.replace(/<meta property="og:locale" content="[^"]*" \/>/, `<meta property="og:locale" content="${info.og}" />`)
   const extras = []
   extras.push(`<meta property="og:image" content="${esc(abs(meta.image))}" />`)
-  extras.push(`<meta property="og:url" content="${esc(abs(meta.path))}" />`)
+  const canonical = meta.canonicalPath || meta.path
+  extras.push(`<meta property="og:url" content="${esc(abs(canonical))}" />`)
   extras.push(`<meta property="og:image:alt" content="${esc(meta.title)}" />`)
-  extras.push(`<link rel="canonical" href="${esc(abs(meta.path))}" />`)
+  extras.push(`<link rel="canonical" href="${esc(abs(canonical))}" />`)
   for (const alt of hreflangLinks(bare, ORIGIN, meta.hreflangLangs)) extras.push(`<link rel="alternate" hreflang="${alt.hreflang}" href="${esc(alt.href)}" />`)
   extras.push(`<meta name="twitter:card" content="summary_large_image" />`)
   extras.push(`<meta name="twitter:title" content="${esc(meta.title)}" />`)
@@ -93,7 +94,7 @@ function render(meta) {
   if (font) extras.push(`<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href="${esc(font)}" />`)
   for (const block of jsonLdFor(ORIGIN, meta)) extras.push(`<script type="application/ld+json">${JSON.stringify(block).replace(/</g, '\\u003c')}</script>`)
   html = html.replace(/<meta property="og:image" content="[^"]*" \/>/, extras.join('\n    '))
-  html = html.replace('<!--robots-->', NOINDEX ? '<meta name="robots" content="noindex, nofollow" />' : '<meta name="robots" content="index, follow" />')
+  html = html.replace('<!--robots-->', NOINDEX || meta.noindex ? '<meta name="robots" content="noindex, nofollow" />' : '<meta name="robots" content="index, follow" />')
   html = html.replace('<div id="root"></div>', `<div id="root"><main><h1>${esc(meta.h1 || meta.title)}</h1><p>${esc(meta.description)}</p><p>${esc(SITE.brandEn)} · ${esc(SITE.businessName)} · Owner: ${esc(SITE.ownerName)}</p></main></div>`)
   return html
 }
@@ -112,7 +113,9 @@ function write(path, html) {
 const routes = staticRoutes()
 const posts = (await supabasePosts()) ?? samplePosts().map((p) => ({ ...p, image: p.image.replace(/\.webp$/, '-og.jpg').includes('blog-temple') ? '/images/blog-temple-og.jpg' : p.image }))
 const all = [...routes, ...localizedPostRoutes(posts)]
+const fallbacks = localizedFallbackRoutes(posts)
 for (const m of all) write(m.path, render(m))
+for (const m of fallbacks) write(m.path, render(m))
 
 const noindexHtml = (html) => html.replace('<!--robots-->', '').replace(/<meta name="robots"[^>]*>/, '').replace('</title>', '</title>\n    <meta name="robots" content="noindex, nofollow" />')
 write('/admin', noindexHtml(render({ path: '/admin', lang: 'ta', title: `Admin · ${SITE.brandEn}`, description: 'Admin', image: '/og-default.jpg', h1: 'Admin', priority: 0, changefreq: 'yearly' })))
@@ -124,7 +127,7 @@ if (process.env.RENDER) {
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, html)
   }
-  for (const m of all) if (m.path !== '/') copy(m.path, render(m))
+  for (const m of [...all, ...fallbacks]) if (m.path !== '/') copy(m.path, render(m))
   const adminShell = readFileSync(join(dist, 'admin.html'), 'utf8')
   for (const a of ['/admin', '/admin/login', '/admin/rasi-palan', '/admin/panchangam', '/admin/blogs', '/admin/blogs/new', '/admin/videos', '/admin/consultation', '/admin/inquiries', '/admin/page-views', '/admin/settings']) copy(a, adminShell)
 }
@@ -150,5 +153,6 @@ if (NOINDEX) {
   const h = join(dist, '_headers')
   writeFileSync(h, readFileSync(h, 'utf8').replace('/*\n', '/*\n  X-Robots-Tag: noindex, nofollow\n'))
 }
-writeFileSync(join(dist, 'seo-routes.json'), JSON.stringify(all.map((m) => m.path)))
-console.log(`postbuild: ${all.length} routes prerendered (meta), sitemap.xml + robots.txt written; noindex=${NOINDEX}; origin=${ORIGIN}`)
+writeFileSync(join(dist, 'seo-routes.json'), JSON.stringify([...all, ...fallbacks].map((m) => m.path)))
+writeFileSync(join(dist, 'build-id.txt'), String(env.CF_PAGES_COMMIT_SHA || env.GITHUB_SHA || Date.now()))
+console.log(`postbuild: ${all.length} indexable routes + ${fallbacks.length} fallback article routes, sitemap.xml + robots.txt written; noindex=${NOINDEX}; origin=${ORIGIN}`)

@@ -5,7 +5,8 @@
 import { sampleBlogPosts } from '../content/sampleData.ts'
 import { publicLangs } from '../content/blogI18n.ts'
 import { allLocalizedPages, seoFor, type PageSeo } from './pages.ts'
-import { type Lang } from '../i18n/languages.ts'
+import { DEFAULT_LANG, LANGS, type Lang } from '../i18n/languages.ts'
+import { localizePath } from '../i18n/paths.ts'
 import { articleSitemapLangs } from './blogSeo.ts'
 
 export type { PageSeo }
@@ -51,6 +52,28 @@ export function localizedPostRoutes(posts: PostMeta[]): PageSeo[] {
       const excerpt = loc?.excerpt || p.excerpt
       const seo = seoFor(lang, `/blog/${p.slug}`, { title: `${title} · Aanmeega Sudar`, description: excerpt, h1: title, image: p.image, type: 'article' })
       out.push({ ...seo, hreflangLangs: langs, contentLang: lang })
+    }
+  }
+  return out
+}
+
+/** Missing language URLs still return 200 with the Tamil article. They stay out of the sitemap. */
+export function localizedFallbackRoutes(posts: PostMeta[]): PageSeo[] {
+  const out: PageSeo[] = []
+  for (const p of posts) {
+    const langs = articleSitemapLangs(p.langs?.length ? p.langs : ['ta'])
+    for (const lang of LANGS) {
+      if (lang === DEFAULT_LANG || langs.includes(lang)) continue
+      const title = p.byLang?.ta?.title || p.title
+      const excerpt = p.byLang?.ta?.excerpt || p.excerpt
+      const seo = seoFor(lang, `/blog/${p.slug}`, { title: `${title} · Aanmeega Sudar`, description: excerpt, h1: title, image: p.image, type: 'article' })
+      out.push({
+        ...seo,
+        hreflangLangs: langs,
+        contentLang: DEFAULT_LANG,
+        noindex: true,
+        canonicalPath: localizePath(DEFAULT_LANG, `/blog/${p.slug}`),
+      })
     }
   }
   return out
