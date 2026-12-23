@@ -6,8 +6,8 @@ import { CONTENT_MODE } from '../content/index.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 
 export default function BlogList() {
-  const { data, loading, error } = useContent((r) => r.listBlogPosts(), 'blogs-all')
-  const { t, lp } = useI18n()
+  const { t, lp, lang } = useI18n()
+  const { data, loading, error } = useContent((r) => r.listBlogPosts({ lang }), `blogs-all-${lang}`)
   return (
     <>
       <Seo path={lp('/blog')} title={t.navBlog} description={t.blogsLead} />

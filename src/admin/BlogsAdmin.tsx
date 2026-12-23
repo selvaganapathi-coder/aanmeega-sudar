@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminHead, StatusLine, useSaver } from './ui.tsx'
+import { LangStatus } from './LangStatus.tsx'
 import { getRepo } from '../content/index.ts'
 import type { BlogPost } from '../content/types.ts'
 import { formatTa } from '../lib/dates.ts'
@@ -21,13 +22,14 @@ export default function BlogsAdmin() {
       <StatusLine status={status} />
       <div className="admin-list">
         {list?.map((p) => (
-          <div key={p.id} className="admin-row with-thumb">
+          <div key={p.id} className="admin-row with-thumb blog-admin-row">
             {p.coverUrl ? <img src={p.coverUrl} alt="" width="72" height="48" /> : <span className="thumb-empty" />}
             <div className="grow">
               <strong>{p.title}</strong>
               <p className="muted small">
                 {p.status === 'published' ? `வெளியீடு ${formatTa(p.publishedAt)}` : 'வரைவு · Draft'} · /blog/{p.slug} {p.isSample && <span className="sample-tag">மாதிரி</span>}
               </p>
+              <LangStatus post={p} compact />
             </div>
             <div className="row-actions">
               <Link className="btn btn-ghost btn-sm" to={`/admin/blogs/${p.id}`}>திருத்து</Link>

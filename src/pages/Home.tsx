@@ -81,11 +81,11 @@ function RasiGrid() {
 }
 
 export default function Home() {
-  const blogs = useContent((r) => r.listBlogPosts({ limit: 3 }), 'blogs3')
+  const { t, brand, lp, lang } = useI18n()
+  const blogs = useContent((r) => r.listBlogPosts({ limit: 3, lang }), `blogs3-${lang}`)
   const videos = useContent((r) => r.listVideos({ limit: 3 }), 'videos3')
   const services = useContent((r) => r.listServices(), 'services')
   const featured = (services.data ?? []).filter((s) => s.featured).slice(0, 3)
-  const { t, brand, lp } = useI18n()
   return (
     <>
       <Seo path={lp('/')} />

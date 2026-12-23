@@ -5,7 +5,7 @@ import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE } from '../seo/meta.ts'
 import { seoFor } from '../seo/pages.ts'
 import { hreflangLinks } from '../seo/pages.ts'
 import { jsonLdFor } from '../seo/jsonld.ts'
-import { LANG_INFO, LANGS } from '../i18n/languages.ts'
+import { LANG_INFO, LANGS, type Lang } from '../i18n/languages.ts'
 import { langFromPathname, stripLangPrefix } from '../i18n/paths.ts'
 
 const ORIGIN = ((import.meta.env.VITE_SITE_URL as string | undefined) || SITE.siteUrl).replace(/\/$/, '')
@@ -40,19 +40,34 @@ function isPreviewHost(): boolean {
   return location.hostname.endsWith('.pages.dev')
 }
 
+export interface SeoProps {
+  title?: string
+  description?: string
+  image?: string
+  path: string
+  type?: 'website' | 'article'
+  noindex?: boolean
+  canonicalPath?: string
+  hreflangLangs?: Lang[]
+  contentLang?: Lang
+}
+
 /** Updates title, description, canonical, hreflang, Open Graph, Twitter and JSON-LD. */
-export function Seo({ title, description, image, path, type = 'website' }: { title?: string; description?: string; image?: string; path: string; type?: 'website' | 'article' }) {
+export function Seo({ title, description, image, path, type = 'website', noindex: forceNoindex, canonicalPath, hreflangLangs, contentLang }: SeoProps) {
   const { pathname } = useLocation()
+  const hreflangKey = hreflangLangs?.join(',') ?? ''
   useEffect(() => {
     const lang = langFromPathname(pathname)
+    const htmlLang = contentLang ?? lang
     const bare = stripLangPrefix(path.startsWith('/') ? path : pathname).path
     const seo = seoFor(lang, bare === '/404' ? '/home' : bare, { title, description, image, type })
     const t = title ? (title.includes(SITE.brandEn) || title.includes(SITE.brandTa) ? title : `${title} · ${SITE.brandEn}`) : seo.title
     const d = description || seo.description || DEFAULT_DESCRIPTION
     const img = image && !image.startsWith('data:') ? absUrl(image) : absUrl(seo.image || DEFAULT_OG_IMAGE)
-    const canonical = absUrl(seo.path)
+    const canonical = absUrl(canonicalPath || seo.path)
     document.title = t
-    document.documentElement.lang = LANG_INFO[lang].html
+    document.documentElement.dataset.contentLang = htmlLang
+    document.documentElement.lang = LANG_INFO[htmlLang].html
     setMeta('name', 'description', d)
     setMeta('property', 'og:site_name', `${SITE.brandEn} · ${SITE.businessName}`)
     setMeta('property', 'og:title', t)
@@ -60,7 +75,7 @@ export function Seo({ title, description, image, path, type = 'website' }: { tit
     setMeta('property', 'og:type', type)
     setMeta('property', 'og:url', canonical)
     setMeta('property', 'og:image', img)
-    setMeta('property', 'og:locale', LANG_INFO[lang].og)
+    setMeta('property', 'og:locale', LANG_INFO[htmlLang].og)
     setMeta('name', 'twitter:card', 'summary_large_image')
     setMeta('name', 'twitter:title', t)
     setMeta('name', 'twitter:description', d)
@@ -69,12 +84,14 @@ export function Seo({ title, description, image, path, type = 'website' }: { tit
     for (const other of LANGS.filter((l) => l !== lang)) {
       setMeta('property', 'og:locale:alternate', LANG_INFO[other].og)
     }
-    const noindex = import.meta.env.VITE_NOINDEX === '1' || isPreviewHost() || pathname.startsWith('/admin')
+    const noindex = forceNoindex || import.meta.env.VITE_NOINDEX === '1' || isPreviewHost() || pathname.startsWith('/admin')
     setMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow')
     if (VERIFY) setMeta('name', 'google-site-verification', VERIFY)
     upsertLink('canonical', canonical)
     document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((n) => n.remove())
-    for (const alt of hreflangLinks(bare === '/404' ? '/' : bare, ORIGIN)) {
+    const langs = hreflangKey ? (hreflangKey.split(',') as Lang[]) : undefined
+    const alts = hreflangLinks(bare === '/404' ? '/' : bare, ORIGIN, langs)
+    for (const alt of alts) {
       const link = document.createElement('link')
       link.rel = 'alternate'
       link.hreflang = alt.hreflang
@@ -82,13 +99,13 @@ export function Seo({ title, description, image, path, type = 'website' }: { tit
       document.head.appendChild(link)
     }
     document.head.querySelectorAll('script[data-seo-jsonld]').forEach((n) => n.remove())
-    for (const block of jsonLdFor(ORIGIN, { ...seo, title: t, description: d, image: img, type })) {
+    for (const block of jsonLdFor(ORIGIN, { ...seo, title: t, description: d, image: img, type, contentLang: htmlLang, path: canonicalPath || seo.path })) {
       const s = document.createElement('script')
       s.type = 'application/ld+json'
       s.dataset.seoJsonld = '1'
       s.textContent = JSON.stringify(block)
       document.head.appendChild(s)
     }
-  }, [title, description, image, path, type, pathname])
+  }, [title, description, image, path, type, pathname, forceNoindex, canonicalPath, hreflangKey, contentLang])
   return null
 }

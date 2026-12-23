@@ -172,6 +172,31 @@ set
   seo_description = excluded.seo_description,
   og_image = excluded.og_image;
 
+-- Tamil translations for every seeded post. Other languages stay empty until the owner writes them.
+insert into public.post_translations (
+  post_id, lang, title, excerpt, body, seo_title, seo_description, cover_alt, published
+)
+select
+  p.id,
+  'ta',
+  p.title_ta,
+  p.excerpt,
+  p.body,
+  p.seo_title,
+  p.seo_description,
+  p.title_ta,
+  (p.published_at is not null)
+from public.posts p
+on conflict (post_id, lang) do update
+set
+  title = excluded.title,
+  excerpt = excluded.excerpt,
+  body = excluded.body,
+  seo_title = excluded.seo_title,
+  seo_description = excluded.seo_description,
+  cover_alt = excluded.cover_alt,
+  published = excluded.published;
+
 -- Placeholder YouTube URLs (first YouTube video) so the URL check passes; titles are sample only.
 insert into public.videos (youtube_url, title, published, sort_order)
 select v.youtube_url, v.title, v.published, v.sort_order

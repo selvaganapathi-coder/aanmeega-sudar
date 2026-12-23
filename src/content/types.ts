@@ -1,3 +1,5 @@
+import type { Lang } from '../i18n/languages.ts'
+
 export type RasiSlug =
   | 'mesham' | 'rishabam' | 'mithunam' | 'kadagam' | 'simmam' | 'kanni'
   | 'thulam' | 'viruchigam' | 'dhanusu' | 'magaram' | 'kumbam' | 'meenam'
@@ -30,6 +32,19 @@ export interface Panchangam {
   isSample: boolean
 }
 
+export interface BlogTranslation {
+  lang: Lang
+  title: string
+  excerpt: string
+  /** Sanitised HTML from the admin rich-text editor. */
+  bodyHtml: string
+  coverAlt: string
+  seoTitle?: string
+  seoDescription?: string
+  /** Language-level publish flag. Tamil follows the post publish state. */
+  published: boolean
+}
+
 export interface BlogPost {
   id: string
   slug: string
@@ -50,6 +65,14 @@ export interface BlogPost {
   ogImage?: string
   tags?: string[]
   isSample: boolean
+  /** Manual language versions. Tamil is required. */
+  translations: Partial<Record<Lang, BlogTranslation>>
+  /** Language of the title/body currently shown. */
+  contentLang: Lang
+  /** True when the requested language was missing and Tamil is shown instead. */
+  fallback: boolean
+  /** Languages that have a published public version. */
+  availableLangs: Lang[]
 }
 
 export interface Video {

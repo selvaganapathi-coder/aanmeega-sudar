@@ -37,7 +37,8 @@ lazy-loaded, so the sample build doesn't ship it. No secrets are committed; see 
 | --- | --- | --- | --- |
 | `rasi_palan` | `published = true` | latest `start_date <= today (IST)` per rasi & period | Rasi palan (12 rasis × daily / weekly / monthly) |
 | `panchangam` | `published = true` | latest `date <= today` | Panchangam |
-| `posts` | `published_at <= now()` | list by `published_at desc`; one by `slug` | Blogs (rich text, cover) |
+| `posts` | `published_at <= now()` | list by `published_at desc`; one by `slug` | Blogs (rich text, cover, language tabs) |
+| `post_translations` | `published = true` and parent post live | nested on `posts` (`post_translations(*)`) | Per-language title, excerpt, body, SEO, cover alt |
 | `videos` | `published = true` | `order by sort_order` | Videos (YouTube links) |
 | `consultations` | `published = true` | `order by sort_order` | Consultation cards |
 | `rasi_catalog` | all | not read (the 12 rasis are static in `src/content/rasi.ts`, same keys) | — |
@@ -53,8 +54,11 @@ lazy-loaded, so the sample build doesn't ship it. No secrets are committed; see 
 | `rasi_palan.lucky_number / lucky_colour_ta / lucky_direction_ta` | lucky tiles | Optional. |
 | `rasi_palan.published` | — | Admin saves with `published = true` (no draft palan in v1). |
 | `panchangam.date, thithi, nakshatram, yogam, rahu_kalam, yamagandam, nalla_neram, notes, published` | same | Home strip shows thithi, nakshatram, rahu kalam, nalla neram. Upsert on `date`. |
-| `posts.title_ta, slug, excerpt, body, category, tags, seo_title, seo_description, og_image` | same | `body` is sanitised HTML from the admin editor (DOMPurify on save and on render). |
-| `posts.published_at` | `status` + date | `null` = draft; Publish sets it to the chosen date. |
+| `posts.slug, category, tags, cover_image, published_at, og_image` | shared post fields | One slug and cover for every language. `published_at` null = draft post. |
+| `posts.title_ta, excerpt, body, seo_title, seo_description` | Tamil copy | Kept in sync with the Tamil translation so older readers do not lose data. |
+| `post_translations.lang, title, excerpt, body, seo_title, seo_description, cover_alt, published` | language tab | Tamil is required. Other languages are optional and written by hand. `body` is sanitised HTML (DOMPurify on save and on render). |
+| `posts.published_at` | `status` + date | `null` = draft; Publish sets it to the chosen date. Tamil goes live with the post. |
+| `post_translations.published` | language publish | Public only when this flag is true **and** the parent post is live. |
 | `posts.cover_image` | cover | Stored as a bucket path (`posts/{slug}/cover-<ts>.webp`); absolute URLs also accepted. |
 | `videos.youtube_url, title, published, sort_order` | same | Admin accepts youtube.com / youtu.be links and saves `https://www.youtube.com/watch?v=<id>`. Thumbnail from `i.ytimg.com`. |
 | `consultations.service, description, whatsapp_text, published, sort_order` | card title, text, WhatsApp button | WhatsApp link: `https://wa.me/919894958643?text=<whatsapp_text>`. |
@@ -72,7 +76,13 @@ Public URL: `{SUPABASE_URL}/storage/v1/object/public/images/{path}`.
 ## Build-time use
 
 `scripts/postbuild.mjs` (on Cloudflare Pages builds with the env vars set) reads published posts
-with the anon key via REST to prerender article meta / OG tags and list them in `sitemap.xml`.
+and published translations with the anon key via REST to prerender article meta / OG tags and list
+them in `sitemap.xml`. Only language versions that exist are prerendered. Missing language URLs
+fall back to Tamil in the app, stay `noindex`, and canonicalise to the Tamil article.
+
+Migration `supabase/migrations/20261223150000_post_translations.sql` copies every existing post
+into a Tamil `post_translations` row. It is **not** applied automatically. Apply it only on
+project `wniriysjehrkypcodnuz` when ready. Do not apply it to any other project.
 
 ## Gaps between Backend's contract and the UI (for Backend)
 
@@ -83,9 +93,8 @@ with the anon key via REST to prerender article meta / OG tags and list them in 
 2. **`site_settings` has no email, phone, address or legal name.** Verification pages need these
    spelled identically everywhere, so they live in `src/config/site.ts`. `site_settings` is not read in v1.
    If they should be admin-editable, add `email`, `phone`, `address`, `legal_name`.
-3. **`posts`** has no `author`, `cover_alt` or read time: author is fixed to மோக்ஷிதா ஜோதிடம், the
-   alt text falls back to the title, and read time is computed from the body. A `cover_alt text`
-   column would help accessibility.
+3. **`posts`** has no `author` or read time: author is fixed to மோக்ஷிதா ஜோதிடம், and read time is
+   computed from the body. Cover alt lives on each `post_translations` row.
 4. **`videos`** has no duration, description or published date: cards show the YouTube thumbnail and
    title only; `created_at` stands in for the date.
 5. **No `is_sample` column:** sample detection relies on the `[மாதிரி` prefix.

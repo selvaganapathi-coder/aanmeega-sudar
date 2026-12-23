@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
-import { LANG_INFO, LANG_STORAGE_KEY, type Lang } from './languages.ts'
+import { isLang, LANG_INFO, LANG_STORAGE_KEY, type Lang } from './languages.ts'
 import { langFromPathname, localizePath } from './paths.ts'
 import { MESSAGES, type Messages } from './messages.ts'
 import { applyLanguageFonts } from './fonts.ts'
@@ -36,7 +36,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }), [lang])
 
   useEffect(() => {
-    document.documentElement.lang = LANG_INFO[lang].html
+    const contentLang = document.documentElement.dataset.contentLang
+    document.documentElement.lang = LANG_INFO[isLang(contentLang) ? contentLang : lang].html
     document.documentElement.setAttribute('data-lang', lang)
     applyLanguageFonts(lang)
     try { localStorage.setItem(LANG_STORAGE_KEY, lang) } catch { /* private mode */ }

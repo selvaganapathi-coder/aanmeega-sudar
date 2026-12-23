@@ -3,6 +3,8 @@ import { newId } from './repo.ts'
 import type { ConsultationInquiry, SiteSettings, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
 import { sampleConsultations, sampleBlogPosts, samplePanchangam, sampleRasiPalan, sampleVideos } from './sampleData.ts'
 import { todayIST } from '../lib/dates.ts'
+import { DEFAULT_LANG, type Lang } from '../i18n/languages.ts'
+import { ensurePostTranslations, isLangPublic, resolveBlogPost, withTamilDisplay } from './blogI18n.ts'
 
 /**
  * Sample adapter (default). Content lives in memory, seeded with labelled sample data.
@@ -60,7 +62,7 @@ function load(): Store {
     return {
       palan: [...savedPalan, ...fresh.palan.filter((p) => !savedKeys.has(keyP(p)))],
       panchangam: mergeById(saved.panchangam, fresh.panchangam, (p) => p.id ?? p.date),
-      posts: mergeById(saved.posts, fresh.posts, (p) => p.id),
+      posts: mergeById(saved.posts, fresh.posts, (p) => p.id).map((p) => withTamilDisplay(ensurePostTranslations(p))),
       videos: mergeById(saved.videos, fresh.videos, (v) => v.id),
       services: saved.services ?? fresh.services,
     }
@@ -116,11 +118,15 @@ export function createSampleRepo(): ContentRepo {
       return ok(p ?? null)
     },
     async listBlogPosts(opts) {
+      const lang: Lang = opts?.lang ?? DEFAULT_LANG
       const list = published()
+        .filter((p) => isLangPublic(p, lang))
+        .map((p) => resolveBlogPost(p, lang))
       return ok(opts?.limit ? list.slice(0, opts.limit) : list)
     },
-    async getBlogPost(slug) {
-      return ok(published().find((p) => p.slug === slug) ?? null)
+    async getBlogPost(slug, lang = DEFAULT_LANG) {
+      const found = published().find((p) => p.slug === slug)
+      return ok(found ? resolveBlogPost(found, lang) : null)
     },
     async listVideos(opts) {
       const list = store.videos.filter((v) => v.published).sort((a, b) => a.sortOrder - b.sortOrder || b.publishedAt.localeCompare(a.publishedAt))
@@ -155,16 +161,18 @@ export function createSampleRepo(): ContentRepo {
       persist()
     },
     async listAllBlogPosts() {
-      return ok([...store.posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)))
+      return ok([...store.posts].map(withTamilDisplay).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)))
     },
     async getBlogPostById(id) {
-      return ok(store.posts.find((p) => p.id === id) ?? null)
+      const found = store.posts.find((p) => p.id === id)
+      return ok(found ? withTamilDisplay(found) : null)
     },
     async saveBlogPost(p) {
       if (store.posts.some((x) => x.slug === p.slug && x.id !== p.id)) throw new Error('இந்த URL (slug) ஏற்கனவே உள்ளது. This slug is already used.')
-      store.posts = [...store.posts.filter((x) => x.id !== p.id), { ...p }]
+      const saved = withTamilDisplay(ensurePostTranslations(p))
+      store.posts = [...store.posts.filter((x) => x.id !== p.id), saved]
       persist()
-      return ok(p)
+      return ok(saved)
     },
     async deleteBlogPost(id) {
       store.posts = store.posts.filter((x) => x.id !== id)

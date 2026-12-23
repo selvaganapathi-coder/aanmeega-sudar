@@ -38,14 +38,25 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 async function supabasePosts() {
   const url = env.VITE_SUPABASE_URL, key = env.VITE_SUPABASE_ANON_KEY
   if (!url || !key) return null
+  const headers = { apikey: key, Authorization: `Bearer ${key}` }
+  const pub = (p) => (!p ? '/og-default.jpg' : /^https?:/.test(p) ? p : `${url}/storage/v1/object/public/images/${p}`)
+  const published = `published_at=not.is.null&published_at=lte.${new Date().toISOString()}`
   try {
-    const res = await fetch(`${url}/rest/v1/posts?select=slug,title_ta,excerpt,seo_title,seo_description,cover_image,og_image&published_at=not.is.null&published_at=lte.${new Date().toISOString()}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-    })
+    let res = await fetch(`${url}/rest/v1/posts?select=slug,title_ta,excerpt,seo_title,seo_description,cover_image,og_image,post_translations(lang,title,excerpt,seo_title,seo_description,published)&${published}`, { headers })
+    if (!res.ok) {
+      res = await fetch(`${url}/rest/v1/posts?select=slug,title_ta,excerpt,seo_title,seo_description,cover_image,og_image&${published}`, { headers })
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const rows = await res.json()
-    const pub = (p) => (!p ? '/og-default.jpg' : /^https?:/.test(p) ? p : `${url}/storage/v1/object/public/images/${p}`)
-    return rows.map((r) => ({ slug: r.slug, title: r.seo_title || r.title_ta, excerpt: r.seo_description || r.excerpt || '', image: pub(r.og_image || r.cover_image) }))
+    return rows.map((r) => {
+      const translations = Array.isArray(r.post_translations) ? r.post_translations.filter((t) => t.published && t.title) : []
+      const langs = translations.length ? [...new Set(translations.map((t) => t.lang))] : ['ta']
+      if (!langs.includes('ta')) langs.unshift('ta')
+      const byLang = {}
+      for (const t of translations) byLang[t.lang] = { title: t.seo_title || t.title, excerpt: t.seo_description || t.excerpt || '' }
+      if (!byLang.ta) byLang.ta = { title: r.seo_title || r.title_ta, excerpt: r.seo_description || r.excerpt || '' }
+      return { slug: r.slug, title: byLang.ta.title, excerpt: byLang.ta.excerpt, image: pub(r.og_image || r.cover_image), langs, byLang }
+    })
   } catch (e) {
     console.warn('postbuild: could not fetch posts from Supabase, sitemap lists static routes only:', e.message)
     return []
@@ -57,7 +68,8 @@ const template = readFileSync(join(dist, 'index.html'), 'utf8')
 function render(meta) {
   let html = template
   const lang = meta.lang || 'ta'
-  const info = LANG_INFO[lang]
+  const contentLang = meta.contentLang || lang
+  const info = LANG_INFO[contentLang]
   const bare = stripLangPrefix(meta.path).path
   html = html.replace(/<html lang="[^"]*"/, `<html lang="${info.html}"`)
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`)
@@ -71,7 +83,7 @@ function render(meta) {
   extras.push(`<meta property="og:url" content="${esc(abs(meta.path))}" />`)
   extras.push(`<meta property="og:image:alt" content="${esc(meta.title)}" />`)
   extras.push(`<link rel="canonical" href="${esc(abs(meta.path))}" />`)
-  for (const alt of hreflangLinks(bare, ORIGIN)) extras.push(`<link rel="alternate" hreflang="${alt.hreflang}" href="${esc(alt.href)}" />`)
+  for (const alt of hreflangLinks(bare, ORIGIN, meta.hreflangLangs)) extras.push(`<link rel="alternate" hreflang="${alt.hreflang}" href="${esc(alt.href)}" />`)
   extras.push(`<meta name="twitter:card" content="summary_large_image" />`)
   extras.push(`<meta name="twitter:title" content="${esc(meta.title)}" />`)
   extras.push(`<meta name="twitter:description" content="${esc(meta.description)}" />`)
@@ -122,7 +134,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${all.map((m) => {
   const bare = stripLangPrefix(m.path).path
-  const alts = hreflangLinks(bare, ORIGIN).map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`).join('\n')
+  const alts = hreflangLinks(bare, ORIGIN, m.hreflangLangs).map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`).join('\n')
   return `  <url>\n    <loc>${esc(abs(m.path))}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${m.changefreq}</changefreq>\n    <priority>${m.priority.toFixed(1)}</priority>\n${alts}\n  </url>`
 }).join('\n')}
 </urlset>
