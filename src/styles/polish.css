@@ -304,3 +304,10 @@ body.reading-page .wa-float{display:none}
 footer.site{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .section-head{margin-bottom:16px}
 .block{padding:40px 0}
+
+.porutham-stars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;list-style:none;padding:0;margin:16px 0 0}
+.porutham-stars li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:600}
+.porutham-stars span{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--bg-soft);font-size:13px;flex:0 0 28px}
+.period-palan-grid .card h2,.card-grid .card h2{display:flex;align-items:center;gap:10px;font-size:1.15rem}
+.period-palan-grid .card h2 img,.card-grid .card h2 img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.period-palan-grid .card p{line-height:1.7}

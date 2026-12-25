@@ -43,6 +43,7 @@ for (const path of routes) {
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 })
   await page.waitForSelector('.site-header', { timeout: 20000 })
   await page.waitForSelector('#main h1', { timeout: 20000 })
+  await page.waitForFunction(() => !document.querySelector('.loading'), { timeout: 12000 }).catch(() => {})
   await page.waitForTimeout(250)
   let html = await page.content()
   html = html.replace(/<script type="module" src="\/src\/main.tsx"><\/script>/, '')

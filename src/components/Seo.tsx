@@ -50,10 +50,12 @@ export interface SeoProps {
   canonicalPath?: string
   hreflangLangs?: Lang[]
   contentLang?: Lang
+  datePublished?: string
+  dateModified?: string
 }
 
 /** Updates title, description, canonical, hreflang, Open Graph, Twitter and JSON-LD. */
-export function Seo({ title, description, image, path, type = 'website', noindex: forceNoindex, canonicalPath, hreflangLangs, contentLang }: SeoProps) {
+export function Seo({ title, description, image, path, type = 'website', noindex: forceNoindex, canonicalPath, hreflangLangs, contentLang, datePublished, dateModified }: SeoProps) {
   const { pathname } = useLocation()
   const hreflangKey = hreflangLangs?.join(',') ?? ''
   useEffect(() => {
@@ -99,13 +101,13 @@ export function Seo({ title, description, image, path, type = 'website', noindex
       document.head.appendChild(link)
     }
     document.head.querySelectorAll('script[data-seo-jsonld]').forEach((n) => n.remove())
-    for (const block of jsonLdFor(ORIGIN, { ...seo, title: t, description: d, image: img, type, contentLang: htmlLang, path: canonicalPath || seo.path })) {
+    for (const block of jsonLdFor(ORIGIN, { ...seo, title: t, description: d, image: img, type, contentLang: htmlLang, path: canonicalPath || seo.path, datePublished, dateModified })) {
       const s = document.createElement('script')
       s.type = 'application/ld+json'
       s.dataset.seoJsonld = '1'
       s.textContent = JSON.stringify(block)
       document.head.appendChild(s)
     }
-  }, [title, description, image, path, type, pathname, forceNoindex, canonicalPath, hreflangKey, contentLang])
+  }, [title, description, image, path, type, pathname, forceNoindex, canonicalPath, hreflangKey, contentLang, datePublished, dateModified])
   return null
 }

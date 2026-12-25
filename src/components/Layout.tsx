@@ -252,6 +252,10 @@ export function Footer() {
               <li><Link to={lp('/')}>{t.navHome}</Link></li>
               <li><Link to={lp('/rasi-palan')}>{t.navRasi}</Link></li>
               <li><Link to={lp('/panchangam')}>{t.navPanchangam}</Link></li>
+              <li><Link to={lp('/thirumana-porutham')}>{lang === 'ta' ? 'திருமண பொருத்தம்' : 'Marriage matching'}</Link></li>
+              <li><Link to={lp('/rasi-palan/vara-palan')}>{lang === 'ta' ? 'வார ராசி பலன்' : 'Weekly rasi palan'}</Link></li>
+              <li><Link to={lp('/rasi-palan/matha-palan')}>{lang === 'ta' ? 'மாத ராசி பலன்' : 'Monthly rasi palan'}</Link></li>
+              <li><Link to={lp('/rasi-palan-2027')}>{lang === 'ta' ? '2027 ராசி பலன்' : '2027 rasi palan'}</Link></li>
               <li><Link to={lp('/jathagam')}>{t.navAi}</Link></li>
               <li><Link to={lp('/consultation')}>{t.navConsult}</Link></li>
               <li><Link to={lp('/pricing')}>{t.navServices}</Link></li>

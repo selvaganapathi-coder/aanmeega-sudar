@@ -1,4 +1,5 @@
 import type { Lang } from './languages.ts'
+import { translatePanchangamText } from './panchangamTerms.ts'
 
 type Dict = Record<Lang, string>
 
@@ -78,5 +79,5 @@ const SAMPLE_PAN: Record<string, Dict> = {
 export const localizePanchangamValue = (value: string | undefined, lang: Lang) => {
   if (!value) return ''
   const cleaned = value.replace(/^\s*\[மாதிரி\s*\/\s*SAMPLE\]\s*/, '')
-  return SAMPLE_PAN[cleaned]?.[lang] ?? cleaned
+  return SAMPLE_PAN[cleaned]?.[lang] ?? translatePanchangamText(cleaned, lang)
 }

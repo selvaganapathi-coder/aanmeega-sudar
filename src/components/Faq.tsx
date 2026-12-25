@@ -26,7 +26,7 @@ export function FaqBlock() {
 }
 
 export function RelatedLinks() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   return (
     <nav className="related-links wrap" aria-label={t.relatedLinks}>
       <p className="kicker">{t.relatedLinks}</p>
@@ -34,6 +34,11 @@ export function RelatedLinks() {
         <li><LLink to="/">{t.linkHome}</LLink></li>
         <li><LLink to="/jathagam">{t.linkJathagam}</LLink></li>
         <li><LLink to="/rasi-palan">{t.linkRasi}</LLink></li>
+        <li><LLink to="/panchangam">{t.navPanchangam}</LLink></li>
+        <li><LLink to="/rasi-palan/vara-palan">{lang === 'ta' ? 'வார ராசி பலன்' : 'Weekly rasi palan'}</LLink></li>
+        <li><LLink to="/rasi-palan/matha-palan">{lang === 'ta' ? 'மாத ராசி பலன்' : 'Monthly rasi palan'}</LLink></li>
+        <li><LLink to="/rasi-palan-2027">{lang === 'ta' ? '2027 ராசி பலன்' : '2027 rasi palan'}</LLink></li>
+        <li><LLink to="/thirumana-porutham">{lang === 'ta' ? 'திருமண பொருத்தம்' : 'Marriage matching'}</LLink></li>
         <li><LLink to="/consultation">{t.navConsult}</LLink></li>
         <li><LLink to="/pricing">{t.linkServices}</LLink></li>
       </ul>

@@ -137,7 +137,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                     to={hrefFor(r.slug)}
                     aria-current={r.slug === slug ? 'page' : undefined}
                   >
-                    <img src={rasiArt(r.slug, 640)} alt="" width={30} height={30} loading="lazy" />
+                    <img src={rasiArt(r.slug, 160)} alt={`${rasi(r.slug)} ராசி`} width={30} height={30} loading="lazy" />
                     <span>{rasi(r.slug)}</span>
                   </Link>
                 ))}
@@ -155,7 +155,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                 <div className="rasi-sheet-grid">
                   {RASIS.map((r) => (
                     <Link key={r.slug} to={hrefFor(r.slug)} className={r.slug === slug ? 'on' : ''} onClick={() => setSheet(false)}>
-                      <img src={rasiArt(r.slug, 640)} alt="" width={40} height={40} />
+                      <img src={rasiArt(r.slug, 160)} alt={`${rasi(r.slug)} ராசி`} width={40} height={40} />
                       <span>{rasi(r.slug)}</span>
                     </Link>
                   ))}
@@ -176,7 +176,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
             {data && (
               <>
                 <header className="palan-read-head">
-                  <img className="palan-read-art" src={rasiArt(slug, 640)} alt="" width={64} height={64} />
+                  <img className="palan-read-art" src={rasiArt(slug, 160)} alt={`${name} ராசி`} width={64} height={64} />
                   <div>
                     <h1>{period === 'daily' ? rasiCopy(lang, slug, name, RASI_VEDIC_EN[slug], '').h1 : `${name} — ${pInfo(period).heading}`}</h1>
                     {main && <p className="palan-date-pill">{periodDateLabel(period, main.periodStart, lang)}</p>}
