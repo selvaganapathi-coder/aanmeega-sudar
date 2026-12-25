@@ -14,6 +14,7 @@ import About from './pages/About.tsx'
 import Contact from './pages/Contact.tsx'
 import PolicyPage from './pages/PolicyPage.tsx'
 import NotFound from './pages/NotFound.tsx'
+import PanchangamPage from './pages/PanchangamPage.tsx'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { PREFIXED_LANGS } from './i18n/languages.ts'
 import { localizePath, stripLangPrefix } from './i18n/paths.ts'
@@ -39,6 +40,7 @@ export default function App() {
             <Route key={lang} path={`/${lang}`} element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="jathagam" element={<Jathagam />} />
+              <Route path="panchangam" element={<PanchangamPage />} />
               <Route path="rasi-palan" element={<RasiPalanPage />} />
               <Route path="rasi-palan/:rasi" element={<RasiPalanPage />} />
               <Route path="blog" element={<BlogList />} />
@@ -59,6 +61,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="jathagam" element={<Jathagam />} />
+              <Route path="panchangam" element={<PanchangamPage />} />
             <Route path="rasi-palan" element={<RasiPalanPage />} />
             <Route path="rasi-palan/:rasi" element={<RasiPalanPage />} />
             <Route path="blog" element={<BlogList />} />

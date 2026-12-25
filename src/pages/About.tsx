@@ -1,4 +1,5 @@
 import { Seo } from '../components/Seo.tsx'
+import { ABOUT_COPY } from '../seo/pageCopy.ts'
 import { PageHead } from '../components/Decor.tsx'
 import { BilingualBlocks, LangJump } from '../components/Bilingual.tsx'
 import { BusinessDetails } from '../components/BusinessCard.tsx'
@@ -11,8 +12,8 @@ export default function About() {
   const { t, lp, lang, brand } = useI18n()
   return (
     <>
-      <Seo path={lp('/about')} title={t.aboutTitle} description={t.aboutLead} />
-      <PageHead kicker={`${t.aboutTitle} · ${SITE.businessName}`} title={t.aboutTitle} lead={t.aboutLead} />
+      <Seo path={lp('/about')} />
+      <PageHead kicker={`${t.aboutTitle} · ${SITE.businessName}`} title={ABOUT_COPY[lang].h1} lead={t.aboutLead} />
       <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
           <div className="palan-panel policy-panel">

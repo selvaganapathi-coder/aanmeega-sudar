@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Seo } from '../components/Seo.tsx'
+import { JATHAGAM_COPY } from '../seo/pageCopy.ts'
 import { PageHead, WaIcon } from '../components/Decor.tsx'
 import { FaqBlock, RelatedLinks } from '../components/Faq.tsx'
 import { LLink } from '../components/LLink.tsx'
@@ -26,7 +27,7 @@ export default function Jathagam() {
   return (
     <>
       <Seo path={lp('/jathagam')} />
-      <PageHead kicker={`${t.navAi} · ${SITE.businessName}`} title={t.jathagamTitle} lead={t.interiorTrust} />
+      <PageHead kicker={`${t.navAi} · ${SITE.businessName}`} title={JATHAGAM_COPY[lang].h1} lead={t.interiorTrust} />
       <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
           <form className="jathagam-form" onSubmit={send} data-clarity-mask="true">

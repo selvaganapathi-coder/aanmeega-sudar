@@ -1,6 +1,11 @@
 // Direct-load checks for language fallback article URLs and unknown-slug 404s.
 import { spawn } from 'node:child_process'
 import { chromium } from 'playwright'
+import { fallbackTarget } from './e2e-fallback-target.mjs'
+
+const target = fallbackTarget()
+const FALLBACK = `/${target.lang}/blog/${target.slug}`
+const TAMIL = `https://aanmeegasudar.in/blog/${target.slug}`
 
 const PORT = process.env.PORT || '4174'
 const BASE = process.env.BASE_URL || `http://127.0.0.1:${PORT}`
@@ -24,11 +29,11 @@ const server = process.env.BASE_URL
 
 try {
   await waitForServer(BASE + '/')
-  const fallback = await fetch(BASE + '/en/blog/sample-article-pooja')
+  const fallback = await fetch(BASE + FALLBACK)
   const fallbackHtml = await fallback.text()
   ok(fallback.status === 200, `fallback URL returns 200 (got ${fallback.status})`)
   ok(/noindex/i.test(fallbackHtml), 'fallback HTML is noindex')
-  ok(fallbackHtml.includes('rel="canonical" href="https://aanmeegasudar.in/blog/sample-article-pooja"'), 'fallback canonical points to Tamil')
+  ok(fallbackHtml.includes(`rel="canonical" href="${TAMIL}"`), 'fallback canonical points to Tamil')
   ok(!/Page not found/i.test(fallbackHtml), 'fallback HTML is not the 404 page')
 
   const missing = await fetch(BASE + '/en/blog/does-not-exist')
@@ -39,7 +44,7 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
-  const res = await page.goto(BASE + '/en/blog/sample-article-pooja', { waitUntil: 'networkidle' })
+  const res = await page.goto(BASE + FALLBACK, { waitUntil: 'networkidle' })
   await page.waitForSelector('#main h1', { timeout: 15000 })
   const robots = await page.locator('meta[name="robots"]').getAttribute('content')
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
@@ -47,7 +52,7 @@ try {
   const h1 = await page.locator('h1').first().innerText()
   ok(res?.status() === 200, `browser fallback status 200 (got ${res?.status()})`)
   ok(robots === 'noindex, nofollow', `browser fallback robots (${robots})`)
-  ok(canonical === 'https://aanmeegasudar.in/blog/sample-article-pooja', `browser fallback canonical (${canonical})`)
+  ok(canonical === TAMIL, `browser fallback canonical (${canonical})`)
   ok(/currently available in Tamil/i.test(note), `browser fallback note (${note})`)
   ok(h1.length > 0 && !/not found/i.test(h1), `browser fallback title (${h1})`)
   ok(errors.length === 0, `browser fallback has no console errors (${errors[0] || ''})`)

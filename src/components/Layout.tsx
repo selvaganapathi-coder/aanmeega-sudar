@@ -46,31 +46,23 @@ function ReadingPageClass() {
 }
 
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
-  const { pathname, hash } = useLocation()
   const { t, lp } = useI18n()
   const NAV = [
     { to: lp('/'), label: t.navHome, end: true },
     { to: lp('/rasi-palan'), label: t.navRasi },
-    { to: lp('/#panchangam'), label: t.navPanchangam, hash: true },
+    { to: lp('/panchangam'), label: t.navPanchangam },
     { to: lp('/jathagam'), label: t.navAi },
     { to: lp('/consultation'), label: t.navConsult },
     { to: lp('/blog'), label: t.navBlog },
     { to: lp('/contact'), label: t.navContact },
   ]
-  const homePath = lp('/')
   return (
     <>
-      {NAV.map((n) =>
-        n.hash ? (
-          <Link key={n.to} to={n.to} onClick={onNavigate} className={pathname === homePath && hash === '#panchangam' ? 'on' : ''}>
-            {n.label}
-          </Link>
-        ) : (
-          <NavLink key={n.to} to={n.to} end={n.end} onClick={onNavigate} className={({ isActive }) => (isActive && !(n.end && hash === '#panchangam') ? 'on' : '')}>
+      {NAV.map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.end} onClick={onNavigate} className={({ isActive }) => (isActive ? 'on' : '')}>
             {n.label}
           </NavLink>
-        ),
-      )}
+      ))}
     </>
   )
 }
@@ -93,7 +85,7 @@ function AuspiciousItems({ items, sample }: { items: [string, string][]; sample?
     <>
       <span className="aus-om" aria-hidden="true">ௐ</span>
       {items.map(([k, v]) => (
-        <span key={k} className="aus-item"><b>{k}</b> {v}</span>
+        <span key={k} className="aus-item" {...(k === '📅' ? { 'data-today-date': '' } : {})}><b>{k}</b> {v}</span>
       ))}
       {sample && <span className="aus-sample">{sample}</span>}
     </>
@@ -131,7 +123,7 @@ function AuspiciousBar() {
 
   return (
     <Link
-      to={lp('/#panchangam')}
+      to={lp('/panchangam')}
       className={`aus-bar${paused ? ' is-paused' : ''}`}
       aria-label={t.panchangamKicker}
       onPointerEnter={() => setPaused(true)}
@@ -259,7 +251,7 @@ export function Footer() {
             <ul>
               <li><Link to={lp('/')}>{t.navHome}</Link></li>
               <li><Link to={lp('/rasi-palan')}>{t.navRasi}</Link></li>
-              <li><Link to={lp('/#panchangam')}>{t.navPanchangam}</Link></li>
+              <li><Link to={lp('/panchangam')}>{t.navPanchangam}</Link></li>
               <li><Link to={lp('/jathagam')}>{t.navAi}</Link></li>
               <li><Link to={lp('/consultation')}>{t.navConsult}</Link></li>
               <li><Link to={lp('/pricing')}>{t.navServices}</Link></li>

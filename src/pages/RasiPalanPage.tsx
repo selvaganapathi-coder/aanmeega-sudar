@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Seo, absUrl } from '../components/Seo.tsx'
+import { RASI_HUB_COPY, rasiCopy } from '../seo/pageCopy.ts'
+import { RASI_VEDIC_EN } from '../i18n/rasiNames.ts'
 import { ErrorNote, Loading, SampleNotice } from '../components/Decor.tsx'
 import { ShareButtons } from '../components/ShareButtons.tsx'
 import { RelatedLinks } from '../components/Faq.tsx'
@@ -93,16 +95,16 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
     <>
       <Seo
         path={isRoot ? lp('/rasi-palan') : path}
-        title={isRoot ? t.rasiPalanTitle : `${name} ${t.rasiPalanTitle}`}
-        description={`${name} — ${t.rasiPalanLead} ${SITE.brandEn} · ${SITE.businessName}.`}
+        title={isRoot ? RASI_HUB_COPY[lang].title : rasiCopy(lang, slug, name, RASI_VEDIC_EN[slug], lang === 'ta' ? SITE.brandTa : SITE.brandEn).title}
+        description={isRoot ? RASI_HUB_COPY[lang].description : rasiCopy(lang, slug, name, RASI_VEDIC_EN[slug], lang === 'ta' ? SITE.brandTa : SITE.brandEn).description}
       />
       {isRoot ? (
         <section className="rasi-index-head">
           <div className="wrap">
             {CONTENT_MODE === 'sample' && <span className="badge">{t.sampleBanner}</span>}
             <p className="kicker">{t.navRasi} · {SITE.businessName}</p>
-            <h1>{indexTitle}</h1>
-            <span className="date-badge">{formatLong(todayIST(), lang)}</span>
+            <h1>{period === 'daily' ? RASI_HUB_COPY[lang].h1 : indexTitle}</h1>
+            <span className="date-badge" data-today-date="">{formatLong(todayIST(), lang)}</span>
           </div>
         </section>
       ) : null}
@@ -176,7 +178,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                 <header className="palan-read-head">
                   <img className="palan-read-art" src={rasiArt(slug, 640)} alt="" width={64} height={64} />
                   <div>
-                    <h1>{name} — {pInfo(period).heading}</h1>
+                    <h1>{period === 'daily' ? rasiCopy(lang, slug, name, RASI_VEDIC_EN[slug], '').h1 : `${name} — ${pInfo(period).heading}`}</h1>
                     {main && <p className="palan-date-pill">{periodDateLabel(period, main.periodStart, lang)}</p>}
                     <p className="palan-credit">{SITE.businessName}</p>
                     {main?.isSample && <SampleNotice />}
