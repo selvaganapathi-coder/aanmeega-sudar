@@ -92,7 +92,7 @@ function render(meta) {
   if (VERIFY) extras.push(`<meta name="google-site-verification" content="${esc(VERIFY)}" />`)
   const font = googleFontHref(lang)
   if (font) extras.push(`<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href="${esc(font)}" />`)
-  for (const block of jsonLdFor(ORIGIN, meta)) extras.push(`<script type="application/ld+json">${JSON.stringify(block).replace(/</g, '\\u003c')}</script>`)
+  for (const block of jsonLdFor(ORIGIN, meta)) extras.push(`<script type="application/ld+json" data-seo-jsonld="1">${JSON.stringify(block).replace(/</g, '\\u003c')}</script>`)
   html = html.replace(/<meta property="og:image" content="[^"]*" \/>/, extras.join('\n    '))
   html = html.replace('<!--robots-->', NOINDEX || meta.noindex ? '<meta name="robots" content="noindex, nofollow" />' : '<meta name="robots" content="index, follow" />')
   html = html.replace('<div id="root"></div>', `<div id="root"><main><h1>${esc(meta.h1 || meta.title)}</h1><p>${esc(meta.description)}</p><p>${esc(SITE.brandEn)} · ${esc(SITE.businessName)} · Owner: ${esc(SITE.ownerName)}</p></main></div>`)

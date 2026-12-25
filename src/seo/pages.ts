@@ -8,6 +8,8 @@ import { MESSAGES } from '../i18n/messages.ts'
 import { rasiName, RASI_VEDIC_EN } from '../i18n/rasiNames.ts'
 import { BRAND } from '../i18n/brand.ts'
 import { DEFAULT_OG_IMAGE } from './meta.ts'
+import { PANCHANGAM_COPY } from './panchangamCopy.ts'
+import { ABOUT_COPY, CONSULT_COPY, HOME_COPY, JATHAGAM_COPY, RASI_HUB_COPY, rasiCopy } from './pageCopy.ts'
 
 export interface PageSeo {
   path: string
@@ -45,41 +47,21 @@ export function seoFor(lang: Lang, barePath: string, extra?: { title?: string; d
     const info = RASIS.find((r) => r.slug === slug)
     if (info) {
       const name = rasiName(lang, info.slug)
-      const titles: Record<Lang, string> = {
-        ta: `${name} ராசி பலன் இன்று · ${RASI_VEDIC_EN[info.slug]} horoscope`,
-        en: `${name} horoscope today · ${RASI_VEDIC_EN[info.slug]} rashifal`,
-        hi: `${name} राशिफल आज · ${name} राशि का आज का फल`,
-        te: `${name} రాశి ఫలం ఈరోజు · ${name} horoscope`,
-        ml: `${name} രാശിഫലം ഇന്ന് · ${name} horoscope`,
-        kn: `${name} ರಾಶಿ ಭವಿಷ್ಯ ಇಂದು · ${name} horoscope`,
-        mr: `${name} राशिभविष्य आज · ${name} horoscope`,
-        bn: `${name} রাশিফল আজ · ${name} horoscope`,
-        gu: `${name} રાશિફળ આજે · ${name} horoscope`,
-      }
-      const desc: Record<Lang, string> = {
-        ta: `${name} (${info.en}) — தினசரி, வார, மாத ராசி பலன். ${b}. உரிமையாளர் ${SITE.ownerName}.`,
-        en: `${name} (${RASI_VEDIC_EN[info.slug]}) daily, weekly and monthly horoscope. ${b}. Owner ${SITE.ownerName}.`,
-        hi: `${name} राशि का आज का राशिफल, साप्ताहिक और मासिक फल। ${b}। स्वामी ${SITE.ownerName}।`,
-        te: `${name} రాశి — రోజువారీ, వార, నెల ఫలాలు. ${b}. యజమాని ${SITE.ownerName}.`,
-        ml: `${name} രാശി — ദൈനംദിന, ആഴ്ച, മാസ ഫലം. ${b}. ഉടമ ${SITE.ownerName}.`,
-        kn: `${name} ರಾಶಿ — ದೈನಂದಿನ, ವಾರ ಮತ್ತು ಮಾಸಿಕ ಭವಿಷ್ಯ. ${b}. ಮಾಲೀಕರು ${SITE.ownerName}.`,
-        mr: `${name} रास — दैनिक, साप्ताहिक आणि मासिक भविष्य. ${b}. मालक ${SITE.ownerName}.`,
-        bn: `${name} রাশি — দৈনিক, সাপ্তাহিক ও মাসিক রাশিফল। ${b}। মালিক ${SITE.ownerName}।`,
-        gu: `${name} રાશિ — દૈનિક, સાપ્તાહિક અને માસિક રાશિફળ. ${b}. માલિક ${SITE.ownerName}.`,
-      }
-      return page(lang, barePath, `${titles[lang]} · ${SITE.brandEn}`, desc[lang], `${name} ${m.rasiPalanTitle}`, 0.8, 'daily')
+      const copy = rasiCopy(lang, info.slug, name, RASI_VEDIC_EN[info.slug], lang === 'ta' ? SITE.brandTa : SITE.brandEn)
+      return page(lang, barePath, copy.title, copy.description, copy.h1, 0.8, 'daily')
     }
   }
 
   const table: Record<string, () => PageSeo> = {
-    '/': () => page(lang, '/', homeTitle(lang), homeDesc(lang), BRAND[lang], 1, 'daily'),
-    '/jathagam': () => page(lang, '/jathagam', jathagamTitle(lang), jathagamDesc(lang), m.jathagamTitle, 0.95, 'weekly'),
-    '/rasi-palan': () => page(lang, '/rasi-palan', rasiTitle(lang), rasiDesc(lang), m.rasiPalanTitle, 0.9, 'daily'),
+    '/': () => page(lang, '/', HOME_COPY[lang].title, HOME_COPY[lang].description, HOME_COPY[lang].h1, 1, 'daily'),
+    '/panchangam': () => page(lang, '/panchangam', PANCHANGAM_COPY[lang].title.includes('|') ? PANCHANGAM_COPY[lang].title : `${PANCHANGAM_COPY[lang].title} | ${SITE.brandEn}`, PANCHANGAM_COPY[lang].description, PANCHANGAM_COPY[lang].h1, 0.9, 'daily'),
+    '/jathagam': () => page(lang, '/jathagam', JATHAGAM_COPY[lang].title, JATHAGAM_COPY[lang].description, JATHAGAM_COPY[lang].h1, 0.95, 'weekly'),
+    '/rasi-palan': () => page(lang, '/rasi-palan', RASI_HUB_COPY[lang].title, RASI_HUB_COPY[lang].description, RASI_HUB_COPY[lang].h1, 0.9, 'daily'),
     '/blog': () => page(lang, '/blog', `${m.navBlog} · ${SITE.brandEn}`, m.blogsLead + ' ' + b, m.navBlog, 0.7, 'weekly'),
     '/videos': () => page(lang, '/videos', `${m.navVideos} · ${SITE.brandEn}`, m.videosLead + ' ' + b, m.videosTitle, 0.5, 'weekly'),
-    '/consultation': () => page(lang, '/consultation', `${m.consultPageTitle} · ${SITE.brandEn}`, `${m.consultPageLead} ${SITE.businessName}. WhatsApp ${SITE.phone}. Owner ${SITE.ownerName}.`, m.consultPageTitle, 0.8, 'monthly'),
+    '/consultation': () => page(lang, '/consultation', CONSULT_COPY[lang].title, CONSULT_COPY[lang].description, CONSULT_COPY[lang].h1, 0.8, 'monthly'),
     '/pricing': () => page(lang, '/pricing', `${m.priceTitle} · ${SITE.brandEn}`, `${m.priceLead} ${PRICE_LIST.map((s) => `${s.titleEn} ₹${s.priceInr}`).join(', ')}. ${SITE.businessName}.`, m.priceTitle, 0.8, 'monthly'),
-    '/about': () => page(lang, '/about', `${m.aboutTitle} · ${SITE.brandEn}`, m.aboutLead, m.aboutTitle, 0.6, 'yearly'),
+    '/about': () => page(lang, '/about', ABOUT_COPY[lang].title, ABOUT_COPY[lang].description, ABOUT_COPY[lang].h1, 0.6, 'yearly'),
     '/contact': () => page(lang, '/contact', `${m.contactTitle} · ${SITE.brandEn}`, `${m.contactLead} ${SITE.email} · ${SITE.phone}. ${SITE.businessName}.`, m.contactTitle, 0.6, 'yearly'),
   }
   if (table[barePath]) {
@@ -97,73 +79,12 @@ export function seoFor(lang: Lang, barePath: string, extra?: { title?: string; d
   return page(lang, barePath, extra?.title || brandLine(lang), extra?.description || m.seoLanding, extra?.h1 || BRAND[lang], 0.4, 'monthly')
 }
 
-function jathagamTitle(lang: Lang): string {
-  const map: Record<Lang, string> = {
-    ta: 'இலவச ஜாதகம் · Free Jathagam / Kundli',
-    en: 'Free Kundli / Jathagam · Vedic birth chart',
-    hi: 'मुफ़्त कुंडली · Free Kundli online',
-    te: 'ఉచిత జాతకం · Free Kundli / Jathagam',
-    ml: 'സൗജന്യ ജാതകം · Free Kundli',
-    kn: 'ಉಚಿತ ಜಾತಕ · Free Kundli',
-    mr: 'मोफत कुंडली · Free Kundli',
-    bn: 'বিনামূল্যে কুষ্ঠি · Free Kundli',
-    gu: 'મફત કુંડળી · Free Kundli',
-  }
-  return `${map[lang]} · ${SITE.brandEn}`
-}
-function jathagamDesc(lang: Lang): string {
-  const map: Record<Lang, string> = {
-    ta: `ஜாதகம் / குண்ட்லி அறிக்கை, திருமணப் பொருத்தம் மற்றும் ஆன்லைன் ஆலோசனை. ${SITE.brandTa} · ${SITE.businessName}. உரிமையாளர் ${SITE.ownerNameTa}.`,
-    en: `Jathagam / kundli report, marriage matching and online consultation. ${SITE.brandEn} by ${SITE.businessName}. Owner ${SITE.ownerName}.`,
-    hi: `कुंडली रिपोर्ट, विवाह मिलान और ऑनलाइन परामर्श। ${SITE.brandEn} · ${SITE.businessName}। स्वामी ${SITE.ownerName}।`,
-    te: `జాతక నివేదిక, వివాహ పొంతన మరియు ఆన్‌లైన్ సంప్రదింపు. ${SITE.brandEn} · ${SITE.businessName}. యజమాని ${SITE.ownerName}.`,
-    ml: `ജാതക റിപ്പോർട്ട്, വിവാഹ പൊരുത്തം, ഓൺലൈൻ ആലോചന. ${SITE.brandEn} · ${SITE.businessName}. ഉടമ ${SITE.ownerName}.`,
-    kn: `ಜಾತಕ ವರದಿ, ವಿವಾಹ ಹೊಂದಾಣಿಕೆ ಮತ್ತು ಆನ್‌ಲೈನ್ ಸಮಾಲೋಚನೆ. ${SITE.brandEn} · ${SITE.businessName}. ಮಾಲೀಕರು ${SITE.ownerName}.`,
-    mr: `कुंडली अहवाल, विवाह जुळवणी आणि ऑनलाइन सल्ला. ${SITE.brandEn} · ${SITE.businessName}. मालक ${SITE.ownerName}.`,
-    bn: `কুষ্ঠি রিপোর্ট, বিবাহ মিল ও অনলাইন পরামর্শ। ${SITE.brandEn} · ${SITE.businessName}। মালিক ${SITE.ownerName}।`,
-    gu: `કુંડળી અહેવાલ, લગ્ન મેળ અને ઑનલાઇન સલાહ. ${SITE.brandEn} · ${SITE.businessName}. માલિક ${SITE.ownerName}.`,
-  }
-  return map[lang]
-}
-function homeTitle(lang: Lang): string {
-  const map: Record<Lang, string> = {
-    ta: 'ஆன்மீகச் சுடர் · ராசி பலன், பஞ்சாங்கம், ஜாதகம்',
-    en: 'Aanmeega Sudar · Horoscope, Panchang, Kundli',
-    hi: 'Aanmeega Sudar · राशिफल, पंचांग, कुंडली',
-    te: 'Aanmeega Sudar · రాశి ఫలాలు, పంచాంగం, జాతకం',
-    ml: 'Aanmeega Sudar · രാശിഫലം, പഞ്ചാംഗം, ജാതകം',
-    kn: 'Aanmeega Sudar · ರಾಶಿ ಭವಿಷ್ಯ, ಪಂಚಾಂಗ, ಜಾತಕ',
-    mr: 'Aanmeega Sudar · राशिभविष्य, पंचांग, कुंडली',
-    bn: 'Aanmeega Sudar · রাশিফল, পঞ্জিকা, কুষ্ঠি',
-    gu: 'Aanmeega Sudar · રાશિફળ, પંચાંગ, કુંડળી',
-  }
-  return `${map[lang]} · ${SITE.businessName}`
-}
-function homeDesc(lang: Lang): string {
-  return MESSAGES[lang].seoLanding
-}
-function rasiTitle(lang: Lang): string {
-  const map: Record<Lang, string> = {
-    ta: 'இன்றைய ராசி பலன் · 12 ராசிகள்',
-    en: 'Today’s horoscope · Rashifal for 12 signs',
-    hi: 'आज का राशिफल · 12 राशियाँ',
-    te: 'నేటి రాశి ఫలాలు · 12 రాశులు',
-    ml: 'ഇന്നത്തെ രാശിഫലം · 12 രാശികൾ',
-    kn: 'ಇಂದಿನ ರಾಶಿ ಭವಿಷ್ಯ · 12 ರಾಶಿಗಳು',
-    mr: 'आजचे राशिभविष्य · १२ राशी',
-    bn: 'আজকের রাশিফল · ১২ রাশি',
-    gu: 'આજનું રાશિફળ · 12 રાશિ',
-  }
-  return `${map[lang]} · ${SITE.brandEn}`
-}
-function rasiDesc(lang: Lang): string {
-  return `${MESSAGES[lang].rasiPalanLead} ${SITE.brandEn} by ${SITE.businessName}. Owner ${SITE.ownerName}.`
-}
 
 export function publicBarePaths(): string[] {
   return [
     '/',
     '/jathagam',
+    '/panchangam',
     '/rasi-palan',
     ...RASIS.map((r) => `/rasi-palan/${r.slug}`),
     '/blog',

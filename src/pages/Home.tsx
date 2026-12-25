@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Seo } from '../components/Seo.tsx'
+import { HOME_COPY } from '../seo/pageCopy.ts'
+import { Panchangam } from '../components/PanchangamCard.tsx'
 import { ErrorNote, Loading, SampleTag, SectionHead } from '../components/Decor.tsx'
 import { BlogCard, ConsultCard, VideoCard } from '../components/Cards.tsx'
 import { RasiCard } from '../components/RasiCard.tsx'
@@ -8,47 +10,9 @@ import { LLink } from '../components/LLink.tsx'
 import { useContent } from '../lib/useContent.ts'
 import { RASIS } from '../content/rasi.ts'
 import type { Period } from '../content/types.ts'
-import { formatLong, todayIST } from '../lib/dates.ts'
 import { SITE } from '../config/site.ts'
 import { CONTENT_MODE } from '../content/index.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
-import { localizePanchangamValue } from '../i18n/lucky.ts'
-
-function Panchangam() {
-  const { data, loading, error } = useContent((r) => r.getTodayPanchangam(), 'pan')
-  const { t, lang } = useI18n()
-  return (
-    <section className="panchangam" id="panchangam">
-      <div className="wrap">
-        <div className="panchangam-card">
-          <p className="kicker">{t.panchangamKicker}</p>
-          {loading && <Loading />}
-          {error && <ErrorNote message={error} />}
-          {!loading && !error && (
-            <>
-              <p className="date">
-                {formatLong(data?.date ?? todayIST(), lang)} {data?.isSample && <span className="sample-tag">{t.sampleTag}</span>}
-              </p>
-              {data ? (
-                <>
-                  <div className="pan-grid">
-                    <div className="pan-cell"><div className="k">{t.tithi}</div><div className="v">{localizePanchangamValue(data.tithi, lang)}</div></div>
-                    <div className="pan-cell"><div className="k">{t.nakshatra}</div><div className="v">{localizePanchangamValue(data.nakshatram, lang)}</div></div>
-                    <div className="pan-cell auspicious"><div className="k">{t.nallaNeram}</div><div className="v">{localizePanchangamValue(data.nallaNeram, lang)}</div></div>
-                    <div className="pan-cell caution"><div className="k">{t.rahuKalam}{data.yamagandam ? ` / ${t.yamagandam}` : ''}</div><div className="v">{localizePanchangamValue(data.rahuKalam, lang)}{data.yamagandam ? ` · ${localizePanchangamValue(data.yamagandam, lang)}` : ''}</div></div>
-                  </div>
-                  <p className="note">{data.isSample ? t.sampleBanner : data.notes}</p>
-                </>
-              ) : (
-                <p className="note">{t.panchangamSoon}</p>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-    </section>
-  )
-}
 
 function RasiGrid() {
   const [period, setPeriod] = useState<Period>('daily')
@@ -81,7 +45,7 @@ function RasiGrid() {
 }
 
 export default function Home() {
-  const { t, brand, lp, lang } = useI18n()
+  const { t, lp, lang } = useI18n()
   const blogs = useContent((r) => r.listBlogPosts({ limit: 3, lang }), `blogs3-${lang}`)
   const videos = useContent((r) => r.listVideos({ limit: 3 }), 'videos3')
   const services = useContent((r) => r.listServices(), 'services')
@@ -94,7 +58,7 @@ export default function Home() {
           <div className="hero-copy">
             {CONTENT_MODE === 'sample' && <span className="badge">{t.sampleBanner}</span>}
             <p className="kicker">{t.heroKicker} · {SITE.businessName}</p>
-            <h1>{brand}</h1>
+            <h1>{HOME_COPY[lang].h1.split(' – ').map((part, i, all) => (i < all.length - 1 ? <span key={i}>{part} – </span> : <span key={i} style={{ whiteSpace: 'nowrap' }}>{part}</span>))}</h1>
             <p className="lead">{t.heroLead}</p>
             <div className="hero-actions">
               <LLink className="btn btn-primary" to="/rasi-palan">{t.heroCtaRasi}</LLink>

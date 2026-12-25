@@ -3,6 +3,10 @@
 import { spawn } from 'node:child_process'
 import { chromium } from 'playwright'
 import { recordPageViewArgs } from '../src/lib/pageViewLogic.ts'
+import { fallbackTarget } from './e2e-fallback-target.mjs'
+
+const target = fallbackTarget()
+const FALLBACK = `/${target.lang}/blog/${target.slug}`
 
 const PORT = process.env.PORT || '4175'
 const BASE = process.env.BASE_URL || `http://127.0.0.1:${PORT}`
@@ -104,7 +108,14 @@ try {
   ok(collectHits.length === 0, `no analytics collect requests after admin navigation (${collectHits[0] || 'none'})`)
 
   const fallback = await context.newPage()
-  await fallback.goto(BASE + '/en/blog/sample-article-pooja', { waitUntil: 'domcontentloaded' })
+  // Production-content builds send page views to Supabase instead of localStorage.
+  // Capture that RPC call and answer it locally, so the test never writes to the live counter.
+  const rpcCalls = []
+  await fallback.route(/\/rest\/v1\/rpc\/record_page_view/, async (route) => {
+    try { rpcCalls.push(JSON.parse(route.request().postData() || '{}')) } catch { rpcCalls.push({}) }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: 'null' })
+  })
+  await fallback.goto(BASE + FALLBACK, { waitUntil: 'domcontentloaded' })
   await fallback.waitForSelector('#main h1', { timeout: 15000 })
   await fallback.waitForTimeout(3200)
   const stored = await fallback.evaluate(() => {
@@ -112,13 +123,16 @@ try {
     const vid = localStorage.getItem('as.pv.vid')
     return { store, vid, path: location.pathname }
   })
-  const expected = recordPageViewArgs('/en/blog/sample-article-pooja', 'en', stored.vid || '')
-  const hit = (stored.store.daily || []).find((r) => r.path === expected.p_path && r.lang === 'en')
-  const visitor = (stored.store.pageVisitors || []).find((r) => r.path === expected.p_path && r.visitor_id === stored.vid)
-  ok(stored.path === '/en/blog/sample-article-pooja', 'fallback article URL stays on the language path')
-  ok(Boolean(hit), `fallback article recorded on the shared counter (${JSON.stringify(stored.store.daily)})`)
+  const expected = recordPageViewArgs(FALLBACK, target.lang, stored.vid || '')
+  const localHit = (stored.store.daily || []).find((r) => r.path === expected.p_path && r.lang === 'en')
+  const localVisitor = (stored.store.pageVisitors || []).find((r) => r.path === expected.p_path && r.visitor_id === stored.vid)
+  const rpcHit = rpcCalls.find((c) => c.p_path === expected.p_path && c.p_lang === 'en')
+  const hit = localHit || rpcHit
+  const visitor = localVisitor || rpcCalls.find((c) => c.p_path === expected.p_path && c.p_visitor_id && c.p_visitor_id === stored.vid)
+  ok(stored.path === FALLBACK, 'fallback article URL stays on the language path')
+  ok(Boolean(hit), `fallback article recorded on the shared counter (${JSON.stringify(stored.store.daily)} local, ${rpcCalls.length} server calls)`)
   ok(Boolean(visitor), 'fallback article stored the visitor id used by unique counts')
-  ok(expected.p_visitor_id === stored.vid && expected.p_path === '/blog/sample-article-pooja', 'fallback payload matches the shared counter args')
+  ok(expected.p_visitor_id === stored.vid && expected.p_path === `/blog/${target.slug}`, 'fallback payload matches the shared counter args')
 
   await browser.close()
 } finally {

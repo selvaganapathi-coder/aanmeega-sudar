@@ -3,8 +3,6 @@
 /ta              /                 301
 /ta/             /                 301
 /ta/*            /:splat           301
-# Panchangam lives on the home page.
-/panchangam      /#panchangam   301
-/panchangam/     /#panchangam   301
+# /panchangam is a real prerendered page (see src/pages/PanchangamPage.tsx).
 # Client-side admin routes share one shell.
 /admin/*         /admin         200

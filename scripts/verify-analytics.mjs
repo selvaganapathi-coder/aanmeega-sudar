@@ -11,6 +11,15 @@ import {
 } from '../src/lib/analyticsGate.ts'
 
 const dist = join(process.cwd(), 'dist')
+function envFileValue(name) {
+  for (const f of ['.env.production.local', '.env.production', '.env.local', '.env']) {
+    const p = join(process.cwd(), f)
+    if (!existsSync(p)) continue
+    const m = readFileSync(p, 'utf8').match(new RegExp(`^\\s*${name}\\s*=\\s*(.*)\\s*$`, 'm'))
+    if (m) return m[1].replace(/^['"]|['"]$/g, '')
+  }
+  return ''
+}
 const fail = []
 const ok = (cond, msg) => { if (!cond) fail.push(msg); else console.log('PASS', msg) }
 
@@ -52,7 +61,11 @@ for (const file of htmlFiles) {
 const assets = existsSync(join(dist, 'assets')) ? readdirSync(join(dist, 'assets')).filter((f) => f.endsWith('.js')) : []
 ok(assets.length > 0, 'built JS assets exist')
 const bundled = assets.map((f) => readFileSync(join(dist, 'assets', f), 'utf8')).join('\n')
-ok(!/G-[A-Z0-9]{8,}/.test(bundled), 'bundle has no real GA4 measurement ID')
+// The GA4 ID is public and is baked in on purpose for production builds (VITE_GA4_ID).
+// Only the configured ID may appear; with no ID configured, none may appear.
+const configuredGa4 = (process.env.VITE_GA4_ID || envFileValue('VITE_GA4_ID') || '').trim()
+const ga4IdsInBundle = [...new Set(bundled.match(/G-[A-Z0-9]{8,}/g) || [])]
+ok(ga4IdsInBundle.every((id) => id === configuredGa4), configuredGa4 ? `bundle contains only the configured GA4 ID (${ga4IdsInBundle.join(', ') || 'none'})` : 'bundle has no real GA4 measurement ID')
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' }
 
