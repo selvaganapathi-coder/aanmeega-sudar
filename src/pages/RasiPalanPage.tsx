@@ -185,9 +185,9 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                   </div>
                 </header>
                 {main?.body && (
-                  <p className="palan-glance"><strong>{t.atAGlance}</strong>{glanceOf(main.body)}</p>
+                  <p className="palan-glance" lang={/[஀-௿]/.test(main.body) ? "ta" : undefined}><strong>{t.atAGlance}</strong>{glanceOf(main.body)}</p>
                 )}
-                <p className="palan-body">{main ? main.body : t.palanSoon}</p>
+                <p className="palan-body" lang={main && /[஀-௿]/.test(main.body) ? "ta" : undefined}>{main ? main.body : t.palanSoon}</p>
                 {main && (main.luckyNumber || main.luckyColour || main.luckyDirection) && (
                   <div className="lucky">
                     <div className="tile c-pink"><div className="k">{t.luckyNumber}</div><div className="v">{localizeLuckyNumber(main.luckyNumber, lang) || '—'}</div></div>
@@ -210,7 +210,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                         </summary>
                         <section className="palan-entry">
                           {e?.isSample && <SampleNotice />}
-                          <p>{e ? e.body : t.palanSoon}</p>
+                          <p lang={e && /[஀-௿]/.test(e.body) ? "ta" : undefined}>{e ? e.body : t.palanSoon}</p>
                         </section>
                       </details>
                     )

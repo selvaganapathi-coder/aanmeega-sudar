@@ -286,7 +286,7 @@ export function Footer() {
         </div>
       </div>
       <p className="tiny">
-        © {new Date().getFullYear()} {SITE.brandEn} · {SITE.businessName} · {SITE.ownerName} · {SITE.brandTa} · {SITE.businessNameTa}
+        © {new Date().getFullYear()} {SITE.brandEn} · {SITE.businessName} · {SITE.ownerName} · <span lang="ta">{SITE.brandTa}</span> · <span lang="ta">{SITE.businessNameTa}</span>
       </p>
     </footer>
   )

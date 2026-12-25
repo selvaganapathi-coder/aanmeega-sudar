@@ -49,7 +49,7 @@ const SANI_NOTE: Record<number, string> = {
   12: 'சனி பன்னிரண்டாம் இடத்தில் இருப்பது ஏழரைச் சனியின் தொடக்கப் பகுதியாகக் கருதப்படுகிறது. செலவையும் ஓய்வையும் கவனிக்க வேண்டும்.',
 }
 
-function guidanceTa(slug: RasiSlug): string {
+function guidanceTa(slug: RasiSlug): string[] {
   const gLeo = house(slug, 'simmam')
   const gCan = house(slug, 'kadagam')
   const gVir = house(slug, 'kanni')
@@ -66,13 +66,19 @@ function guidanceTa(slug: RasiSlug): string {
     '3 ஜூன் 2027 முதல் 20 அக்டோபர் 2027 வரை சனி மேஷத்தில் இருப்பார்: ' + HOUSE_TA[sAri] + '. ' + SANI_NOTE[sAri],
     '20 அக்டோபர் 2027 முதல் ஆண்டு இறுதி வரை சனி மீண்டும் மீனத்தில் இருப்பார்.',
     '2027 முழுவதும் ராகு மகரத்தில், கேது கடகத்தில் இருப்பர்: உங்கள் ராசியிலிருந்து ராகு ' + HOUSE_TA[rahu] + ', கேது ' + HOUSE_TA[ketu] + '.',
-  ].join(' ')
+  ]
 }
 
-const TRANSIT_TA = [
-  'குரு: 25 ஜனவரி 2027 வரை சிம்மம்; 25 ஜனவரி 2027 முதல் 26 ஜூன் 2027 வரை கடகம் (வக்ரத் திருப்பம்); 26 ஜூன் 2027 முதல் 26 நவம்பர் 2027 வரை சிம்மம்; 26 நவம்பர் 2027 முதல் கன்னி.',
-  'சனி: 3 ஜூன் 2027 வரை மீனம்; 3 ஜூன் 2027 முதல் 20 அக்டோபர் 2027 வரை மேஷம்; 20 அக்டோபர் 2027 முதல் மீண்டும் மீனம். இவை லாஹிரி கணிப்புத் தேதிகள். வாக்கிய பஞ்சாங்க நாள் வேறுபடலாம்.',
-  'ராகு மகரத்திலும் கேது கடகத்திலும் 5 டிசம்பர் 2026 முதல் உள்ளனர். 2027 முழுவதும் இந்த அச்சு தொடரும்.',
+const TRANSIT_ROWS = [
+  { planet: 'குரு', period: '25 ஜனவரி 2027 வரை', sign: 'சிம்மம்' },
+  { planet: 'குரு', period: '25 ஜனவரி 2027 முதல் 26 ஜூன் 2027 வரை', sign: 'கடகம் (வக்ரத் திருப்பம்)' },
+  { planet: 'குரு', period: '26 ஜூன் 2027 முதல் 26 நவம்பர் 2027 வரை', sign: 'சிம்மம்' },
+  { planet: 'குரு', period: '26 நவம்பர் 2027 முதல் ஆண்டு இறுதி வரை', sign: 'கன்னி' },
+  { planet: 'சனி', period: '3 ஜூன் 2027 வரை', sign: 'மீனம்' },
+  { planet: 'சனி', period: '3 ஜூன் 2027 முதல் 20 அக்டோபர் 2027 வரை', sign: 'மேஷம்' },
+  { planet: 'சனி', period: '20 அக்டோபர் 2027 முதல் ஆண்டு இறுதி வரை', sign: 'மீண்டும் மீனம்' },
+  { planet: 'ராகு', period: '5 டிசம்பர் 2026 முதல், 2027 முழுவதும்', sign: 'மகரம்' },
+  { planet: 'கேது', period: '5 டிசம்பர் 2026 முதல், 2027 முழுவதும்', sign: 'கடகம்' },
 ]
 
 export default function YearPalanPage() {
@@ -88,9 +94,25 @@ export default function YearPalanPage() {
       <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
           <div className="section-head"><h2>{tamil ? '2027 கிரகப் பெயர்ச்சி' : '2027 planetary transits'}</h2></div>
-          {TRANSIT_TA.map((line) => <p className="lead" key={line}>{line}</p>)}
+          <div className="transit-table-wrap" lang="ta">
+            <table className="transit-table">
+              <thead>
+                <tr><th scope="col">கிரகம்</th><th scope="col">காலம்</th><th scope="col">ராசி</th></tr>
+              </thead>
+              <tbody>
+                {TRANSIT_ROWS.map((row) => (
+                  <tr key={row.planet + row.period}>
+                    <th scope="row" data-label="கிரகம்">{row.planet}</th>
+                    <td data-label="காலம்">{row.period}</td>
+                    <td data-label="ராசி">{row.sign}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="lead transit-note" lang="ta">இவை லாஹிரி கணிப்புத் தேதிகள். வாக்கிய பஞ்சாங்க நாள் வேறுபடலாம்.</p>
           {!tamil && <p className="lead">The rasi notes below are written in Tamil. Dates above are Lahiri computed transit dates.</p>}
-          <div className="card-grid">
+          <div className="card-grid year-palan-grid">
             {RASIS.map((r) => {
               const name = rasi(r.slug)
               return (
@@ -100,7 +122,7 @@ export default function YearPalanPage() {
                       <img src={rasiArt(r.slug, 160)} alt={name + ' ராசி'} width={40} height={40} loading="lazy" />
                       {' '}{name}
                     </h2>
-                    <p>{guidanceTa(r.slug)}</p>
+                    <div className="year-guidance" lang="ta">{guidanceTa(r.slug).map((line) => <p key={line}>{line}</p>)}</div>
                     <p><LLink to={'/rasi-palan/' + r.slug}>{name} — {t.navRasi}</LLink></p>
                   </div>
                 </article>

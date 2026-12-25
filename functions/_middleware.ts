@@ -104,6 +104,12 @@ async function loadPanchangam(today: string): Promise<PanRow | null | undefined>
   }
 }
 
+function rangeHtml(value: string): string {
+  const parts = value.split(/\s*·\s*/).map((part) => part.trim()).filter(Boolean)
+  if (parts.length < 2) return esc(value)
+  return parts.map((part, idx) => "<span class=\"pan-range\">" + (idx ? '· ' : '') + esc(part) + "</span>").join(' ')
+}
+
 function cardBody(row: PanRow | null, today: string, lang: Lang): string {
   const l = LABELS[lang]
   const date = row?.date ? row.date.slice(0, 10) : today
@@ -114,8 +120,8 @@ function cardBody(row: PanRow | null, today: string, lang: Lang): string {
   html += '<div class="pan-grid">'
   html += `<div class="pan-cell"><div class="k">${esc(l.tithi)}</div><div class="v">${esc(local(row.thithi, lang))}</div></div>`
   html += `<div class="pan-cell"><div class="k">${esc(l.nakshatra)}</div><div class="v">${esc(local(row.nakshatram, lang))}</div></div>`
-  html += `<div class="pan-cell auspicious"><div class="k">${esc(l.nalla)}</div><div class="v">${esc(local(row.nalla_neram, lang))}</div></div>`
-  html += `<div class="pan-cell caution"><div class="k">${esc(l.rahu)}${yama ? ` / ${esc(l.yama)}` : ''}</div><div class="v">${esc(local(row.rahu_kalam, lang))}${yama ? ` · ${esc(local(row.yamagandam, lang))}` : ''}</div></div>`
+  html += `<div class="pan-cell auspicious"><div class="k">${esc(l.nalla)}</div><div class="v">${rangeHtml(local(row.nalla_neram, lang))}</div></div>`
+  html += `<div class="pan-cell caution"><div class="k">${esc(l.rahu)}${yama ? ` / ${esc(l.yama)}` : ''}</div><div class="v">${rangeHtml(local(row.rahu_kalam, lang) + (yama ? ' · ' + local(row.yamagandam, lang) : ''))}</div></div>`
   html += '</div>'
   html += `<p class="note">${esc(sample ? l.sample : local(row.notes, lang))}</p>`
   return html

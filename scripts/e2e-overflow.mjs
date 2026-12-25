@@ -1,0 +1,69 @@
+import { chromium } from 'playwright'
+import { spawn } from 'node:child_process'
+
+const port = 4188
+const base = process.env.OVERFLOW_BASE || ('http://127.0.0.1:' + port)
+const routes = [
+  '/',
+  '/panchangam',
+  '/rasi-palan',
+  '/rasi-palan/mesham',
+  '/rasi-palan/vara-palan',
+  '/rasi-palan/matha-palan',
+  '/rasi-palan-2027',
+  '/thirumana-porutham',
+  '/jathagam',
+  '/consultation',
+  '/about',
+  '/blog',
+  '/videos',
+  '/privacy',
+  '/en',
+  '/en/panchangam',
+  '/en/rasi-palan-2027',
+  '/hi',
+  '/hi/panchangam',
+  '/hi/rasi-palan-2027',
+  '/ml/rasi-palan-2027',
+  '/te/panchangam',
+]
+const viewports = [[360, 740], [1280, 800]]
+
+let server
+if (!process.env.OVERFLOW_BASE) {
+  server = spawn(process.execPath, ['scripts/pages-preview.mjs'], { stdio: 'ignore', env: { ...process.env, PORT: String(port) } })
+  for (let i = 0; i < 40; i++) {
+    try {
+      const res = await fetch(base + '/')
+      if (res.ok) break
+    } catch { /* preview not ready */ }
+    await new Promise((r) => setTimeout(r, 250))
+  }
+}
+
+const browser = await chromium.launch()
+const failures = []
+for (const [w, h] of viewports) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } })
+  const page = await ctx.newPage()
+  for (const path of routes) {
+    await page.goto(base + path, { waitUntil: 'networkidle', timeout: 45000 }).catch(async () => {
+      await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 45000 })
+    })
+    await page.waitForTimeout(250)
+    const overflow = await page.evaluate(() => {
+      const doc = document.documentElement
+      const body = document.body
+      return Math.max(doc.scrollWidth, body.scrollWidth) - window.innerWidth
+    })
+    if (overflow > 2) failures.push(w + 'px ' + path + ' overflow ' + overflow)
+  }
+  await ctx.close()
+}
+await browser.close()
+if (server) server.kill('SIGTERM')
+if (failures.length) {
+  console.error('Horizontal overflow:\n' + failures.join('\n'))
+  process.exit(1)
+}
+console.log('overflow check passed for ' + routes.length + ' routes at 360px and 1280px')
