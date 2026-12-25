@@ -28,6 +28,7 @@ const routes = [
   '/te/panchangam',
 ]
 const viewports = [[360, 740], [1280, 800]]
+const fabViewports = [[360, 740], [390, 844]]
 
 let server
 if (!process.env.OVERFLOW_BASE) {
@@ -60,10 +61,54 @@ for (const [w, h] of viewports) {
   }
   await ctx.close()
 }
+for (const [w, h] of fabViewports) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } })
+  const page = await ctx.newPage()
+  for (const path of routes) {
+    await page.goto(base + path, { waitUntil: 'networkidle', timeout: 45000 }).catch(async () => {
+      await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 45000 })
+    })
+    const hits = await page.evaluate(async () => {
+      const fab = document.querySelector('.wa-float')
+      if (!fab || getComputedStyle(fab).display === 'none') return []
+      const found = []
+      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight)
+      const steps = [0]
+      for (let y = Math.round(innerHeight * 0.7); y < max; y += Math.round(innerHeight * 0.7)) steps.push(y)
+      if (max > 0) steps.push(max)
+      for (const y of steps) {
+        window.scrollTo(0, y)
+        await new Promise((r) => setTimeout(r, 40))
+        const fr = fab.getBoundingClientRect()
+        const nodes = document.querySelectorAll('input, select, textarea, .btn, .hero-text-link, .jathagam-form label')
+        for (const el of nodes) {
+          if (el.closest('.float-utils') || el.closest('header') || el.closest('.drawer')) continue
+          let box = el.getBoundingClientRect()
+          if (el.matches('.hero-text-link, .jathagam-form label')) {
+            const range = document.createRange()
+            range.selectNodeContents(el)
+            const textBox = range.getBoundingClientRect()
+            if (textBox.width > 1) box = textBox
+          }
+          if (box.width < 2 || box.height < 2 || box.bottom < 0 || box.top > innerHeight) continue
+          const overlapX = Math.min(box.right, fr.right) - Math.max(box.left, fr.left)
+          const overlapY = Math.min(box.bottom, fr.bottom) - Math.max(box.top, fr.top)
+          if (overlapX > 2 && overlapY > 2) {
+            const text = (el.innerText || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40)
+            found.push('y' + Math.round(y) + ' "' + text + '"')
+          }
+        }
+      }
+      return [...new Set(found)]
+    })
+    for (const hit of hits) failures.push(w + 'px ' + path + ' fab overlap ' + hit)
+  }
+  await ctx.close()
+}
 await browser.close()
 if (server) server.kill('SIGTERM')
 if (failures.length) {
   console.error('Horizontal overflow:\n' + failures.join('\n'))
   process.exit(1)
 }
-console.log('overflow check passed for ' + routes.length + ' routes at 360px and 1280px')
+console.log('overflow check passed for ' + routes.length + ' routes at 360px and 1280px; fab overlap check passed at 360px and 390px')
