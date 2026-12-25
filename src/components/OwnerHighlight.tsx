@@ -17,8 +17,8 @@ export function OwnerHighlight({ className = '' }: { razorpayNote?: boolean; cla
             </svg>
           </span>
           <div>
-            <b className="owner-highlight-brand">{SITE.brandEn} · {SITE.brandTa}</b>
-            <span className="owner-highlight-biz">{SITE.businessName} · {business === SITE.businessNameTa ? business : SITE.businessNameTa}</span>
+            <b className="owner-highlight-brand">{SITE.brandEn} · <span lang="ta">{SITE.brandTa}</span></b>
+            <span className="owner-highlight-biz">{SITE.businessName} · <span lang="ta">{business === SITE.businessNameTa ? business : SITE.businessNameTa}</span></span>
             <span className="owner-highlight-owner">{t.founderAstrologer}: {SITE.ownerName} · {t.ownerLabel}: {owner}</span>
           </div>
         </div>

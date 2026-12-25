@@ -10,6 +10,21 @@ import { localizePanchangamValue } from '../i18n/lucky.ts'
  * (functions/_middleware.ts) fills [data-panchangam-body] with the current IST day's
  * panchangam before the HTML is sent. The markers do not change the design.
  */
+function TimeRanges({ value }: { value: string }) {
+  const parts = value.split(/\s*·\s*/).map((part) => part.trim()).filter(Boolean)
+  if (parts.length < 2) return <>{value}</>
+  return (
+    <>
+      {parts.map((part, i) => (
+        <span key={part + i}>
+          {i > 0 ? ' ' : ''}
+          <span className="pan-range">{i ? '· ' : ''}{part}</span>
+        </span>
+      ))}
+    </>
+  )
+}
+
 export function PanchangamCard() {
   const { data, loading, error } = useContent((r) => r.getTodayPanchangam(), 'pan')
   const { t, lang } = useI18n()
@@ -29,8 +44,8 @@ export function PanchangamCard() {
                 <div className="pan-grid">
                   <div className="pan-cell"><div className="k">{t.tithi}</div><div className="v">{localizePanchangamValue(data.tithi, lang)}</div></div>
                   <div className="pan-cell"><div className="k">{t.nakshatra}</div><div className="v">{localizePanchangamValue(data.nakshatram, lang)}</div></div>
-                  <div className="pan-cell auspicious"><div className="k">{t.nallaNeram}</div><div className="v">{localizePanchangamValue(data.nallaNeram, lang)}</div></div>
-                  <div className="pan-cell caution"><div className="k">{t.rahuKalam}{data.yamagandam ? ` / ${t.yamagandam}` : ''}</div><div className="v">{localizePanchangamValue(data.rahuKalam, lang)}{data.yamagandam ? ` · ${localizePanchangamValue(data.yamagandam, lang)}` : ''}</div></div>
+                  <div className="pan-cell auspicious"><div className="k">{t.nallaNeram}</div><div className="v"><TimeRanges value={localizePanchangamValue(data.nallaNeram, lang)} /></div></div>
+                  <div className="pan-cell caution"><div className="k">{t.rahuKalam}{data.yamagandam ? ` / ${t.yamagandam}` : ''}</div><div className="v"><TimeRanges value={localizePanchangamValue(data.rahuKalam, lang) + (data.yamagandam ? ' · ' + localizePanchangamValue(data.yamagandam, lang) : '')} /></div></div>
                 </div>
                 <p className="note">{data.isSample ? t.sampleBanner : localizePanchangamValue(data.notes, lang)}</p>
               </>

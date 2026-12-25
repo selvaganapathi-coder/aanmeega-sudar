@@ -47,7 +47,7 @@ export default function PeriodPalanPage({ period }: { period: 'weekly' | 'monthl
                       {' '}
                       <LLink to={'/rasi-palan/' + r.slug + ('?period=' + period)}>{name}</LLink>
                     </h2>
-                    <p>{entry ? entry.body : (loading ? '' : t.palanSoon)}</p>
+                    <p lang={entry && /[\u0B80-\u0BFF]/.test(entry.body) ? 'ta' : undefined}>{entry ? entry.body : (loading ? '' : t.palanSoon)}</p>
                   </div>
                 </article>
               )
