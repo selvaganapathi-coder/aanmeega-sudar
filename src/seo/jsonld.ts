@@ -83,7 +83,9 @@ export function articleLd(origin: string, lang: Lang, seo: PageSeo) {
     description: seo.description,
     image: seo.image.startsWith('http') ? seo.image : originOf(origin) + seo.image,
     inLanguage: LANG_INFO[contentLang].html,
-    author: { '@type': 'Organization', name: SITE.businessName },
+    author: { '@type': 'Person', name: SITE.ownerName, url: originOf(origin) + '/about' },
+    ...(seo.datePublished ? { datePublished: seo.datePublished } : {}),
+    ...(seo.dateModified ? { dateModified: seo.dateModified } : {}),
     publisher: { '@type': 'Organization', name: SITE.brandEn, logo: { '@type': 'ImageObject', url: originOf(origin) + '/brand/icon-512.png' } },
     mainEntityOfPage: originOf(origin) + seo.path,
   }

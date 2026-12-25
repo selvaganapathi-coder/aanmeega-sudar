@@ -39,12 +39,12 @@ async function supabasePosts() {
   const url = env.VITE_SUPABASE_URL, key = env.VITE_SUPABASE_ANON_KEY
   if (!url || !key) return null
   const headers = { apikey: key, Authorization: `Bearer ${key}` }
-  const pub = (p) => (!p ? '/og-default.jpg' : /^https?:/.test(p) ? p : `${url}/storage/v1/object/public/images/${p}`)
+  const pub = (p) => { if (!p) return '/og-default.jpg'; if (/^https?:/.test(p)) return p; if (p.startsWith('/')) return p; return `${url}/storage/v1/object/public/images/${p}` }
   const published = `published_at=not.is.null&published_at=lte.${new Date().toISOString()}`
   try {
-    let res = await fetch(`${url}/rest/v1/posts?select=slug,title_ta,excerpt,seo_title,seo_description,cover_image,og_image,post_translations(lang,title,excerpt,seo_title,seo_description,published)&${published}`, { headers })
+    let res = await fetch(`${url}/rest/v1/posts?select=slug,title_ta,excerpt,seo_title,seo_description,cover_image,og_image,published_at,updated_at,post_translations(lang,title,excerpt,seo_title,seo_description,published)&${published}`, { headers })
     if (!res.ok) {
-      res = await fetch(`${url}/rest/v1/posts?select=slug,title_ta,excerpt,seo_title,seo_description,cover_image,og_image&${published}`, { headers })
+      res = await fetch(`${url}/rest/v1/posts?select=slug,title_ta,excerpt,seo_title,seo_description,cover_image,og_image,published_at,updated_at&${published}`, { headers })
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const rows = await res.json()
@@ -55,7 +55,7 @@ async function supabasePosts() {
       const byLang = {}
       for (const t of translations) byLang[t.lang] = { title: t.seo_title || t.title, excerpt: t.seo_description || t.excerpt || '' }
       if (!byLang.ta) byLang.ta = { title: r.seo_title || r.title_ta, excerpt: r.seo_description || r.excerpt || '' }
-      return { slug: r.slug, title: byLang.ta.title, excerpt: byLang.ta.excerpt, image: pub(r.og_image || r.cover_image), langs, byLang }
+      return { slug: r.slug, title: byLang.ta.title, excerpt: byLang.ta.excerpt, image: pub(r.og_image || r.cover_image), langs, byLang, publishedAt: r.published_at, updatedAt: r.updated_at || r.published_at }
     })
   } catch (e) {
     console.warn('postbuild: could not fetch posts from Supabase, sitemap lists static routes only:', e.message)
@@ -132,13 +132,20 @@ if (process.env.RENDER) {
   for (const a of ['/admin', '/admin/login', '/admin/rasi-palan', '/admin/panchangam', '/admin/blogs', '/admin/blogs/new', '/admin/videos', '/admin/consultation', '/admin/inquiries', '/admin/page-views', '/admin/settings']) copy(a, adminShell)
 }
 
-const today = new Date().toISOString().slice(0, 10)
+const istToday = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)
+const dayOf = (iso) => {
+  if (!iso) return istToday
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10)
+  return new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 10)
+}
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${all.map((m) => {
   const bare = stripLangPrefix(m.path).path
   const alts = hreflangLinks(bare, ORIGIN, m.hreflangLangs).map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`).join('\n')
-  return `  <url>\n    <loc>${esc(abs(m.path))}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${m.changefreq}</changefreq>\n    <priority>${m.priority.toFixed(1)}</priority>\n${alts}\n  </url>`
+  const lastmod = m.type === 'article' ? dayOf(m.dateModified || m.datePublished) : istToday
+  return `  <url>\n    <loc>${esc(abs(m.path))}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${m.changefreq}</changefreq>\n    <priority>${m.priority.toFixed(1)}</priority>\n${alts}\n  </url>`
 }).join('\n')}
 </urlset>
 `

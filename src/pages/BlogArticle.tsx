@@ -38,6 +38,8 @@ export default function BlogArticle() {
         canonicalPath={seo.canonicalPath}
         hreflangLangs={seo.hreflangLangs}
         contentLang={seo.contentLang}
+        datePublished={p.publishedAt}
+        dateModified={p.publishedAt}
       />
       <article className="article-page" lang={seo.contentLang === 'ta' ? 'ta-IN' : undefined}>
         <div className="wrap">

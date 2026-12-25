@@ -22,8 +22,10 @@ export function RasiCard({ rasi, period, excerpt, loading, eager }: {
     <LLink className={`rasi-card c-${rasi.accent}`} to={rasiPalanHref(rasi.slug, period)}>
       <div className="rasi-card-media">
         <img
-          src={rasiArt(rasi.slug, 640)}
-          alt=""
+          src={rasiArt(rasi.slug, 160)}
+          srcSet={`${rasiArt(rasi.slug, 160)} 160w, ${rasiArt(rasi.slug, 640)} 640w`}
+          sizes="56px"
+          alt={`${name} ராசி`}
           width={56}
           height={56}
           loading={eager ? 'eager' : 'lazy'}

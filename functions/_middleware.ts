@@ -11,6 +11,7 @@
  *   Supabase table the browser reads) into the marked spots before sending the page.
  */
 import { EDGE_SUPABASE_ANON_KEY, EDGE_SUPABASE_URL } from './edgeConfig'
+import { translatePanchangamText } from '../src/i18n/panchangamTerms'
 
 interface PagesEnv {
   CF_PAGES_COMMIT_SHA?: string
@@ -69,6 +70,7 @@ function langOf(pathname: string): Lang {
 
 const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const clean = (v: string | null | undefined) => (v ?? '').replace(/^\s*\[மாதிரி\s*\/\s*SAMPLE\]\s*/, '')
+const local = (v: string | null | undefined, lang: Lang) => translatePanchangamText(clean(v), lang)
 const looksSample = (t: string | null | undefined) => /^\s*\[மாதிரி/.test(t ?? '')
 
 /** Latest published panchangam on or before today (IST), cached briefly at the edge. */
@@ -110,12 +112,12 @@ function cardBody(row: PanRow | null, today: string, lang: Lang): string {
   if (!row) return html + `<p class="note">${esc(l.soon)}</p>`
   const yama = clean(row.yamagandam)
   html += '<div class="pan-grid">'
-  html += `<div class="pan-cell"><div class="k">${esc(l.tithi)}</div><div class="v">${esc(clean(row.thithi))}</div></div>`
-  html += `<div class="pan-cell"><div class="k">${esc(l.nakshatra)}</div><div class="v">${esc(clean(row.nakshatram))}</div></div>`
-  html += `<div class="pan-cell auspicious"><div class="k">${esc(l.nalla)}</div><div class="v">${esc(clean(row.nalla_neram))}</div></div>`
-  html += `<div class="pan-cell caution"><div class="k">${esc(l.rahu)}${yama ? ` / ${esc(l.yama)}` : ''}</div><div class="v">${esc(clean(row.rahu_kalam))}${yama ? ` · ${esc(yama)}` : ''}</div></div>`
+  html += `<div class="pan-cell"><div class="k">${esc(l.tithi)}</div><div class="v">${esc(local(row.thithi, lang))}</div></div>`
+  html += `<div class="pan-cell"><div class="k">${esc(l.nakshatra)}</div><div class="v">${esc(local(row.nakshatram, lang))}</div></div>`
+  html += `<div class="pan-cell auspicious"><div class="k">${esc(l.nalla)}</div><div class="v">${esc(local(row.nalla_neram, lang))}</div></div>`
+  html += `<div class="pan-cell caution"><div class="k">${esc(l.rahu)}${yama ? ` / ${esc(l.yama)}` : ''}</div><div class="v">${esc(local(row.rahu_kalam, lang))}${yama ? ` · ${esc(local(row.yamagandam, lang))}` : ''}</div></div>`
   html += '</div>'
-  html += `<p class="note">${esc(sample ? l.sample : clean(row.notes))}</p>`
+  html += `<p class="note">${esc(sample ? l.sample : local(row.notes, lang))}</p>`
   return html
 }
 
@@ -141,7 +143,7 @@ function rewriteDaily(res: Response, lang: Lang, today: string, row: PanRow | nu
     if (row) {
       // Ticker items after the date: tithi, nakshatra, nalla neram, rahu kalam (same order as the browser).
       const l = LABELS[lang]
-      const values = [clean(row.thithi), clean(row.nakshatram), clean(row.nalla_neram), clean(row.rahu_kalam)]
+      const values = [local(row.thithi, lang), local(row.nakshatram, lang), local(row.nalla_neram, lang), local(row.rahu_kalam, lang)]
       const labels = [l.tithi, l.nakshatra, l.nalla, l.rahu]
       rw = rw.on('.aus-inner', {
         element(el) {
@@ -168,6 +170,19 @@ export const onRequest: PagesFunction<PagesEnv> = async (context) => {
       status: 301,
       headers: { Location: `https://${CANONICAL_HOST}${url.pathname}${url.search}`, 'Cache-Control': 'public, max-age=3600' },
     })
+  }
+
+
+  if (url.pathname === '/sitemap.xml' && (context.request.method === 'GET' || context.request.method === 'HEAD')) {
+    const sitemap = await context.next()
+    const xml = await sitemap.text()
+    const today = todayIST()
+    const daily = /<url>\s*<loc>(https:\/\/aanmeegasudar\.in(?:\/(?:en|hi|te|ml|kn|mr|bn|gu))?(?:\/(?:panchangam|rasi-palan(?:\/(?!vara-palan|matha-palan)[a-z]+)?))?\/??)<\/loc>\s*<lastmod>[^<]*<\/lastmod>/g
+    const updated = xml.replace(daily, (full) => full.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${today}</lastmod>`))
+    const headers = new Headers(sitemap.headers)
+    headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
+    if (url.hostname.endsWith('.pages.dev')) headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return new Response(context.request.method === 'HEAD' ? null : updated, { status: sitemap.status, headers })
   }
 
   const res = await context.next()

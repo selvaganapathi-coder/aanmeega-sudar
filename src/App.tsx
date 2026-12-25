@@ -15,6 +15,9 @@ import Contact from './pages/Contact.tsx'
 import PolicyPage from './pages/PolicyPage.tsx'
 import NotFound from './pages/NotFound.tsx'
 import PanchangamPage from './pages/PanchangamPage.tsx'
+import PoruthamPage from './pages/PoruthamPage.tsx'
+import { WeeklyPalanPage, MonthlyPalanPage } from './pages/PeriodPalanPage.tsx'
+import YearPalanPage from './pages/YearPalanPage.tsx'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { PREFIXED_LANGS } from './i18n/languages.ts'
 import { localizePath, stripLangPrefix } from './i18n/paths.ts'
@@ -42,7 +45,11 @@ export default function App() {
               <Route path="jathagam" element={<Jathagam />} />
               <Route path="panchangam" element={<PanchangamPage />} />
               <Route path="rasi-palan" element={<RasiPalanPage />} />
-              <Route path="rasi-palan/:rasi" element={<RasiPalanPage />} />
+                            <Route path="thirumana-porutham" element={<PoruthamPage />} />
+              <Route path="rasi-palan/vara-palan" element={<WeeklyPalanPage />} />
+              <Route path="rasi-palan/matha-palan" element={<MonthlyPalanPage />} />
+              <Route path="rasi-palan-2027" element={<YearPalanPage />} />
+            <Route path="rasi-palan/:rasi" element={<RasiPalanPage />} />
               <Route path="blog" element={<BlogList />} />
               <Route path="blog/:slug" element={<BlogArticle />} />
               <Route path="videos" element={<Videos />} />
@@ -63,7 +70,11 @@ export default function App() {
             <Route path="jathagam" element={<Jathagam />} />
               <Route path="panchangam" element={<PanchangamPage />} />
             <Route path="rasi-palan" element={<RasiPalanPage />} />
-            <Route path="rasi-palan/:rasi" element={<RasiPalanPage />} />
+                          <Route path="thirumana-porutham" element={<PoruthamPage />} />
+              <Route path="rasi-palan/vara-palan" element={<WeeklyPalanPage />} />
+              <Route path="rasi-palan/matha-palan" element={<MonthlyPalanPage />} />
+              <Route path="rasi-palan-2027" element={<YearPalanPage />} />
+              <Route path="rasi-palan/:rasi" element={<RasiPalanPage />} />
             <Route path="blog" element={<BlogList />} />
             <Route path="blog/:slug" element={<BlogArticle />} />
             <Route path="videos" element={<Videos />} />

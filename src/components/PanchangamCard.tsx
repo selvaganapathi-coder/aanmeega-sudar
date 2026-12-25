@@ -32,7 +32,7 @@ export function PanchangamCard() {
                   <div className="pan-cell auspicious"><div className="k">{t.nallaNeram}</div><div className="v">{localizePanchangamValue(data.nallaNeram, lang)}</div></div>
                   <div className="pan-cell caution"><div className="k">{t.rahuKalam}{data.yamagandam ? ` / ${t.yamagandam}` : ''}</div><div className="v">{localizePanchangamValue(data.rahuKalam, lang)}{data.yamagandam ? ` · ${localizePanchangamValue(data.yamagandam, lang)}` : ''}</div></div>
                 </div>
-                <p className="note">{data.isSample ? t.sampleBanner : data.notes}</p>
+                <p className="note">{data.isSample ? t.sampleBanner : localizePanchangamValue(data.notes, lang)}</p>
               </>
             ) : (
               <p className="note">{t.panchangamSoon}</p>

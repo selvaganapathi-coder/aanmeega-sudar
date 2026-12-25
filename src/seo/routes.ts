@@ -23,6 +23,8 @@ export interface PostMeta {
   image: string
   langs: Lang[]
   byLang?: Partial<Record<Lang, PostLangMeta>>
+  publishedAt?: string
+  updatedAt?: string
 }
 
 export function staticRoutes(): PageSeo[] {
@@ -38,7 +40,7 @@ export function samplePosts(): PostMeta[] {
       if (!t) continue
       byLang[lang] = { title: t.seoTitle || t.title, excerpt: t.seoDescription || t.excerpt }
     }
-    return { slug: p.slug, title: p.title, excerpt: p.seoDescription || p.excerpt, image: p.coverUrl, langs, byLang }
+    return { slug: p.slug, title: p.title, excerpt: p.seoDescription || p.excerpt, image: p.coverUrl, langs, byLang, publishedAt: p.publishedAt }
   })
 }
 
@@ -51,7 +53,7 @@ export function localizedPostRoutes(posts: PostMeta[]): PageSeo[] {
       const title = loc?.title || p.title
       const excerpt = loc?.excerpt || p.excerpt
       const seo = seoFor(lang, `/blog/${p.slug}`, { title: `${title} · Aanmeega Sudar`, description: excerpt, h1: title, image: p.image, type: 'article' })
-      out.push({ ...seo, hreflangLangs: langs, contentLang: lang })
+      out.push({ ...seo, hreflangLangs: langs, contentLang: lang, datePublished: p.publishedAt, dateModified: p.updatedAt || p.publishedAt })
     }
   }
   return out
@@ -69,6 +71,8 @@ export function localizedFallbackRoutes(posts: PostMeta[]): PageSeo[] {
       const seo = seoFor(lang, `/blog/${p.slug}`, { title: `${title} · Aanmeega Sudar`, description: excerpt, h1: title, image: p.image, type: 'article' })
       out.push({
         ...seo,
+        datePublished: p.publishedAt,
+        dateModified: p.updatedAt || p.publishedAt,
         hreflangLangs: langs,
         contentLang: DEFAULT_LANG,
         noindex: true,
