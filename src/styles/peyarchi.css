@@ -184,6 +184,14 @@
 /* Peyarchi & Aanmeegam SEO Hub Pages */
 .hub-page {
   padding-bottom: 48px;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.hub-page *, .hub-page *::before, .hub-page *::after {
+  min-width: 0;
+}
+.hub-page h1, .hub-page h2, .hub-page h3, .hub-page p, .hub-page li, .hub-page td, .hub-page th, .hub-page summary {
+  overflow-wrap: anywhere;
 }
 .hub-hero {
   background: linear-gradient(135deg, #FBF3DE 0%, #FAF6EF 55%, #F6ECE6 100%);
@@ -267,6 +275,7 @@
 }
 .hub-table-wrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: var(--radius-sm);
@@ -651,5 +660,8 @@
   }
   .hub-hero { padding: 20px 0 24px; }
   .hub-card { padding: 16px; }
-  .hub-table { min-width: 480px; font-size: 14.5px; }
+  .hub-table { min-width: 0; width: 100%; font-size: 13.5px; table-layout: fixed; }
+  .hub-table th, .hub-table td { padding: 9px 8px; }
+  .hub-byline { width: 100%; }
+  .hub-link-pill, .rasi-pager a { max-width: 100%; white-space: normal; text-align: center; }
 }
