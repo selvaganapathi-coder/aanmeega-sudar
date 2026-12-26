@@ -184,8 +184,9 @@
 /* Peyarchi & Aanmeegam SEO Hub Pages */
 .hub-page {
   padding-bottom: 48px;
+  width: 100%;
   max-width: 100%;
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 .hub-page *, .hub-page *::before, .hub-page *::after {
   min-width: 0;

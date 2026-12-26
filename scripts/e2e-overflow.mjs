@@ -61,12 +61,23 @@ for (const [w, h] of viewports) {
       await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 45000 })
     })
     await page.waitForTimeout(250)
-    const overflow = await page.evaluate(() => {
+    const info = await page.evaluate(() => {
       const doc = document.documentElement
       const body = document.body
-      return Math.max(doc.scrollWidth, body.scrollWidth) - window.innerWidth
+      const overflow = Math.max(doc.scrollWidth, body.scrollWidth) - window.innerWidth
+      if (overflow <= 2) return { overflow, culprits: [] }
+      const culprits = []
+      for (const el of document.querySelectorAll('*')) {
+        if (el.closest('.aus-bar') || el.closest('.drawer')) continue
+        const r = el.getBoundingClientRect()
+        if (r.right > window.innerWidth + 2) {
+          culprits.push(el.tagName + '.' + String(el.className).trim().replace(/\s+/g, '.') + '(r=' + Math.round(r.right) + ')')
+          if (culprits.length >= 5) break
+        }
+      }
+      return { overflow, culprits }
     })
-    if (overflow > 2) failures.push(w + 'px ' + path + ' overflow ' + overflow)
+    if (info.overflow > 2) failures.push(w + 'px ' + path + ' overflow ' + info.overflow + (info.culprits.length ? ' [' + info.culprits.join(', ') + ']' : ''))
   }
   await ctx.close()
 }
