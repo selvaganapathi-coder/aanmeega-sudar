@@ -2,7 +2,7 @@
 const VERSION = 'as-v2'
 const STATIC = `${VERSION}-static`
 const PAGES = `${VERSION}-pages`
-const PRECACHE = ['/', '/manifest.webmanifest', '/brand/header-lockup-cream.webp', '/brand/hero-art.webp']
+const PRECACHE = ['/', '/manifest.webmanifest', '/site.webmanifest', '/brand/header-lockup-cream.webp', '/brand/hero-art.webp']
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()))

@@ -1,4 +1,4 @@
-import { SITE } from '../config/site.ts'
+import { SITE, SOCIAL } from '../config/site.ts'
 import { faqsFor } from '../i18n/faq.ts'
 import { LANG_INFO, type Lang } from '../i18n/languages.ts'
 import { localizePath } from '../i18n/paths.ts'
@@ -20,6 +20,7 @@ export function organizationLd(origin: string, lang: Lang) {
     founder: { '@type': 'Person', name: SITE.ownerName, alternateName: SITE.ownerNameTa },
     legalName: SITE.legalName,
     areaServed: 'IN',
+    sameAs: [SOCIAL.instagram, SOCIAL.facebook, SOCIAL.youtube],
   }
 }
 

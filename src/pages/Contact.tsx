@@ -4,6 +4,7 @@ import { PageHead, WaIcon } from '../components/Decor.tsx'
 import { BusinessDetails } from '../components/BusinessCard.tsx'
 import { SITE, mailtoLink, whatsappLink } from '../config/site.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import { SocialLinks } from '../components/SocialLinks.tsx'
 
 export default function Contact() {
   const [name, setName] = useState('')
@@ -41,6 +42,7 @@ export default function Contact() {
                 <a href={`mailto:${SITE.email}`}>{t.email}: {SITE.email}</a>
               </div>
               <BusinessDetails />
+              <SocialLinks className="contact-social" />
             </div>
             <form className="palan-panel contact-form" onSubmit={send('whatsapp')} noValidate data-clarity-mask="true">
               <h2>{t.sendMessage}</h2>

@@ -55,6 +55,22 @@ export const REFUND = {
   refundOnCancelBeforeWork: false,
 } as const
 
+/**
+ * Official social media pages (Chairman, 26 Dec 2026). Shown in the footer, Home About section,
+ * Contact and Videos pages, and listed in the Organization JSON-LD `sameAs`.
+ */
+export const SOCIAL = {
+  instagram: 'https://www.instagram.com/anmikambymokshitha/',
+  facebook: 'https://www.facebook.com/profile.php?id=61584647470284',
+  youtube: 'https://www.youtube.com/@AnmikamByMokshitha',
+} as const
+
+export const SOCIAL_LINKS = [
+  { key: 'instagram', label: 'Instagram', href: SOCIAL.instagram },
+  { key: 'facebook', label: 'Facebook', href: SOCIAL.facebook },
+  { key: 'youtube', label: 'YouTube', href: SOCIAL.youtube },
+] as const
+
 export const whatsappLink = (text?: string): string =>
   `https://wa.me/${SITE.whatsappNumber}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 

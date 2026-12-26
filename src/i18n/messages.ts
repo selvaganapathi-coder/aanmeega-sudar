@@ -72,6 +72,13 @@ export interface Messages {
   trustOnline: string
   trustReply: string
   trustMatch: string
+  aboutBody: string
+  aboutHlReport: string
+  aboutHlMatch: string
+  aboutHlLang: string
+  aboutHlWa: string
+  followUs: string
+  youtubeChannel: string
   readMore: string
   readTimeMin: string
   rasiPalanTitle: string
@@ -208,6 +215,7 @@ const ta: Pack = {
   faqTitle: 'அடிக்கடி கேட்கப்படும் கேள்விகள்', relatedLinks: 'தொடர்புடைய பக்கங்கள்', linkHome: 'முகப்பு', linkJathagam: 'ஜாதகம் / ஜாதக அறிக்கை', linkRasi: 'இன்றைய ராசி பலன்', linkAi: 'ஆலோசனை', linkServices: 'சேவைகள்',
   seoLanding: 'ஆன்மீகச் சுடர் · Aanmeega Sudar — மோக்ஷிதா ஜோதிடம் (Mokshitha Jothidam), உரிமையாளர் செல்வகணபதி. ஜாதகம், ராசி பலன், பஞ்சாங்கம் மற்றும் ஜாதக ஆலோசனை.',
   allRasis: '12 ராசிகள்', atAGlance: 'ஒரு பார்வையில்', downloadCard: 'அட்டையைப் பதிவிறக்கு', founderAstrologer: 'நிறுவனர் & ஜோதிடர்', interiorTrust: '100% ஆன்லைன் · வெளிப்படையான இந்திய ரூபாய் கட்டணம் · செல்வகணபதியின் நேரடி வழிகாட்டல்', yamagandam: 'எமகண்டம்', mostPopular: 'அதிகம் தேர்வு', sendBirthDetails: 'பிறப்பு விவரங்களை அனுப்புக',
+  aboutBody: 'செல்வகணபதி வழிநடத்தும் மோக்ஷிதா ஜோதிடம், பாரம்பரிய வேத ஜோதிடத்தை எளிய, தெளிவான முறையில் ஆன்லைனில் வழங்குகிறது. ஜாதகம், 10 பொருத்தத் திருமணப் பொருத்தம், தினசரி பஞ்சாங்கம் மற்றும் ராசி பலன் — இந்தியா முழுவதும் உள்ள குடும்பங்களுக்காக.', aboutHlReport: 'தனிப்பயன் ஜாதக அறிக்கை · ₹200', aboutHlMatch: '10 பொருத்தத் திருமணப் பொருத்தம் · ₹400', aboutHlLang: '9 இந்திய மொழிகளில் தெளிவான வழிகாட்டல்', aboutHlWa: 'நேரடி வாட்ஸ்அப் ஆதரவு', followUs: 'எங்களைப் பின்தொடருங்கள்', youtubeChannel: 'YouTube சேனலைப் பார்க்க',
 }
 
 const en: Pack = {
@@ -244,6 +252,7 @@ const en: Pack = {
   faqTitle: 'Frequently asked questions', relatedLinks: 'Related pages', linkHome: 'Home', linkJathagam: 'Jathagam / kundli report', linkRasi: 'Today’s horoscope', linkAi: 'Consultation', linkServices: 'Services',
   seoLanding: 'Aanmeega Sudar by Mokshitha Jothidam, owner Selvaganapathi. Kundli, daily horoscope, panchang and jathagam consultation for India.',
   allRasis: 'All 12', atAGlance: 'At a glance', downloadCard: 'Download card', founderAstrologer: 'Founder & Astrologer', interiorTrust: '100% Online · Transparent INR Pricing · Direct Guidance by Selvaganapathi', yamagandam: 'Yamagandam', mostPopular: 'Most popular', sendBirthDetails: 'Send birth details',
+  aboutBody: 'Mokshitha Jothidam, led by Selvaganapathi, brings traditional Vedic astrology online in a clear, simple way — horoscope (Jathagam) reports, 10-porutham marriage matching, the daily Panchangam and Rasi Palan — for families across India.', aboutHlReport: 'Personalised horoscope report · ₹200', aboutHlMatch: '10-porutham marriage matching · ₹400', aboutHlLang: 'Clear guidance in 9 Indian languages', aboutHlWa: 'Direct WhatsApp support', followUs: 'Follow us', youtubeChannel: 'Visit our YouTube channel',
 }
 
 const hi: Pack = {
@@ -280,6 +289,7 @@ const hi: Pack = {
   faqTitle: 'अक्सर पूछे जाने वाले प्रश्न', relatedLinks: 'संबंधित पृष्ठ', linkHome: 'होम', linkJathagam: 'कुंडली रिपोर्ट', linkRasi: 'आज का राशिफल', linkAi: 'परामर्श', linkServices: 'सेवाएँ',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam द्वारा, स्वामी Selvaganapathi। कुंडली, आज का राशिफल, पंचांग और कुंडली परामर्श।',
   allRasis: 'सभी 12', atAGlance: 'एक नज़र में', downloadCard: 'कार्ड डाउनलोड करें', founderAstrologer: 'संस्थापक और ज्योतिषी', interiorTrust: '100% ऑनलाइन · पारदर्शी INR शुल्क · Selvaganapathi का सीधा मार्गदर्शन', yamagandam: 'यमगंड', mostPopular: 'सबसे लोकप्रिय', sendBirthDetails: 'जन्म विवरण भेजें',
+  aboutBody: 'Selvaganapathi के नेतृत्व में Mokshitha Jothidam पारंपरिक वैदिक ज्योतिष को सरल और स्पष्ट रूप में ऑनलाइन प्रस्तुत करता है — जन्म कुंडली, 10 पोरुथम विवाह मिलान, दैनिक पंचांग और राशिफल — पूरे भारत के परिवारों के लिए।', aboutHlReport: 'व्यक्तिगत कुंडली रिपोर्ट · ₹200', aboutHlMatch: '10 पोरुथम विवाह मिलान · ₹400', aboutHlLang: '9 भारतीय भाषाओं में स्पष्ट मार्गदर्शन', aboutHlWa: 'सीधा WhatsApp सहयोग', followUs: 'हमें फ़ॉलो करें', youtubeChannel: 'हमारा YouTube चैनल देखें',
 }
 
 const te: Pack = {
@@ -316,6 +326,7 @@ const te: Pack = {
   faqTitle: 'తరచుగా అడిగే ప్రశ్నలు', relatedLinks: 'సంబంధిత పేజీలు', linkHome: 'హోమ్', linkJathagam: 'జాతక నివేదిక', linkRasi: 'నేటి రాశి ఫలం', linkAi: 'సంప్రదింపు', linkServices: 'సేవలు',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam ద్వారా, యజమాని Selvaganapathi. జాతకం, రాశి ఫలాలు, పంచాంగం మరియు జాతక సంప్రదింపు.',
   allRasis: '12 రాశులు', atAGlance: 'ఒక చూపులో', downloadCard: 'కార్డు డౌన్‌లోడ్', founderAstrologer: 'వ్యవస్థాపకుడు & జ్యోతిష్కుడు', interiorTrust: '100% ఆన్‌లైన్ · పారదర్శక INR ధరలు · Selvaganapathi ప్రత్యక్ష మార్గదర్శకం', yamagandam: 'యమగండం', mostPopular: 'అత్యంత ప్రాచుర్యం', sendBirthDetails: 'జనన వివరాలు పంపండి',
+  aboutBody: 'Selvaganapathi నడిపే Mokshitha Jothidam సంప్రదాయ వేద జ్యోతిష్యాన్ని సరళంగా, స్పష్టంగా ఆన్‌లైన్‌లో అందిస్తుంది — జాతకం, 10 పొరుత్తాల వివాహ పొంతన, రోజువారీ పంచాంగం మరియు రాశి ఫలాలు — భారతదేశం అంతటా ఉన్న కుటుంబాల కోసం.', aboutHlReport: 'వ్యక్తిగత జాతక నివేదిక · ₹200', aboutHlMatch: '10 పొరుత్తాల వివాహ పొంతన · ₹400', aboutHlLang: '9 భారతీయ భాషల్లో స్పష్టమైన మార్గదర్శకత్వం', aboutHlWa: 'నేరుగా WhatsApp సహాయం', followUs: 'మమ్మల్ని అనుసరించండి', youtubeChannel: 'మా YouTube ఛానెల్‌ను చూడండి',
 }
 
 const ml: Pack = {
@@ -352,6 +363,7 @@ const ml: Pack = {
   faqTitle: 'പതിവ് ചോദ്യങ്ങൾ', relatedLinks: 'ബന്ധപ്പെട്ട പേജുകൾ', linkHome: 'ഹോം', linkJathagam: 'ജാതക റിപ്പോർട്ട്', linkRasi: 'ഇന്നത്തെ രാശിഫലം', linkAi: 'ആലോചന', linkServices: 'സേവനങ്ങൾ',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam നൽകുന്നത്, ഉടമ Selvaganapathi. ജാതകം, രാശിഫലം, പഞ്ചാംഗം, ജാതക ആലോചന.',
   allRasis: '12 രാശികൾ', atAGlance: 'ഒറ്റനോട്ടത്തിൽ', downloadCard: 'കാർഡ് ഡൗൺലോഡ്', founderAstrologer: 'സ്ഥാപകനും ജ്യോതിഷിയും', interiorTrust: '100% ഓൺലൈൻ · വ്യക്തമായ INR നിരക്ക് · Selvaganapathiയുടെ നേരിട്ടുള്ള മാർഗനിർദേശം', yamagandam: 'യമകണ്ടം', mostPopular: 'ഏറ്റവും ജനപ്രിയം', sendBirthDetails: 'ജനന വിവരങ്ങൾ അയയ്ക്കുക',
+  aboutBody: 'Selvaganapathi നയിക്കുന്ന Mokshitha Jothidam പരമ്പരാഗത വൈദിക ജ്യോതിഷം ലളിതവും വ്യക്തവുമായി ഓൺലൈനായി നൽകുന്നു — ജാതകം, 10 പൊരുത്ത വിവാഹ പൊരുത്തം, ദിവസേനയുള്ള പഞ്ചാംഗം, രാശിഫലം — ഇന്ത്യയിലുടനീളമുള്ള കുടുംബങ്ങൾക്കായി.', aboutHlReport: 'വ്യക്തിഗത ജാതക റിപ്പോർട്ട് · ₹200', aboutHlMatch: '10 പൊരുത്ത വിവാഹ പൊരുത്തം · ₹400', aboutHlLang: '9 ഇന്ത്യൻ ഭാഷകളിൽ വ്യക്തമായ മാർഗനിർദേശം', aboutHlWa: 'നേരിട്ടുള്ള WhatsApp സഹായം', followUs: 'ഞങ്ങളെ പിന്തുടരുക', youtubeChannel: 'ഞങ്ങളുടെ YouTube ചാനൽ കാണുക',
 }
 
 const kn: Pack = {
@@ -388,6 +400,7 @@ const kn: Pack = {
   faqTitle: 'ಪದೇ ಪದೇ ಕೇಳುವ ಪ್ರಶ್ನೆಗಳು', relatedLinks: 'ಸಂಬಂಧಿತ ಪುಟಗಳು', linkHome: 'ಮುಖಪುಟ', linkJathagam: 'ಜಾತಕ ವರದಿ', linkRasi: 'ಇಂದಿನ ರಾಶಿ ಭವಿಷ್ಯ', linkAi: 'ಸಮಾಲೋಚನೆ', linkServices: 'ಸೇವೆಗಳು',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam ನೀಡುವುದು, ಮಾಲೀಕರು Selvaganapathi. ಜಾತಕ, ರಾಶಿ ಭವಿಷ್ಯ, ಪಂಚಾಂಗ ಮತ್ತು ಜಾತಕ ಸಮಾಲೋಚನೆ.',
   allRasis: '12 ರಾಶಿಗಳು', atAGlance: 'ಒಂದು ನೋಟದಲ್ಲಿ', downloadCard: 'ಕಾರ್ಡ್ ಡೌನ್‌ಲೋಡ್', founderAstrologer: 'ಸಂಸ್ಥಾಪಕ ಮತ್ತು ಜ್ಯೋತಿಷಿ', interiorTrust: '100% ಆನ್‌ಲೈನ್ · ಪಾರದರ್ಶಕ INR ಶುಲ್ಕ · Selvaganapathi ನೇರ ಮಾರ್ಗದರ್ಶನ', yamagandam: 'ಯಮಗಂಡ', mostPopular: 'ಅತ್ಯಂತ ಜನಪ್ರಿಯ', sendBirthDetails: 'ಜನನ ವಿವರ ಕಳುಹಿಸಿ',
+  aboutBody: 'Selvaganapathi ನೇತೃತ್ವದ Mokshitha Jothidam ಸಾಂಪ್ರದಾಯಿಕ ವೈದಿಕ ಜ್ಯೋತಿಷ್ಯವನ್ನು ಸರಳವಾಗಿ, ಸ್ಪಷ್ಟವಾಗಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ನೀಡುತ್ತದೆ — ಜಾತಕ, 10 ಪೊರುತ್ತಮ ವಿವಾಹ ಹೊಂದಾಣಿಕೆ, ದೈನಂದಿನ ಪಂಚಾಂಗ ಮತ್ತು ರಾಶಿ ಭವಿಷ್ಯ — ಭಾರತದಾದ್ಯಂತದ ಕುಟುಂಬಗಳಿಗಾಗಿ.', aboutHlReport: 'ವೈಯಕ್ತಿಕ ಜಾತಕ ವರದಿ · ₹200', aboutHlMatch: '10 ಪೊರುತ್ತಮ ವಿವಾಹ ಹೊಂದಾಣಿಕೆ · ₹400', aboutHlLang: '9 ಭಾರತೀಯ ಭಾಷೆಗಳಲ್ಲಿ ಸ್ಪಷ್ಟ ಮಾರ್ಗದರ್ಶನ', aboutHlWa: 'ನೇರ WhatsApp ಬೆಂಬಲ', followUs: 'ನಮ್ಮನ್ನು ಅನುಸರಿಸಿ', youtubeChannel: 'ನಮ್ಮ YouTube ಚಾನೆಲ್ ವೀಕ್ಷಿಸಿ',
 }
 
 const mr: Pack = {
@@ -424,6 +437,7 @@ const mr: Pack = {
   faqTitle: 'नेहमी विचारले जाणारे प्रश्न', relatedLinks: 'संबंधित पृष्ठे', linkHome: 'मुख्यपृष्ठ', linkJathagam: 'कुंडली अहवाल', linkRasi: 'आजचे राशिभविष्य', linkAi: 'परामर्श', linkServices: 'सेवा',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam कडून, मालक Selvaganapathi. कुंडली, राशिभविष्य, पंचांग आणि कुंडली सल्ला.',
   allRasis: 'सर्व १२', atAGlance: 'एका दृष्टिक्षेपात', downloadCard: 'कार्ड डाउनलोड करा', founderAstrologer: 'संस्थापक आणि ज्योतिषी', interiorTrust: '१००% ऑनलाइन · पारदर्शक INR शुल्क · Selvaganapathi यांचे थेट मार्गदर्शन', yamagandam: 'यमगंड', mostPopular: 'सर्वाधिक लोकप्रिय', sendBirthDetails: 'जन्म तपशील पाठवा',
+  aboutBody: 'Selvaganapathi यांच्या नेतृत्वाखालील Mokshitha Jothidam पारंपरिक वैदिक ज्योतिष सोप्या आणि स्पष्ट पद्धतीने ऑनलाइन सादर करते — जन्मपत्रिका, 10 पोरुथम विवाह जुळवणी, दैनिक पंचांग आणि राशिभविष्य — संपूर्ण भारतातील कुटुंबांसाठी.', aboutHlReport: 'वैयक्तिक जन्मपत्रिका अहवाल · ₹200', aboutHlMatch: '10 पोरुथम विवाह जुळवणी · ₹400', aboutHlLang: '9 भारतीय भाषांमध्ये स्पष्ट मार्गदर्शन', aboutHlWa: 'थेट WhatsApp सहाय्य', followUs: 'आम्हाला फॉलो करा', youtubeChannel: 'आमचे YouTube चॅनेल पहा',
 }
 
 const bn: Pack = {
@@ -460,6 +474,7 @@ const bn: Pack = {
   faqTitle: 'প্রায়শই জিজ্ঞাসিত প্রশ্ন', relatedLinks: 'সম্পর্কিত পাতা', linkHome: 'হোম', linkJathagam: 'কুষ্ঠি রিপোর্ট', linkRasi: 'আজকের রাশিফল', linkAi: 'কুষ্ঠি', linkServices: 'সেবা',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam প্রদত্ত, মালিক Selvaganapathi। কুষ্ঠি, রাশিফল, পঞ্জিকা এবং কুষ্ঠি পরামর্শ।',
   allRasis: '১২ রাশি', atAGlance: 'এক নজরে', downloadCard: 'কার্ড ডাউনলোড', founderAstrologer: 'প্রতিষ্ঠাতা ও জ্যোতিষী', interiorTrust: '১০০% অনলাইন · স্বচ্ছ INR মূল্য · Selvaganapathi-এর সরাসরি নির্দেশনা', yamagandam: 'যমগণ্ড', mostPopular: 'সবচেয়ে জনপ্রিয়', sendBirthDetails: 'জন্মের তথ্য পাঠান',
+  aboutBody: 'Selvaganapathi-র নেতৃত্বে Mokshitha Jothidam ঐতিহ্যবাহী বৈদিক জ্যোতিষ সহজ ও স্পষ্টভাবে অনলাইনে পৌঁছে দেয় — কোষ্ঠী (জাতক), 10 পোরুথাম বিবাহ মিল, দৈনিক পঞ্জিকা এবং রাশিফল — সারা ভারতের পরিবারগুলির জন্য।', aboutHlReport: 'ব্যক্তিগত কোষ্ঠী রিপোর্ট · ₹200', aboutHlMatch: '10 পোরুথাম বিবাহ মিল · ₹400', aboutHlLang: '9টি ভারতীয় ভাষায় স্পষ্ট নির্দেশনা', aboutHlWa: 'সরাসরি WhatsApp সহায়তা', followUs: 'আমাদের অনুসরণ করুন', youtubeChannel: 'আমাদের YouTube চ্যানেল দেখুন',
 }
 
 const gu: Pack = {
@@ -496,6 +511,7 @@ const gu: Pack = {
   faqTitle: 'વારંવાર પૂછાતા પ્રશ્નો', relatedLinks: 'સંબંધિત પૃષ્ઠો', linkHome: 'હોમ', linkJathagam: 'કુંડળી અહેવાલ', linkRasi: 'આજનું રાશિફળ', linkAi: 'કુંડળી', linkServices: 'સેવાઓ',
   seoLanding: 'Aanmeega Sudar, Mokshitha Jothidam દ્વારા, માલિક Selvaganapathi. કુંડળી, રાશિફળ, પંચાંગ અને કુંડળી સલાહ.',
   allRasis: '12 રાશિ', atAGlance: 'એક નજરમાં', downloadCard: 'કાર્ડ ડાઉનલોડ', founderAstrologer: 'સ્થાપક અને જ્યોતિષી', interiorTrust: '100% ઑનલાઇન · પારદર્શક INR શુલ્ક · Selvaganapathiનું સીધું માર્ગદર્શન', yamagandam: 'યમગંડ', mostPopular: 'સૌથી લોકપ્રિય', sendBirthDetails: 'જન્મ વિગતો મોકલો',
+  aboutBody: 'Selvaganapathiના નેતૃત્વ હેઠળ Mokshitha Jothidam પરંપરાગત વૈદિક જ્યોતિષને સરળ અને સ્પષ્ટ રીતે ઑનલાઇન રજૂ કરે છે — જન્માક્ષર (જાતક), 10 પોરુથમ લગ્ન મેળ, દૈનિક પંચાંગ અને રાશિફળ — સમગ્ર ભારતના પરિવારો માટે.', aboutHlReport: 'વ્યક્તિગત જન્માક્ષર અહેવાલ · ₹200', aboutHlMatch: '10 પોરુથમ લગ્ન મેળ · ₹400', aboutHlLang: '9 ભારતીય ભાષાઓમાં સ્પષ્ટ માર્ગદર્શન', aboutHlWa: 'સીધો WhatsApp સહયોગ', followUs: 'અમને ફૉલો કરો', youtubeChannel: 'અમારી YouTube ચેનલ જુઓ',
 }
 
 export const MESSAGES: Record<Lang, Messages> = { ta, en, hi, te, ml, kn, mr, bn, gu }
