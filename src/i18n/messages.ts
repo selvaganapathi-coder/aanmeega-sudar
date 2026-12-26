@@ -5,6 +5,7 @@ export interface Messages {
   navHome: string
   navRasi: string
   navPanchangam: string
+  navCalendar: string
   navBlog: string
   navVideos: string
   navConsult: string
@@ -174,7 +175,7 @@ export interface Messages {
 type Pack = Record<keyof Messages, string>
 
 const ta: Pack = {
-  navHome: 'முகப்பு', navRasi: 'ராசி பலன்', navPanchangam: 'பஞ்சாங்கம்', navBlog: 'கட்டுரைகள்', navVideos: 'வீடியோக்கள்', navConsult: 'ஆலோசனை', navAi: 'ஜாதகம்', navContact: 'தொடர்பு', navServices: 'சேவைகள் & கட்டணம்',
+  navHome: 'முகப்பு', navRasi: 'ராசி பலன்', navPanchangam: 'பஞ்சாங்கம்', navCalendar: 'தமிழ் காலண்டர்', navBlog: 'கட்டுரைகள்', navVideos: 'வீடியோக்கள்', navConsult: 'ஆலோசனை', navAi: 'ஜாதகம்', navContact: 'தொடர்பு', navServices: 'சேவைகள் & கட்டணம்',
   book: 'முன்பதிவு', bookWa: 'வாட்ஸ்அப்பில் முன்பதிவு', openMenu: 'மெனு', closeMenu: 'மெனுவை மூடு', close: 'மூடு', backToTop: 'மேலே செல்', waConsult: 'வாட்ஸ்அப் ஆலோசனை', language: 'மொழி', chooseLanguage: 'மொழியைத் தேர்ந்தெடுக்கவும்',
   footerPages: 'பக்கங்கள்', footerPolicies: 'கொள்கைகள்', footerNote: 'குறிப்பு', footerDisclaimer: 'ஜோதிட வழிகாட்டல் ஆலோசனை மட்டுமே; மருத்துவ, சட்ட அல்லது நிதி ஆலோசனை அல்ல.', ownerLabel: 'உரிமையாளர்', byBusiness: 'வழங்கும்', whatsappPhone: 'வாட்ஸ்அப் / தொலைபேசி', email: 'மின்னஞ்சல்',
   sampleBanner: 'மாதிரி உள்ளடக்கம்', sampleTag: 'மாதிரி', loading: 'ஏற்றுகிறது…',
@@ -210,7 +211,7 @@ const ta: Pack = {
 }
 
 const en: Pack = {
-  navHome: 'Home', navRasi: 'Horoscope', navPanchangam: 'Panchang', navBlog: 'Articles', navVideos: 'Videos', navConsult: 'Consultation', navAi: 'Kundli', navContact: 'Contact', navServices: 'Services & Pricing',
+  navHome: 'Home', navRasi: 'Horoscope', navPanchangam: 'Panchang', navCalendar: 'Tamil Calendar', navBlog: 'Articles', navVideos: 'Videos', navConsult: 'Consultation', navAi: 'Kundli', navContact: 'Contact', navServices: 'Services & Pricing',
   book: 'Book', bookWa: 'Book on WhatsApp', openMenu: 'Open menu', closeMenu: 'Close menu', close: 'Close', backToTop: 'Back to top', waConsult: 'WhatsApp consultation', language: 'Language', chooseLanguage: 'Choose language',
   footerPages: 'Pages', footerPolicies: 'Policies', footerNote: 'Note', footerDisclaimer: 'Astrology guidance is advisory only; it is not medical, legal or financial advice.', ownerLabel: 'Owner', byBusiness: 'by', whatsappPhone: 'WhatsApp / phone', email: 'Email',
   sampleBanner: 'Sample content', sampleTag: 'Sample', loading: 'Loading…',
@@ -246,7 +247,7 @@ const en: Pack = {
 }
 
 const hi: Pack = {
-  navHome: 'होम', navRasi: 'राशिफल', navPanchangam: 'पंचांग', navBlog: 'लेख', navVideos: 'वीडियो', navConsult: 'परामर्श', navAi: 'कुंडली', navContact: 'संपर्क', navServices: 'सेवाएँ और शुल्क',
+  navHome: 'होम', navRasi: 'राशिफल', navPanchangam: 'पंचांग', navCalendar: 'तमिल कैलेंडर', navBlog: 'लेख', navVideos: 'वीडियो', navConsult: 'परामर्श', navAi: 'कुंडली', navContact: 'संपर्क', navServices: 'सेवाएँ और शुल्क',
   book: 'बुक करें', bookWa: 'व्हाट्सऐप पर बुक करें', openMenu: 'मेनू खोलें', closeMenu: 'मेनू बंद करें', close: 'बंद करें', backToTop: 'ऊपर जाएँ', waConsult: 'व्हाट्सऐप परामर्श', language: 'भाषा', chooseLanguage: 'भाषा चुनें',
   footerPages: 'पृष्ठ', footerPolicies: 'नीतियाँ', footerNote: 'नोट', footerDisclaimer: 'ज्योतिष मार्गदर्शन केवल सलाह है; यह चिकित्सा, कानूनी या वित्तीय सलाह नहीं है।', ownerLabel: 'स्वामी', byBusiness: 'द्वारा', whatsappPhone: 'व्हाट्सऐप / फ़ोन', email: 'ईमेल',
   sampleBanner: 'नमूना सामग्री', sampleTag: 'नमूना', loading: 'लोड हो रहा है…',
@@ -282,7 +283,7 @@ const hi: Pack = {
 }
 
 const te: Pack = {
-  navHome: 'హోమ్', navRasi: 'రాశి ఫలాలు', navPanchangam: 'పంచాంగం', navBlog: 'వ్యాసాలు', navVideos: 'వీడియోలు', navConsult: 'సంప్రదింపు', navAi: 'జాతకం', navContact: 'సంప్రదించండి', navServices: 'సేవలు & ధరలు',
+  navHome: 'హోమ్', navRasi: 'రాశి ఫలాలు', navPanchangam: 'పంచాంగం', navCalendar: 'తమిళ క్యాలెండర్', navBlog: 'వ్యాసాలు', navVideos: 'వీడియోలు', navConsult: 'సంప్రదింపు', navAi: 'జాతకం', navContact: 'సంప్రదించండి', navServices: 'సేవలు & ధరలు',
   book: 'బుక్ చేయండి', bookWa: 'వాట్సాప్‌లో బుక్ చేయండి', openMenu: 'మెనూ తెరవండి', closeMenu: 'మెనూ మూసివేయండి', close: 'మూసివేయి', backToTop: 'పైకి వెళ్ళండి', waConsult: 'వాట్సాప్ సంప్రదింపు', language: 'భాష', chooseLanguage: 'భాషను ఎంచుకోండి',
   footerPages: 'పేజీలు', footerPolicies: 'విధానాలు', footerNote: 'గమనిక', footerDisclaimer: 'జ్యోతిష మార్గదర్శకం సలహా మాత్రమే; ఇది వైద్య, న్యాయ లేదా ఆర్థిక సలహా కాదు.', ownerLabel: 'యజమాని', byBusiness: 'ద్వారా', whatsappPhone: 'వాట్సాప్ / ఫోన్', email: 'ఇమెయిల్',
   sampleBanner: 'నమూనా విషయం', sampleTag: 'నమూనా', loading: 'లోడ్ అవుతోంది…',
@@ -318,7 +319,7 @@ const te: Pack = {
 }
 
 const ml: Pack = {
-  navHome: 'ഹോം', navRasi: 'രാശിഫലം', navPanchangam: 'പഞ്ചാംഗം', navBlog: 'ലേഖനങ്ങൾ', navVideos: 'വീഡിയോകൾ', navConsult: 'ആലോചന', navAi: 'ജാതകം', navContact: 'ബന്ധപ്പെടുക', navServices: 'സേവനങ്ങളും നിരക്കും',
+  navHome: 'ഹോം', navRasi: 'രാശിഫലം', navPanchangam: 'പഞ്ചാംഗം', navCalendar: 'തമിഴ് കലണ്ടർ', navBlog: 'ലേഖനങ്ങൾ', navVideos: 'വീഡിയോകൾ', navConsult: 'ആലോചന', navAi: 'ജാതകം', navContact: 'ബന്ധപ്പെടുക', navServices: 'സേവനങ്ങളും നിരക്കും',
   book: 'ബുക്ക് ചെയ്യുക', bookWa: 'വാട്ട്‌സ്ആപ്പിൽ ബുക്ക് ചെയ്യുക', openMenu: 'മെനു തുറക്കുക', closeMenu: 'മെനു അടയ്ക്കുക', close: 'അടയ്ക്കുക', backToTop: 'മുകളിലേക്ക്', waConsult: 'വാട്ട്‌സ്ആപ്പ് ആലോചന', language: 'ഭാഷ', chooseLanguage: 'ഭാഷ തിരഞ്ഞെടുക്കുക',
   footerPages: 'പേജുകൾ', footerPolicies: 'നയങ്ങൾ', footerNote: 'കുറിപ്പ്', footerDisclaimer: 'ജ്യോതിഷ മാർഗനിർദേശം ഉപദേശം മാത്രമാണ്; ഇത് വൈദ്യ, നിയമ അല്ലെങ്കിൽ സാമ്പത്തിക ഉപദേശമല്ല.', ownerLabel: 'ഉടമ', byBusiness: 'നൽകുന്നത്', whatsappPhone: 'വാട്ട്‌സ്ആപ്പ് / ഫോൺ', email: 'ഇമെയിൽ',
   sampleBanner: 'സാമ്പിൾ ഉള്ളടക്കം', sampleTag: 'സാമ്പിൾ', loading: 'ലോഡ് ചെയ്യുന്നു…',
@@ -354,7 +355,7 @@ const ml: Pack = {
 }
 
 const kn: Pack = {
-  navHome: 'ಮುಖಪುಟ', navRasi: 'ರಾಶಿ ಭವಿಷ್ಯ', navPanchangam: 'ಪಂಚಾಂಗ', navBlog: 'ಲೇಖನಗಳು', navVideos: 'ವೀಡಿಯೊಗಳು', navConsult: 'ಸಮಾಲೋಚನೆ', navAi: 'ಜಾತಕ', navContact: 'ಸಂಪರ್ಕ', navServices: 'ಸೇವೆಗಳು ಮತ್ತು ಶುಲ್ಕ',
+  navHome: 'ಮುಖಪುಟ', navRasi: 'ರಾಶಿ ಭವಿಷ್ಯ', navPanchangam: 'ಪಂಚಾಂಗ', navCalendar: 'ತಮಿಳು ಕ್ಯಾಲೆಂಡರ್', navBlog: 'ಲೇಖನಗಳು', navVideos: 'ವೀಡಿಯೊಗಳು', navConsult: 'ಸಮಾಲೋಚನೆ', navAi: 'ಜಾತಕ', navContact: 'ಸಂಪರ್ಕ', navServices: 'ಸೇವೆಗಳು ಮತ್ತು ಶುಲ್ಕ',
   book: 'ಬುಕ್ ಮಾಡಿ', bookWa: 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ', openMenu: 'ಮೆನು ತೆರೆಯಿರಿ', closeMenu: 'ಮೆನು ಮುಚ್ಚಿ', close: 'ಮುಚ್ಚಿ', backToTop: 'ಮೇಲಕ್ಕೆ', waConsult: 'ವಾಟ್ಸಾಪ್ ಸಮಾಲೋಚನೆ', language: 'ಭಾಷೆ', chooseLanguage: 'ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ',
   footerPages: 'ಪುಟಗಳು', footerPolicies: 'ನೀತಿಗಳು', footerNote: 'ಟಿಪ್ಪಣಿ', footerDisclaimer: 'ಜ್ಯೋತಿಷ್ಯ ಮಾರ್ಗದರ್ಶನವು ಸಲಹೆ ಮಾತ್ರ; ಇದು ವೈದ್ಯಕೀಯ, ಕಾನೂನು ಅಥವಾ ಹಣಕಾಸು ಸಲಹೆಯಲ್ಲ.', ownerLabel: 'ಮಾಲೀಕರು', byBusiness: 'ಇವರಿಂದ', whatsappPhone: 'ವಾಟ್ಸಾಪ್ / ದೂರವಾಣಿ', email: 'ಇಮೇಲ್',
   sampleBanner: 'ಮಾದರಿ ವಿಷಯ', sampleTag: 'ಮಾದರಿ', loading: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
@@ -390,7 +391,7 @@ const kn: Pack = {
 }
 
 const mr: Pack = {
-  navHome: 'मुख्यपृष्ठ', navRasi: 'राशिभविष्य', navPanchangam: 'पंचांग', navBlog: 'लेख', navVideos: 'व्हिडिओ', navConsult: 'सल्ला', navAi: 'कुंडली', navContact: 'संपर्क', navServices: 'सेवा आणि शुल्क',
+  navHome: 'मुख्यपृष्ठ', navRasi: 'राशिभविष्य', navPanchangam: 'पंचांग', navCalendar: 'तमिळ दिनदर्शिका', navBlog: 'लेख', navVideos: 'व्हिडिओ', navConsult: 'सल्ला', navAi: 'कुंडली', navContact: 'संपर्क', navServices: 'सेवा आणि शुल्क',
   book: 'बुक करा', bookWa: 'व्हॉट्सअ‍ॅपवर बुक करा', openMenu: 'मेनू उघडा', closeMenu: 'मेनू बंद करा', close: 'बंद करा', backToTop: 'वर जा', waConsult: 'व्हॉट्सअ‍ॅप सल्ला', language: 'भाषा', chooseLanguage: 'भाषा निवडा',
   footerPages: 'पृष्ठे', footerPolicies: 'धोरणे', footerNote: 'टीप', footerDisclaimer: 'ज्योतिष मार्गदर्शन केवळ सल्ला आहे; ही वैद्यकीय, कायदेशीर किंवा आर्थिक सल्ला नाही.', ownerLabel: 'मालक', byBusiness: 'यांच्याकडून', whatsappPhone: 'व्हॉट्सअ‍ॅप / फोन', email: 'ईमेल',
   sampleBanner: 'नमुना मजकूर', sampleTag: 'नमुना', loading: 'लोड होत आहे…',
@@ -426,7 +427,7 @@ const mr: Pack = {
 }
 
 const bn: Pack = {
-  navHome: 'হোম', navRasi: 'রাশিফল', navPanchangam: 'পঞ্জিকা', navBlog: 'নিবন্ধ', navVideos: 'ভিডিও', navConsult: 'পরামর্শ', navAi: 'কুষ্ঠি', navContact: 'যোগাযোগ', navServices: 'সেবা ও মূল্য',
+  navHome: 'হোম', navRasi: 'রাশিফল', navPanchangam: 'পঞ্জিকা', navCalendar: 'তামিল ক্যালেন্ডার', navBlog: 'নিবন্ধ', navVideos: 'ভিডিও', navConsult: 'পরামর্শ', navAi: 'কুষ্ঠি', navContact: 'যোগাযোগ', navServices: 'সেবা ও মূল্য',
   book: 'বুক করুন', bookWa: 'হোয়াটসঅ্যাপে বুক করুন', openMenu: 'মেনু খুলুন', closeMenu: 'মেনু বন্ধ করুন', close: 'বন্ধ করুন', backToTop: 'উপরে যান', waConsult: 'হোয়াটসঅ্যাপ পরামর্শ', language: 'ভাষা', chooseLanguage: 'ভাষা বেছে নিন',
   footerPages: 'পাতা', footerPolicies: 'নীতিমালা', footerNote: 'নোট', footerDisclaimer: 'জ্যোতিষ নির্দেশনা শুধুই পরামর্শ; এটি চিকিৎসা, আইনি বা আর্থিক পরামর্শ নয়।', ownerLabel: 'মালিক', byBusiness: 'দ্বারা', whatsappPhone: 'হোয়াটসঅ্যাপ / ফোন', email: 'ইমেইল',
   sampleBanner: 'নমুনা বিষয়বস্তু', sampleTag: 'নমুনা', loading: 'লোড হচ্ছে…',
@@ -462,7 +463,7 @@ const bn: Pack = {
 }
 
 const gu: Pack = {
-  navHome: 'હોમ', navRasi: 'રાશિફળ', navPanchangam: 'પંચાંગ', navBlog: 'લેખો', navVideos: 'વીડિયો', navConsult: 'સલાહ', navAi: 'કુંડળી', navContact: 'સંપર્ક', navServices: 'સેવાઓ અને શુલ્ક',
+  navHome: 'હોમ', navRasi: 'રાશિફળ', navPanchangam: 'પંચાંગ', navCalendar: 'તમિલ કેલેન્ડર', navBlog: 'લેખો', navVideos: 'વીડિયો', navConsult: 'સલાહ', navAi: 'કુંડળી', navContact: 'સંપર્ક', navServices: 'સેવાઓ અને શુલ્ક',
   book: 'બુક કરો', bookWa: 'વોટ્સએપ પર બુક કરો', openMenu: 'મેનુ ખોલો', closeMenu: 'મેનુ બંધ કરો', close: 'બંધ કરો', backToTop: 'ઉપર જાઓ', waConsult: 'વોટ્સએપ સલાહ', language: 'ભાષા', chooseLanguage: 'ભાષા પસંદ કરો',
   footerPages: 'પૃષ્ઠો', footerPolicies: 'નીતિઓ', footerNote: 'નોંધ', footerDisclaimer: 'જ્યોતિષ માર્ગદર્શન માત્ર સલાહ છે; આ તબીબી, કાનૂની કે નાણાકીય સલાહ નથી.', ownerLabel: 'માલિક', byBusiness: 'દ્વારા', whatsappPhone: 'વોટ્સએપ / ફોન', email: 'ઈમેલ',
   sampleBanner: 'નમૂના સામગ્રી', sampleTag: 'નમૂનો', loading: 'લોડ થઈ રહ્યું છે…',

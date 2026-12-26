@@ -15,6 +15,7 @@ import Contact from './pages/Contact.tsx'
 import PolicyPage from './pages/PolicyPage.tsx'
 import NotFound from './pages/NotFound.tsx'
 import PanchangamPage from './pages/PanchangamPage.tsx'
+import TamilCalendarPage from './pages/TamilCalendarPage.tsx'
 import PoruthamPage from './pages/PoruthamPage.tsx'
 import { WeeklyPalanPage, MonthlyPalanPage } from './pages/PeriodPalanPage.tsx'
 import YearPalanPage from './pages/YearPalanPage.tsx'
@@ -44,6 +45,7 @@ export default function App() {
               <Route index element={<Home />} />
               <Route path="jathagam" element={<Jathagam />} />
               <Route path="panchangam" element={<PanchangamPage />} />
+              <Route path="tamil-calendar" element={<TamilCalendarPage />} />
               <Route path="rasi-palan" element={<RasiPalanPage />} />
                             <Route path="thirumana-porutham" element={<PoruthamPage />} />
               <Route path="rasi-palan/vara-palan" element={<WeeklyPalanPage />} />
@@ -69,6 +71,7 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="jathagam" element={<Jathagam />} />
               <Route path="panchangam" element={<PanchangamPage />} />
+              <Route path="tamil-calendar" element={<TamilCalendarPage />} />
             <Route path="rasi-palan" element={<RasiPalanPage />} />
                           <Route path="thirumana-porutham" element={<PoruthamPage />} />
               <Route path="rasi-palan/vara-palan" element={<WeeklyPalanPage />} />

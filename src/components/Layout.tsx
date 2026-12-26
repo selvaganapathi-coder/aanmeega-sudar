@@ -51,6 +51,7 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
     { to: lp('/'), label: t.navHome, end: true },
     { to: lp('/rasi-palan'), label: t.navRasi },
     { to: lp('/panchangam'), label: t.navPanchangam },
+    { to: lp('/tamil-calendar'), label: t.navCalendar },
     { to: lp('/jathagam'), label: t.navAi },
     { to: lp('/consultation'), label: t.navConsult },
     { to: lp('/blog'), label: t.navBlog },

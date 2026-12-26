@@ -64,7 +64,7 @@ export default function Home() {
               <LLink className="btn btn-primary" to="/rasi-palan">{t.heroCtaRasi}</LLink>
               <LLink className="btn btn-secondary" to="/jathagam">{t.heroCtaJathagam}</LLink>
             </div>
-            <LLink className="hero-text-link" to="/consultation">{t.heroCtaConsult}</LLink>
+            <LLink className="hero-text-link" to="/tamil-calendar">📅 {t.navCalendar} (2023–2027)</LLink>{' · '}<LLink className="hero-text-link" to="/consultation">{t.heroCtaConsult}</LLink>
           </div>
           <div className="hero-art">
             <img src="/brand/hero-art-320.webp" srcSet="/brand/hero-art-320.webp 320w, /brand/hero-art-440.webp 440w, /brand/hero-art.webp 900w" sizes="(max-width: 720px) 160px, 420px" width="900" height="1131" alt={`${SITE.brandEn} — ${SITE.businessName}`} fetchPriority="high" />
