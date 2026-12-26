@@ -661,8 +661,18 @@
   }
   .hub-hero { padding: 20px 0 24px; }
   .hub-card { padding: 16px; }
-  .hub-table { min-width: 0; width: 100%; font-size: 13.5px; table-layout: fixed; }
-  .hub-table th, .hub-table td { padding: 9px 8px; }
+  .hub-table-wrap { overflow-x: hidden; border: 0; background: transparent; }
+  .hub-table, .hub-table tbody, .hub-table tr, .hub-table td { display: block; width: 100%; min-width: 0; }
+  .hub-table thead { display: none; }
+  .hub-table tr {
+    background: var(--surface-warm);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .hub-table tr:last-child { margin-bottom: 0; }
+  .hub-table td { padding: 3px 0; border: 0; font-size: 14.5px; }
   .hub-byline { width: 100%; }
   .hub-link-pill, .rasi-pager a { max-width: 100%; white-space: normal; text-align: center; }
 }
