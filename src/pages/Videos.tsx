@@ -5,6 +5,8 @@ import { VideoCard } from '../components/Cards.tsx'
 import { useContent } from '../lib/useContent.ts'
 import type { Video } from '../content/types.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import { SocialIcon } from '../components/SocialLinks.tsx'
+import { SOCIAL } from '../config/site.ts'
 
 export default function Videos() {
   const { data, loading, error } = useContent((r) => r.listVideos(), 'videos-all')
@@ -14,6 +16,12 @@ export default function Videos() {
     <>
       <Seo path={lp('/videos')} title={t.videosTitle} description={t.videosLead} />
       <PageHead kicker="YouTube" title={t.videosTitle} lead={t.videosLead} />
+      <div className="wrap videos-channel">
+        <a className="social-link social-youtube videos-channel-link" href={SOCIAL.youtube} target="_blank" rel="noopener noreferrer">
+          <SocialIcon name="youtube" />
+          <span>{t.youtubeChannel}</span>
+        </a>
+      </div>
       <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
           {playing && (

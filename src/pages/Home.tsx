@@ -11,8 +11,19 @@ import { useContent } from '../lib/useContent.ts'
 import { RASIS } from '../content/rasi.ts'
 import type { Period } from '../content/types.ts'
 import { SITE } from '../config/site.ts'
+import { SocialLinks } from '../components/SocialLinks.tsx'
 import { CONTENT_MODE } from '../content/index.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+
+function HighlightText({ text }: { text: string }) {
+  const [label, price] = text.split(' · ')
+  return (
+    <span className="about-hl-text">
+      <span>{label}</span>
+      {price && <span className="about-hl-price">{price}</span>}
+    </span>
+  )
+}
 
 function RasiGrid() {
   const [period, setPeriod] = useState<Period>('daily')
@@ -95,10 +106,18 @@ export default function Home() {
             <p className="kicker">{t.aboutKicker}</p>
             <h2>{SITE.businessName}</h2>
             <p className="lead">{t.aboutLead}</p>
+            <p className="about-body">{t.aboutBody}</p>
+            <ul className="about-highlights">
+              <li><span className="about-hl-icon" aria-hidden="true">📜</span><HighlightText text={t.aboutHlReport} /></li>
+              <li><span className="about-hl-icon" aria-hidden="true">💍</span><HighlightText text={t.aboutHlMatch} /></li>
+              <li><span className="about-hl-icon" aria-hidden="true">🗣️</span><HighlightText text={t.aboutHlLang} /></li>
+              <li><span className="about-hl-icon" aria-hidden="true">💬</span><HighlightText text={t.aboutHlWa} /></li>
+            </ul>
             <div className="hero-actions">
               <LLink className="btn btn-primary" to="/consultation">{t.heroCtaConsult}</LLink>
               <LLink className="btn btn-ghost" to="/about">{t.aboutMore}</LLink>
             </div>
+            <SocialLinks className="about-social" />
           </div>
         </div>
       </section>
