@@ -28,6 +28,13 @@ const routes = [
   '/hi/rasi-palan-2027',
   '/ml/rasi-palan-2027',
   '/te/panchangam',
+  '/guru-peyarchi-2027',
+  '/guru-peyarchi-2027/mesham',
+  '/rahu-ketu-peyarchi-2026-2028',
+  '/sani-peyarchi-2027-2028',
+  '/aanmeegam',
+  '/hi/guru-peyarchi-2027',
+  '/te/aanmeegam',
 ]
 const viewports = [[360, 740], [1280, 800]]
 const fabViewports = [[360, 740], [390, 844]]

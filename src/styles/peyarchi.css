@@ -1,0 +1,655 @@
+/* Useful Links Mega-Dropdown (Desktop Hover + Click + Keyboard Accessible) */
+.nav-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.nav-dropdown-trigger {
+  font-family: var(--ui);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--nav);
+  background: transparent;
+  border: 0;
+  padding: 10px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+.nav-dropdown-trigger:hover,
+.nav-dropdown-trigger:focus-visible,
+.nav-dropdown.is-open .nav-dropdown-trigger,
+.nav-dropdown-trigger.on {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.nav-dropdown-caret {
+  width: 14px;
+  height: 14px;
+  transition: transform .18s ease;
+  flex-shrink: 0;
+}
+.nav-dropdown.is-open .nav-dropdown-caret {
+  transform: rotate(180deg);
+}
+/* Invisible hover bridge so moving cursor from trigger into panel never drops hover */
+.nav-dropdown-bridge {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  padding-top: 8px;
+  z-index: 60;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
+}
+.nav-dropdown.is-open .nav-dropdown-bridge {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.nav-dropdown-panel {
+  width: min(760px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--heading);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 44px rgba(31, 24, 21, .16);
+  padding: 20px 22px 18px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+.nav-dd-group {
+  min-width: 0;
+}
+.nav-dd-heading {
+  font-family: var(--ui);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--heading);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  margin: 0 0 8px;
+}
+.nav-dd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-dd-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: normal;
+  line-height: 1.3;
+  transition: background .14s ease, color .14s ease;
+}
+.nav-dd-list a:hover,
+.nav-dd-list a:focus-visible,
+.nav-dd-list a.on {
+  background: var(--bg-soft);
+  color: var(--heading);
+}
+.nav-dd-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-text);
+  border: 1px solid rgba(196, 147, 46, .35);
+  flex-shrink: 0;
+}
+
+/* Mobile Drawer Useful Links Collapsible Section */
+.drawer-useful {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.drawer-useful-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  color: var(--heading);
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.drawer-useful-body {
+  padding: 10px 4px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.drawer-useful-group h4 {
+  margin: 0 0 4px;
+  padding: 0 10px;
+  font-family: var(--ui);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.drawer-useful-group a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  font-family: var(--ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.drawer-useful-group a:hover,
+.drawer-useful-group a.on {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+/* Peyarchi & Aanmeegam SEO Hub Pages */
+.hub-page {
+  padding-bottom: 48px;
+}
+.hub-hero {
+  background: linear-gradient(135deg, #FBF3DE 0%, #FAF6EF 55%, #F6ECE6 100%);
+  border-bottom: 1px solid var(--line);
+  padding: 28px 0 32px;
+}
+.hub-hero-teal {
+  background: linear-gradient(135deg, #E6F2F3 0%, #FAF6EF 60%, #FBF3DE 100%);
+}
+.hub-hero-maroon {
+  background: linear-gradient(135deg, #F9ECEE 0%, #FAF6EF 58%, #FBF3DE 100%);
+}
+.hub-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ui);
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.hub-breadcrumb a {
+  color: var(--teal);
+  font-weight: 600;
+}
+.hub-breadcrumb a:hover {
+  text-decoration: underline;
+}
+.hub-hero-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.hub-symbol {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--heading);
+  color: #FAF4EA;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+.hub-symbol-teal { background: var(--teal); }
+.hub-symbol-gold { background: linear-gradient(135deg, #9C6E15, #C4932E); }
+.hub-hero-copy {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.hub-byline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-family: var(--ui);
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+.hub-byline strong {
+  color: var(--heading);
+}
+.hub-section {
+  padding: 32px 0 0;
+}
+.hub-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.hub-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.hub-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15.5px;
+  min-width: 560px;
+}
+.hub-table th {
+  background: var(--bg-soft);
+  color: var(--heading);
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 13.5px;
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.hub-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  color: var(--ink);
+}
+.hub-table tr:last-child td {
+  border-bottom: 0;
+}
+.hub-vakya-note {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--gold);
+  background: var(--gold-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+/* Tone Badges */
+.tone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.tone-auspicious {
+  background: var(--auspicious-bg);
+  color: var(--auspicious-ink);
+  border: 1px solid var(--auspicious-border);
+}
+.tone-balanced {
+  background: var(--gold-soft);
+  color: var(--gold-text);
+  border: 1px solid rgba(196, 147, 46, .4);
+}
+.tone-caution {
+  background: var(--caution-bg);
+  color: var(--caution-ink);
+  border: 1px solid var(--caution-border);
+}
+.special-sani-tag {
+  display: inline-block;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  margin-top: 6px;
+}
+
+/* 12-Rasi Hub Grid */
+.peyarchi-rasi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.peyarchi-rasi-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.peyarchi-rasi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--gold);
+}
+.peyarchi-rasi-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.peyarchi-rasi-top img {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.peyarchi-rasi-top h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--heading);
+}
+.peyarchi-houses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.peyarchi-house-chip {
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--ink-secondary);
+}
+.peyarchi-rasi-summary {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+.peyarchi-rasi-link {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--teal);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+.peyarchi-rasi-link:hover {
+  color: var(--heading);
+  text-decoration: underline;
+}
+
+/* Rasi Detail Page Aspects Grid */
+.aspect-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.aspect-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.aspect-card.aspect-gold { border-top-color: var(--gold); }
+.aspect-card.aspect-maroon { border-top-color: var(--heading); }
+.aspect-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--heading);
+}
+.aspect-card p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15.5px;
+}
+.phase-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.phase-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+}
+.phase-card-date {
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal);
+  margin-bottom: 4px;
+}
+.phase-card-sign {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--heading);
+  margin-bottom: 6px;
+}
+
+/* Parigaram List */
+.parigaram-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.parigaram-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 15.5px;
+}
+.parigaram-dot {
+  color: var(--gold);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Prev / Next Rasi Nav */
+.rasi-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.rasi-pager a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.rasi-pager a:hover {
+  background: var(--teal-soft);
+  color: var(--teal);
+  border-color: var(--teal);
+}
+
+/* FAQ Accordion */
+.hub-faq-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.hub-faq-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0;
+  overflow: hidden;
+}
+.hub-faq-item summary {
+  padding: 15px 18px;
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+}
+.hub-faq-item summary::-webkit-details-marker { display: none; }
+.hub-faq-item summary::after {
+  content: '+';
+  font-size: 20px;
+  color: var(--heading);
+  flex-shrink: 0;
+}
+.hub-faq-item[open] summary::after { content: '−'; }
+.hub-faq-item p {
+  margin: 0;
+  padding: 0 18px 16px;
+  color: var(--ink-secondary);
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+/* Aanmeegam Cards & Cross-Links */
+.viradham-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+.sloka-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+.sloka-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--heading);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.sloka-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--ui);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.sloka-deity { color: var(--teal); }
+.sloka-day { color: var(--gold-text); background: var(--gold-soft); padding: 2px 8px; border-radius: 999px; }
+
+.hub-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.hub-link-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-family: var(--ui);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--teal);
+  transition: background .15s ease, border-color .15s ease;
+}
+.hub-link-pill:hover {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+  color: var(--teal-dark);
+}
+
+@media (max-width: 960px) {
+  .peyarchi-rasi-grid,
+  .viradham-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .peyarchi-rasi-grid,
+  .viradham-grid,
+  .aspect-grid,
+  .sloka-grid {
+    grid-template-columns: 1fr;
+  }
+  .hub-hero { padding: 20px 0 24px; }
+  .hub-card { padding: 16px; }
+  .hub-table { min-width: 480px; font-size: 14.5px; }
+}

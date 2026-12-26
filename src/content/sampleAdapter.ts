@@ -1,4 +1,5 @@
 import type { ContentRepo } from './repo.ts'
+import type { SeoHubKey, SeoHubOverrideRecord, SeoHubScope } from './seoHubOverrides.ts'
 import { newId } from './repo.ts'
 import type { ConsultationInquiry, SiteSettings, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
 import { sampleConsultations, sampleBlogPosts, samplePanchangam, sampleRasiPalan, sampleVideos } from './sampleData.ts'
@@ -230,6 +231,24 @@ export function createSampleRepo(): ContentRepo {
     },
     async saveSiteSettings(v) {
       writeJson(SETTINGS_KEY, v)
+    },
+    async getSeoHubOverride(hubKey: SeoHubKey, scope: SeoHubScope, lang) {
+      const list = readJson<SeoHubOverrideRecord[]>('as_seo_hub_overrides_v1', [])
+      return list.find((r) => r.hubKey === hubKey && r.scope === scope && r.lang === lang && r.published) ?? null
+    },
+    async listSeoHubOverrides(hubKey: SeoHubKey) {
+      return readJson<SeoHubOverrideRecord[]>('as_seo_hub_overrides_v1', []).filter((r) => r.hubKey === hubKey)
+    },
+    async saveSeoHubOverride(rec: SeoHubOverrideRecord) {
+      const list = readJson<SeoHubOverrideRecord[]>('as_seo_hub_overrides_v1', [])
+      const next = { ...rec, updatedAt: new Date().toISOString() }
+      const filtered = list.filter((r) => !(r.hubKey === rec.hubKey && r.scope === rec.scope && r.lang === rec.lang))
+      writeJson('as_seo_hub_overrides_v1', [next, ...filtered])
+      return next
+    },
+    async deleteSeoHubOverride(hubKey: SeoHubKey, scope: SeoHubScope, lang) {
+      const list = readJson<SeoHubOverrideRecord[]>('as_seo_hub_overrides_v1', [])
+      writeJson('as_seo_hub_overrides_v1', list.filter((r) => !(r.hubKey === hubKey && r.scope === scope && r.lang === lang)))
     },
     auth: {
       async getSession() {

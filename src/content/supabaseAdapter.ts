@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { ContentRepo } from './repo.ts'
+import type { SeoHubKey, SeoHubOverrideData, SeoHubOverrideRecord, SeoHubScope } from './seoHubOverrides.ts'
 import type { ConsultationInquiry, SiteSettings, BlogPost, BlogTranslation, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
 import { addDays, todayIST } from '../lib/dates.ts'
 import { SITE } from '../config/site.ts'
@@ -291,6 +292,58 @@ export function createSupabaseRepo(url: string, anonKey: string): ContentRepo {
     },
     async deleteService(id) {
       check(await sb.from('consultations').delete().eq('id', id))
+    },
+    async getSeoHubOverride(hubKey: SeoHubKey, scope: SeoHubScope, lang: Lang) {
+      const { data, error } = await sb
+        .from('seo_hub_overrides')
+        .select('*')
+        .eq('hub_key', hubKey)
+        .eq('scope', scope)
+        .eq('lang', lang)
+        .eq('published', true)
+        .maybeSingle()
+      if (error || !data) return null
+      const r = data as Row
+      return {
+        hubKey: s(r.hub_key) as SeoHubKey,
+        scope: s(r.scope) as SeoHubScope,
+        lang: s(r.lang) as Lang,
+        data: (r.data && typeof r.data === 'object' ? r.data : {}) as SeoHubOverrideData,
+        published: !!r.published,
+        updatedAt: so(r.updated_at),
+      }
+    },
+    async listSeoHubOverrides(hubKey: SeoHubKey) {
+      const list = rows(await sb.from('seo_hub_overrides').select('*').eq('hub_key', hubKey))
+      return list.map((r) => ({
+        hubKey: s(r.hub_key) as SeoHubKey,
+        scope: s(r.scope) as SeoHubScope,
+        lang: s(r.lang) as Lang,
+        data: (r.data && typeof r.data === 'object' ? r.data : {}) as SeoHubOverrideData,
+        published: !!r.published,
+        updatedAt: so(r.updated_at),
+      }))
+    },
+    async saveSeoHubOverride(rec: SeoHubOverrideRecord) {
+      const payload = {
+        hub_key: rec.hubKey,
+        scope: rec.scope,
+        lang: rec.lang,
+        data: rec.data,
+        published: rec.published,
+      }
+      const r = one(await sb.from('seo_hub_overrides').upsert(payload, { onConflict: 'hub_key,scope,lang' }).select())
+      return {
+        hubKey: s(r.hub_key) as SeoHubKey,
+        scope: s(r.scope) as SeoHubScope,
+        lang: s(r.lang) as Lang,
+        data: (r.data && typeof r.data === 'object' ? r.data : {}) as SeoHubOverrideData,
+        published: !!r.published,
+        updatedAt: so(r.updated_at),
+      }
+    },
+    async deleteSeoHubOverride(hubKey: SeoHubKey, scope: SeoHubScope, lang: Lang) {
+      check(await sb.from('seo_hub_overrides').delete().eq('hub_key', hubKey).eq('scope', scope).eq('lang', lang))
     },
     auth: {
       async getSession() {

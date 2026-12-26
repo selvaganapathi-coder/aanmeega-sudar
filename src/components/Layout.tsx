@@ -11,6 +11,8 @@ import { useI18n } from '../i18n/I18nProvider.tsx'
 import { trackPageView } from '../lib/pageViews.ts'
 import { localizePanchangamValue } from '../i18n/lucky.ts'
 import { stripLangPrefix } from '../i18n/paths.ts'
+import { USEFUL_LINKS } from '../i18n/usefulLinks.ts'
+import { PEYARCHI_HUBS } from '../content/peyarchiData.ts'
 
 function PageViewTracker() {
   const { pathname } = useLocation()
@@ -54,17 +56,131 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
     { to: lp('/tamil-calendar'), label: t.navCalendar },
     { to: lp('/jathagam'), label: t.navAi },
     { to: lp('/consultation'), label: t.navConsult },
-    { to: lp('/blog'), label: t.navBlog },
-    { to: lp('/contact'), label: t.navContact },
   ]
   return (
     <>
       {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end} onClick={onNavigate} className={({ isActive }) => (isActive ? 'on' : '')}>
-            {n.label}
-          </NavLink>
+        <NavLink key={n.to} to={n.to} end={n.end} onClick={onNavigate} className={({ isActive }) => (isActive ? 'on' : '')}>
+          {n.label}
+        </NavLink>
       ))}
     </>
+  )
+}
+
+function UsefulLinksDropdown() {
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const { lang, lp } = useI18n()
+  const { pathname } = useLocation()
+  const [lastPath, setLastPath] = useState(pathname)
+  if (lastPath !== pathname) {
+    setLastPath(pathname)
+    if (open) setOpen(false)
+  }
+  const copy = USEFUL_LINKS[lang]
+  const bare = stripLangPrefix(pathname).path
+  const isChildActive = copy.groups.some((g) => g.items.some((item) => bare === item.to || bare.startsWith(item.to + '/')))
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    const onPointerDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onPointerDown)
+    }
+  }, [open])
+
+  return (
+    <div
+      ref={wrapRef}
+      className={`nav-dropdown${open ? ' is-open' : ''}`}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        className={`nav-dropdown-trigger${isChildActive ? ' on' : ''}`}
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls="useful-links-panel"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span>{copy.triggerLabel}</span>
+        <svg className="nav-dropdown-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+        </svg>
+      </button>
+      <div id="useful-links-panel" className="nav-dropdown-bridge" role="region" aria-label={copy.ariaLabel}>
+        <div className="nav-dropdown-panel">
+          {copy.groups.map((group) => (
+            <div className="nav-dd-group" key={group.id}>
+              <h3 className="nav-dd-heading">{group.heading}</h3>
+              <ul className="nav-dd-list">
+                {group.items.map((item) => {
+                  const active = bare === item.to || bare.startsWith(item.to + '/')
+                  return (
+                    <li key={item.to}>
+                      <Link to={lp(item.to)} className={active ? 'on' : ''} onClick={() => setOpen(false)}>
+                        <span>{item.label}</span>
+                        {item.badge && <span className="nav-dd-badge">{item.badge}</span>}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function MobileUsefulLinks({ onNavigate }: { onNavigate: () => void }) {
+  const [expanded, setExpanded] = useState(true)
+  const { lang, lp } = useI18n()
+  const { pathname } = useLocation()
+  const copy = USEFUL_LINKS[lang]
+  const bare = stripLangPrefix(pathname).path
+
+  return (
+    <div className="drawer-useful">
+      <button
+        type="button"
+        className="drawer-useful-btn"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((v) => !v)}
+      >
+        <span>{copy.triggerLabel}</span>
+        <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+      </button>
+      {expanded && (
+        <div className="drawer-useful-body">
+          {copy.groups.map((group) => (
+            <div className="drawer-useful-group" key={group.id}>
+              <h4>{group.heading}</h4>
+              {group.items.map((item) => {
+                const active = bare === item.to || bare.startsWith(item.to + '/')
+                return (
+                  <Link key={item.to} to={lp(item.to)} className={active ? 'on' : ''} onClick={onNavigate}>
+                    <span>{item.label}</span>
+                    {item.badge && <span className="nav-dd-badge">{item.badge}</span>}
+                  </Link>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -176,6 +292,7 @@ export function Header() {
           </Link>
           <nav className="main" aria-label={t.navHome}>
             <NavItems />
+            <UsefulLinksDropdown />
           </nav>
           <LanguageSwitcher compact />
           <a className="btn btn-wa header-cta" href={whatsappLink(`Vanakkam ${SITE.businessName}.`)} target="_blank" rel="noopener">
@@ -196,8 +313,7 @@ export function Header() {
         <div className="drawer-lang"><LanguageSwitcher /></div>
         <nav className="drawer-nav" aria-label={t.openMenu}>
           <NavItems onNavigate={close} />
-          <Link to={lp('/pricing')} onClick={close} className={pathname === lp('/pricing') ? 'on' : ''}>{t.navServices}</Link>
-          <Link to={lp('/videos')} onClick={close} className={pathname === lp('/videos') ? 'on' : ''}>{t.navVideos}</Link>
+          <MobileUsefulLinks onNavigate={close} />
         </nav>
         <a className="btn btn-wa drawer-cta" href={whatsappLink(`Vanakkam ${SITE.businessName}.`)} target="_blank" rel="noopener" onClick={close}>
           <WaIcon /> {t.bookWa}
@@ -256,7 +372,12 @@ export function Footer() {
               <li><Link to={lp('/thirumana-porutham')}>{lang === 'ta' ? 'திருமண பொருத்தம்' : 'Marriage matching'}</Link></li>
               <li><Link to={lp('/rasi-palan/vara-palan')}>{lang === 'ta' ? 'வார ராசி பலன்' : 'Weekly rasi palan'}</Link></li>
               <li><Link to={lp('/rasi-palan/matha-palan')}>{lang === 'ta' ? 'மாத ராசி பலன்' : 'Monthly rasi palan'}</Link></li>
+              <li><Link to={lp('/tamil-calendar')}>{t.navCalendar}</Link></li>
               <li><Link to={lp('/rasi-palan-2027')}>{lang === 'ta' ? '2027 ராசி பலன்' : '2027 rasi palan'}</Link></li>
+              <li><Link to={lp('/guru-peyarchi-2027')}>{PEYARCHI_HUBS.guru.shortName[lang]}</Link></li>
+              <li><Link to={lp('/rahu-ketu-peyarchi-2026-2028')}>{PEYARCHI_HUBS.rahuKetu.shortName[lang]}</Link></li>
+              <li><Link to={lp('/sani-peyarchi-2027-2028')}>{PEYARCHI_HUBS.sani.shortName[lang]}</Link></li>
+              <li><Link to={lp('/aanmeegam')}>{lang === 'ta' ? 'ஆன்மீகம் & விரத வழிகாட்டி' : 'Aanmeegam & Spiritual Hub'}</Link></li>
               <li><Link to={lp('/jathagam')}>{t.navAi}</Link></li>
               <li><Link to={lp('/consultation')}>{t.navConsult}</Link></li>
               <li><Link to={lp('/pricing')}>{t.navServices}</Link></li>
