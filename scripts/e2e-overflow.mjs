@@ -6,6 +6,7 @@ const base = process.env.OVERFLOW_BASE || ('http://127.0.0.1:' + port)
 const routes = [
   '/',
   '/panchangam',
+  '/tamil-calendar',
   '/rasi-palan',
   '/rasi-palan/mesham',
   '/rasi-palan/vara-palan',
@@ -20,6 +21,7 @@ const routes = [
   '/privacy',
   '/en',
   '/en/panchangam',
+  '/en/tamil-calendar',
   '/en/rasi-palan-2027',
   '/hi',
   '/hi/panchangam',

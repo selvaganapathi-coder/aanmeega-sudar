@@ -9,12 +9,13 @@
     "preview": "vite preview --port 4173",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types scripts/test-page-views.mjs && node scripts/verify-blog-i18n.mjs && node scripts/verify-seo.mjs && node scripts/verify-analytics.mjs",
+    "test": "node --experimental-strip-types scripts/test-tamil-calendar.mjs && node --experimental-strip-types scripts/test-page-views.mjs && node scripts/verify-blog-i18n.mjs && node scripts/verify-seo.mjs && node scripts/verify-analytics.mjs",
     "test:e2e": "node scripts/e2e-blog-fallback.mjs && node --experimental-strip-types scripts/e2e-analytics-fixes.mjs && node scripts/e2e-overflow.mjs",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "astronomy-engine": "^2.1.19",
     "dompurify": "^3.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
