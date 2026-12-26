@@ -37,6 +37,7 @@ export default function PanchangamPage() {
             ))}
           </div>
           <p className="more-link">
+            <LLink className="btn btn-primary" to="/tamil-calendar">📅 {t.navCalendar} (2023–2027)</LLink>{' '}
             <LLink className="btn btn-ghost" to="/rasi-palan">{t.navRasi}</LLink>{' '}
             <LLink className="btn btn-ghost" to="/blog">{t.navBlog}</LLink>
           </p>
