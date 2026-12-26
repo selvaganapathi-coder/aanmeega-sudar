@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SITE, whatsappLink } from '../config/site.ts'
+import { SocialLinks } from './SocialLinks.tsx'
 import { CONTENT_MODE } from '../content/index.ts'
 import { WaIcon } from './Decor.tsx'
 import { OwnerHighlight } from './OwnerHighlight.tsx'
@@ -404,6 +405,7 @@ export function Footer() {
             <p className="footer-langs footer-lang-select">
               <LanguageSwitcher />
             </p>
+            <SocialLinks variant="dark" className="footer-social" />
           </div>
         </div>
       </div>

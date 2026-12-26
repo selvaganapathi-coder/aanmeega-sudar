@@ -5,6 +5,7 @@
 import { SITE } from '../config/site.ts'
 import { rasiArt, type RasiInfo } from '../content/rasi.ts'
 import type { Period, RasiPalan } from '../content/types.ts'
+import { resolveRasiBody } from '../content/rasiI18n.ts'
 import { addDays, formatLong } from './dates.ts'
 import type { Lang } from '../i18n/languages.ts'
 import { MESSAGES } from '../i18n/messages.ts'
@@ -234,7 +235,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<HTMLCanvas
   ctx.lineWidth = 3
   ctx.stroke()
 
-  const body = (entry?.body || t.palanSoon).trim()
+  const body = (resolveRasiBody(entry, lang).text || t.palanSoon).trim()
   const textW = panelW - 72
   const padY = 40
   const maxBlock = panelH - padY * 2

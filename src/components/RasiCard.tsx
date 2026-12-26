@@ -25,7 +25,7 @@ export function RasiCard({ rasi, period, excerpt, loading, eager }: {
           src={rasiArt(rasi.slug, 160)}
           srcSet={`${rasiArt(rasi.slug, 160)} 160w, ${rasiArt(rasi.slug, 640)} 640w`}
           sizes="56px"
-          alt={`${name} ராசி`}
+          alt={name}
           width={56}
           height={56}
           loading={eager ? 'eager' : 'lazy'}
