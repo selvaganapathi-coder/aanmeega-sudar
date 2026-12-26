@@ -12,6 +12,8 @@ export interface RasiPalan {
   /** ISO date (YYYY-MM-DD): the day, the Monday of the week, or the 1st of the month. */
   periodStart: string
   body: string
+  /** Optional localized forecast texts keyed by non-Tamil language code. */
+  translations?: Partial<Record<Lang, string>>
   luckyNumber?: string
   luckyColour?: string
   luckyDirection?: string
