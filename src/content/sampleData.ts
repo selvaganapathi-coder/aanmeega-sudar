@@ -3,6 +3,9 @@ import { resolveBlogPost } from './blogI18n.ts'
 import { PRICE_LIST } from '../config/services.ts'
 import { bookingMessage } from '../config/booking.ts'
 import { RASIS, PERIODS, SAMPLE_LABEL } from './rasi.ts'
+import { PREFIXED_LANGS, type Lang } from '../i18n/languages.ts'
+import { MESSAGES } from '../i18n/messages.ts'
+import { rasiName } from '../i18n/rasiNames.ts'
 import { addDays, startOfMonth, startOfWeek, todayIST } from '../lib/dates.ts'
 
 /**
@@ -11,16 +14,34 @@ import { addDays, startOfMonth, startOfWeek, todayIST } from '../lib/dates.ts'
  * Service names and prices are the owner's real price list (6 Dec 2026).
  */
 
+const SAMPLE_PALAN_TEXT: Record<Exclude<Lang, 'ta'>, (sign: string, heading: string) => string> = {
+  en: (sign, heading) => `Sample content — ${heading} for ${sign} will appear here. This is placeholder copy for layout preview only, not a real forecast.`,
+  hi: (sign, heading) => `नमूना सामग्री — यहाँ ${sign} का ${heading} दिखाई देगा। यह वास्तविक भविष्यवाणी नहीं है, केवल लेआउट देखने के लिए है।`,
+  te: (sign, heading) => `నమూనా సమాచారం — ఇక్కడ ${sign} రాశి ${heading} కనిపిస్తుంది. ఇది నిజమైన జ్యోతిష్య ఫలితం కాదు, లేఅవుట్ పరిశీలన కోసం మాత్రమే.`,
+  ml: (sign, heading) => `സാമ്പിൾ ഉള്ളടക്കം — ഇവിടെ ${sign} രാശിയുടെ ${heading} കാണാം. ഇത് യഥാർത്ഥ പ്രവചനമല്ല; ലേഔട്ട് പരിശോധിക്കാൻ മാത്രമാണ്.`,
+  kn: (sign, heading) => `ಮಾದರಿ ವಿಷಯ — ಇಲ್ಲಿ ${sign} ರಾಶಿಯ ${heading} ಕಾಣಿಸುತ್ತದೆ. ಇದು ನಿಜವಾದ ಭವಿಷ್ಯವಾಣಿಯಲ್ಲ; ವಿನ್ಯಾಸವನ್ನು ನೋಡಲು ಮಾತ್ರ.`,
+  mr: (sign, heading) => `नमुना मजकूर — येथे ${sign} राशीचे ${heading} दिसेल. हे प्रत्यक्ष भविष्यकथन नाही; फक्त मांडणी पाहण्यासाठी आहे.`,
+  bn: (sign, heading) => `নমুনা বিষয়বস্তু — এখানে ${sign} রাশির ${heading} দেখা যাবে। এটি প্রকৃত পূর্বাভাস নয়, কেবল লেআউট দেখার জন্য।`,
+  gu: (sign, heading) => `નમૂના સામગ્રી — અહીં ${sign} રાશિનું ${heading} દેખાશે. આ વાસ્તવિક આગાહી નથી, ફક્ત લેઆઉટ જોવા માટે છે.`,
+}
+
 export function sampleRasiPalan(today = todayIST()): RasiPalan[] {
   const starts = { daily: today, weekly: startOfWeek(today), monthly: startOfMonth(today) }
   const out: RasiPalan[] = []
   for (const r of RASIS) {
     for (const p of PERIODS) {
+      const translations: Partial<Record<Lang, string>> = {}
+      for (const l of PREFIXED_LANGS) {
+        const m = MESSAGES[l]
+        const heading = p.key === 'daily' ? m.periodDailyHeading : p.key === 'weekly' ? m.periodWeeklyHeading : m.periodMonthlyHeading
+        translations[l] = SAMPLE_PALAN_TEXT[l as Exclude<Lang, 'ta'>](rasiName(l, r.slug), heading)
+      }
       out.push({
         rasi: r.slug,
         period: p.key,
         periodStart: starts[p.key],
         body: `${SAMPLE_LABEL} — இங்கே ${r.ta} ராசிக்கான ${p.heading} வரும். இது உண்மையான கணிப்பு அல்ல; வடிவமைப்பைப் பார்க்க மட்டுமே.`,
+        translations,
         luckyNumber: 'மாதிரி எண்',
         luckyColour: 'மாதிரி நிறம்',
         luckyDirection: 'மாதிரி திசை',

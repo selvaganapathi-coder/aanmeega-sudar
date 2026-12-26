@@ -1,3 +1,4 @@
+import { cleanRasiTranslations, parseRasiTranslations } from './rasiI18n.ts'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { ContentRepo } from './repo.ts'
 import type { ConsultationInquiry, SiteSettings, BlogPost, BlogTranslation, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
@@ -41,10 +42,12 @@ export function createSupabaseRepo(url: string, anonKey: string): ContentRepo {
 
   const toPalan = (r: Row): RasiPalan => ({
     rasi: r.rasi as RasiSlug, period: r.period as Period, periodStart: s(r.start_date), body: s(r.text_ta),
+    translations: parseRasiTranslations(r.translations),
     luckyNumber: so(r.lucky_number), luckyColour: so(r.lucky_colour_ta), luckyDirection: so(r.lucky_direction_ta), isSample: looksSample(r.text_ta),
   })
   const fromPalan = (p: RasiPalan): Row => ({
     rasi: p.rasi, period: p.period, start_date: p.periodStart, end_date: endDate(p.period, p.periodStart), text_ta: p.body,
+    translations: cleanRasiTranslations(p.translations),
     lucky_number: nul(p.luckyNumber), lucky_colour_ta: nul(p.luckyColour), lucky_direction_ta: nul(p.luckyDirection), published: true,
   })
   const toPan = (r: Row): Panchangam => ({

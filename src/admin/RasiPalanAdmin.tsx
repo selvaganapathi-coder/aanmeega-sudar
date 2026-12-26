@@ -4,6 +4,7 @@ import { getRepo } from '../content/index.ts'
 import { PERIODS, RASIS } from '../content/rasi.ts'
 import type { Period, RasiPalan, RasiSlug } from '../content/types.ts'
 import { startOfMonth, startOfWeek, todayIST } from '../lib/dates.ts'
+import { LANGS, LANG_INFO, PREFIXED_LANGS, type Lang } from '../i18n/languages.ts'
 
 type Draft = Record<RasiSlug, RasiPalan>
 
@@ -12,6 +13,7 @@ const normalise = (period: Period, d: string) => (period === 'weekly' ? startOfW
 export default function RasiPalanAdmin() {
   const [period, setPeriod] = useState<Period>('daily')
   const [date, setDate] = useState(todayIST())
+  const [editLang, setEditLang] = useState<Lang>('ta')
   const [draft, setDraft] = useState<Draft | null>(null)
   const [open, setOpen] = useState<RasiSlug | null>('mesham')
   const { busy, status, setStatus, run } = useSaver()
@@ -25,7 +27,7 @@ export default function RasiPalanAdmin() {
         if (!alive) return
         const d = {} as Draft
         for (const r of RASIS) {
-          d[r.slug] = rows.find((x) => x.rasi === r.slug) ?? { rasi: r.slug, period, periodStart: start, body: '', isSample: false }
+          d[r.slug] = rows.find((x) => x.rasi === r.slug) ?? { rasi: r.slug, period, periodStart: start, body: '', translations: {}, isSample: false }
         }
         setDraft(d)
       })
@@ -36,6 +38,26 @@ export default function RasiPalanAdmin() {
   }, [period, start, setStatus])
 
   const set = (slug: RasiSlug, patch: Partial<RasiPalan>) => setDraft((d) => (d ? { ...d, [slug]: { ...d[slug], ...patch, isSample: false } } : d))
+  const setLangText = (slug: RasiSlug, l: Lang, value: string) => {
+    if (l === 'ta') {
+      set(slug, { body: value })
+      return
+    }
+    setDraft((d) => {
+      if (!d) return d
+      const cur = d[slug]
+      return {
+        ...d,
+        [slug]: {
+          ...cur,
+          translations: { ...(cur.translations ?? {}), [l]: value },
+          isSample: false,
+        },
+      }
+    })
+  }
+  const textFor = (e: RasiPalan, l: Lang) => (l === 'ta' ? e.body : (e.translations?.[l] ?? ''))
+  const langCount = (e: RasiPalan) => (e.body.trim() ? 1 : 0) + PREFIXED_LANGS.filter((l) => Boolean(e.translations?.[l]?.trim())).length
   const filled = draft ? RASIS.filter((r) => draft[r.slug].body.trim()).length : 0
 
   const save = () =>
@@ -48,7 +70,7 @@ export default function RasiPalanAdmin() {
 
   return (
     <>
-      <AdminHead title="ராசி பலன்" en="Rasi palan — daily, weekly, monthly for all 12 rasis" />
+      <AdminHead title="ராசி பலன்" en="Rasi palan — daily, weekly, monthly for all 12 rasis (9 languages)" />
       <div className="admin-card form-row">
         <div className="seg" role="tablist">
           {PERIODS.map((p) => (
@@ -60,20 +82,31 @@ export default function RasiPalanAdmin() {
           <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
         </label>
         <p className="muted small">தொடக்கம் / Start: {start} · {filled}/12 நிரப்பப்பட்டது</p>
+        <div className="seg" role="tablist" aria-label="Language" style={{ flexWrap: 'wrap' }}>
+          {LANGS.map((l) => (
+            <button key={l} type="button" className={editLang === l ? 'on' : ''} onClick={() => setEditLang(l)}>
+              {LANG_INFO[l].native}<small>{l.toUpperCase()}</small>
+            </button>
+          ))}
+        </div>
       </div>
       {draft &&
         RASIS.map((r) => {
           const e = draft[r.slug]
           const isOpen = open === r.slug
+          const curVal = textFor(e, editLang)
           return (
             <section key={r.slug} className={`admin-card rasi-edit${isOpen ? ' open' : ''}`}>
               <button type="button" className="rasi-edit-head" onClick={() => setOpen(isOpen ? null : r.slug)} aria-expanded={isOpen}>
-                <span>{r.ta} <small>{r.en}</small></span>
-                <span className={e.body.trim() ? 'dot ok' : 'dot'}>{e.body.trim() ? '✓' : '—'}</span>
+                <span>{r.ta} <small>{r.en} · {langCount(e)}/9 langs</small></span>
+                <span className={curVal.trim() ? 'dot ok' : 'dot'}>{curVal.trim() ? '✓' : '—'}</span>
               </button>
               {isOpen && (
                 <div className="rasi-edit-body">
-                  <label>பலன் · Palan text<textarea rows={6} value={e.body} onChange={(ev) => set(r.slug, { body: ev.target.value })} /></label>
+                  <label>
+                    {editLang === 'ta' ? 'பலன் (தமிழ்) · Palan text (Tamil)' : `${LANG_INFO[editLang].native} (${LANG_INFO[editLang].english}) translation`}
+                    <textarea rows={6} value={curVal} onChange={(ev) => setLangText(r.slug, editLang, ev.target.value)} />
+                  </label>
                   <div className="three">
                     <label>அதிர்ஷ்ட எண்<input value={e.luckyNumber ?? ''} onChange={(ev) => set(r.slug, { luckyNumber: ev.target.value })} /></label>
                     <label>அதிர்ஷ்ட நிறம்<input value={e.luckyColour ?? ''} onChange={(ev) => set(r.slug, { luckyColour: ev.target.value })} /></label>

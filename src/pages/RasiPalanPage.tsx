@@ -16,6 +16,7 @@ import { SITE } from '../config/site.ts'
 import { CONTENT_MODE } from '../content/index.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 import { localizeLuckyColour, localizeLuckyDirection, localizeLuckyNumber, luckySwatch } from '../i18n/lucky.ts'
+import { PALAN_FALLBACK_NOTE, resolveRasiBody } from '../content/rasiI18n.ts'
 
 const isPeriod = (p: string | null): p is Period => p === 'daily' || p === 'weekly' || p === 'monthly'
 
@@ -64,6 +65,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
   ]
   const others = periods.filter((p) => p.key !== period)
   const main: RasiPalan | null | undefined = data?.[period]
+  const mainResolved = resolveRasiBody(main, lang)
   const pInfo = (k: Period) => periods.find((p) => p.key === k)!
   const name = rasi(slug)
   const idx = RASIS.findIndex((r) => r.slug === slug)
@@ -137,7 +139,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                     to={hrefFor(r.slug)}
                     aria-current={r.slug === slug ? 'page' : undefined}
                   >
-                    <img src={rasiArt(r.slug, 160)} alt={`${rasi(r.slug)} ராசி`} width={30} height={30} loading="lazy" />
+                    <img src={rasiArt(r.slug, 160)} alt={rasi(r.slug)} width={30} height={30} loading="lazy" />
                     <span>{rasi(r.slug)}</span>
                   </Link>
                 ))}
@@ -155,7 +157,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                 <div className="rasi-sheet-grid">
                   {RASIS.map((r) => (
                     <Link key={r.slug} to={hrefFor(r.slug)} className={r.slug === slug ? 'on' : ''} onClick={() => setSheet(false)}>
-                      <img src={rasiArt(r.slug, 160)} alt={`${rasi(r.slug)} ராசி`} width={40} height={40} />
+                      <img src={rasiArt(r.slug, 160)} alt={rasi(r.slug)} width={40} height={40} />
                       <span>{rasi(r.slug)}</span>
                     </Link>
                   ))}
@@ -176,7 +178,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
             {data && (
               <>
                 <header className="palan-read-head">
-                  <img className="palan-read-art" src={rasiArt(slug, 160)} alt={`${name} ராசி`} width={64} height={64} />
+                  <img className="palan-read-art" src={rasiArt(slug, 160)} alt={name} width={64} height={64} />
                   <div>
                     <h1>{period === 'daily' ? rasiCopy(lang, slug, name, RASI_VEDIC_EN[slug], '').h1 : `${name} — ${pInfo(period).heading}`}</h1>
                     {main && <p className="palan-date-pill">{periodDateLabel(period, main.periodStart, lang)}</p>}
@@ -184,10 +186,13 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                     {main?.isSample && <SampleNotice />}
                   </div>
                 </header>
-                {main?.body && (
-                  <p className="palan-glance" lang={/[஀-௿]/.test(main.body) ? "ta" : undefined}><strong>{t.atAGlance}</strong>{glanceOf(main.body)}</p>
+                {mainResolved.fallback && PALAN_FALLBACK_NOTE[lang] && (
+                  <p className="muted small" data-palan-fallback="">{PALAN_FALLBACK_NOTE[lang]}</p>
                 )}
-                <p className="palan-body" lang={main && /[஀-௿]/.test(main.body) ? "ta" : undefined}>{main ? main.body : t.palanSoon}</p>
+                {mainResolved.text && (
+                  <p className="palan-glance" lang={mainResolved.fallback ? 'ta' : undefined}><strong>{t.atAGlance}</strong>{glanceOf(mainResolved.text)}</p>
+                )}
+                <p className="palan-body" lang={mainResolved.fallback ? 'ta' : undefined}>{mainResolved.text || t.palanSoon}</p>
                 {main && (main.luckyNumber || main.luckyColour || main.luckyDirection) && (
                   <div className="lucky">
                     <div className="tile c-pink"><div className="k">{t.luckyNumber}</div><div className="v">{localizeLuckyNumber(main.luckyNumber, lang) || '—'}</div></div>
@@ -202,6 +207,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                   <h3>{t.otherPeriods}</h3>
                   {others.map((p) => {
                     const e = data[p.key]
+                    const er = resolveRasiBody(e, lang)
                     return (
                       <details key={p.key}>
                         <summary>
@@ -210,7 +216,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                         </summary>
                         <section className="palan-entry">
                           {e?.isSample && <SampleNotice />}
-                          <p lang={e && /[஀-௿]/.test(e.body) ? "ta" : undefined}>{e ? e.body : t.palanSoon}</p>
+                          <p lang={er.fallback ? 'ta' : undefined}>{er.text || t.palanSoon}</p>
                         </section>
                       </details>
                     )
