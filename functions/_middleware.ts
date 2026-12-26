@@ -27,12 +27,12 @@ const HTML_CACHE = 'public, max-age=0, s-maxage=60, must-revalidate'
 const HSTS = 'max-age=31536000; includeSubDomains'
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' https://www.googletagmanager.com https://*.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms",
+  "script-src 'self' https://www.googletagmanager.com https://*.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: data:",
-  "connect-src 'self' https://wniriysjehrkypcodnuz.supabase.co wss://wniriysjehrkypcodnuz.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.google.co.in https://*.clarity.ms https://c.bing.com",
+  "connect-src 'self' https://wniriysjehrkypcodnuz.supabase.co wss://wniriysjehrkypcodnuz.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.google.co.in https://*.clarity.ms https://c.bing.com https://cloudflareinsights.com",
   "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
