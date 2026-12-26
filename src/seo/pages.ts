@@ -12,6 +12,8 @@ import { PANCHANGAM_COPY } from './panchangamCopy.ts'
 import { TAMIL_CALENDAR_COPY } from './tamilCalendarCopy.ts'
 import { ABOUT_COPY, CONSULT_COPY, HOME_COPY, JATHAGAM_COPY, RASI_HUB_COPY, rasiCopy } from './pageCopy.ts'
 import { MONTHLY_SEO, PORUTHAM_SEO, WEEKLY_SEO, YEAR_SEO } from './guideCopy.ts'
+import { PEYARCHI_PATHS } from '../content/peyarchiData.ts'
+import { aanmeegamSeo, matchPeyarchiBarePath, peyarchiHubSeo, peyarchiRasiSeo } from './peyarchiSeo.ts'
 
 export interface PageSeo {
   path: string
@@ -45,6 +47,22 @@ function page(lang: Lang, path: string, title: string, description: string, h1: 
 export function seoFor(lang: Lang, barePath: string, extra?: { title?: string; description?: string; h1?: string; image?: string; type?: 'website' | 'article' }): PageSeo {
   const m = MESSAGES[lang]
   const b = brandLine(lang)
+  if (barePath === '/aanmeegam') {
+    const c = aanmeegamSeo(lang)
+    return page(lang, '/aanmeegam', c.title, c.description, c.h1, 0.9, 'monthly', DEFAULT_OG_IMAGE, 'article')
+  }
+  const peyarchiMatch = matchPeyarchiBarePath(barePath)
+  if (peyarchiMatch) {
+    if (!peyarchiMatch.rasi) {
+      const c = peyarchiHubSeo(peyarchiMatch.key, lang)
+      return page(lang, barePath, c.title, c.description, c.h1, 0.9, 'weekly', DEFAULT_OG_IMAGE, 'article')
+    }
+    const info = RASIS.find((r) => r.slug === peyarchiMatch.rasi)
+    if (info) {
+      const c = peyarchiRasiSeo(peyarchiMatch.key, info.slug, lang)
+      return page(lang, barePath, c.title, c.description, c.h1, 0.85, 'monthly', DEFAULT_OG_IMAGE, 'article')
+    }
+  }
   const rasiMatch = barePath.match(/^\/rasi-palan\/([a-z]+)$/)
   if (rasiMatch) {
     const slug = rasiMatch[1] as (typeof RASIS)[number]['slug']
@@ -100,6 +118,13 @@ export function publicBarePaths(): string[] {
     '/rasi-palan/matha-palan',
     ...RASIS.map((r) => `/rasi-palan/${r.slug}`),
     '/rasi-palan-2027',
+    PEYARCHI_PATHS.guru,
+    ...RASIS.map((r) => PEYARCHI_PATHS.guru + '/' + r.slug),
+    PEYARCHI_PATHS.rahuKetu,
+    ...RASIS.map((r) => PEYARCHI_PATHS.rahuKetu + '/' + r.slug),
+    PEYARCHI_PATHS.sani,
+    ...RASIS.map((r) => PEYARCHI_PATHS.sani + '/' + r.slug),
+    '/aanmeegam',
     '/thirumana-porutham',
     '/blog',
     '/videos',

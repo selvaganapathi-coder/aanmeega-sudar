@@ -3,6 +3,11 @@ import { faqsFor } from '../i18n/faq.ts'
 import { LANG_INFO, type Lang } from '../i18n/languages.ts'
 import { localizePath } from '../i18n/paths.ts'
 import { BRAND } from '../i18n/brand.ts'
+import { isRasiSlug } from '../content/rasi.ts'
+import { PEYARCHI_HUBS } from '../content/peyarchiData.ts'
+import { buildRasiPeyarchiGuide } from '../content/peyarchiEngine.ts'
+import { AANMEEGAM_COPY } from '../content/aanmeegam.ts'
+import { matchPeyarchiBarePath } from './peyarchiSeo.ts'
 import type { PageSeo } from './pages.ts'
 
 const originOf = (origin: string) => origin.replace(/\/$/, '')
@@ -92,13 +97,42 @@ export function articleLd(origin: string, lang: Lang, seo: PageSeo) {
   }
 }
 
+function customFaqLd(items: { q: string; a: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  }
+}
+
 export function jsonLdFor(origin: string, seo: PageSeo): object[] {
   const lang = seo.lang
   const bare = seo.path.replace(new RegExp(`^/${lang}(?=/|$)`), '') || '/'
+  const peyarchi = matchPeyarchiBarePath(bare)
   const crumbs = [{ name: BRAND[lang], path: '/' }]
-  if (bare !== '/') crumbs.push({ name: seo.h1, path: bare })
+  if (peyarchi && peyarchi.rasi && isRasiSlug(peyarchi.rasi)) {
+    const hub = PEYARCHI_HUBS[peyarchi.key]
+    crumbs.push({ name: hub.shortName[lang], path: hub.basePath })
+    crumbs.push({ name: seo.h1, path: bare })
+  } else if (bare !== '/') {
+    crumbs.push({ name: seo.h1, path: bare })
+  }
   const blocks: object[] = [organizationLd(origin, lang), websiteLd(origin, lang), breadcrumbLd(origin, lang, crumbs)]
-  if (bare === '/' || bare === '/jathagam' || bare === '/rasi-palan') blocks.push(faqLd(lang))
+  if (bare === '/' || bare === '/jathagam' || bare === '/rasi-palan') {
+    blocks.push(faqLd(lang))
+  } else if (bare === '/aanmeegam') {
+    blocks.push(customFaqLd(AANMEEGAM_COPY[lang].faqs))
+  } else if (peyarchi) {
+    if (peyarchi.rasi && isRasiSlug(peyarchi.rasi)) {
+      blocks.push(customFaqLd(buildRasiPeyarchiGuide(peyarchi.key, peyarchi.rasi, lang).faqs))
+    } else {
+      blocks.push(customFaqLd(PEYARCHI_HUBS[peyarchi.key].faqs[lang]))
+    }
+  }
   if (bare === '/pricing' || bare === '/consultation' || bare === '/jathagam') blocks.push(serviceLd(origin, lang, seo))
   if (seo.type === 'article') blocks.push(articleLd(origin, lang, seo))
   return blocks

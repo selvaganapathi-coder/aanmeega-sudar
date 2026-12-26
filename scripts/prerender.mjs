@@ -32,39 +32,58 @@ const server = createServer((req, res) => {
   res.end(readFileSync(file))
 })
 
-await new Promise((resolve) => server.listen(4179, '127.0.0.1', resolve))
-const BASE = 'http://127.0.0.1:4179'
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+const port = server.address().port
+const BASE = 'http://127.0.0.1:' + port
+const startedAt = Date.now()
+const CONCURRENCY = Math.max(1, Math.min(8, Number(process.env.PRERENDER_CONCURRENCY || 6)))
 
 const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+const previewNoindex = process.env.VITE_NOINDEX === '1'
+let cursor = 0
 let ok = 0
-for (const path of routes) {
-  const url = BASE + (path === '/' ? '/' : path)
-  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 })
-  await page.waitForSelector('.site-header', { timeout: 20000 })
-  await page.waitForSelector('#main h1', { timeout: 20000 })
-  await page.waitForFunction(() => !document.querySelector('.loading'), { timeout: 12000 }).catch(() => {})
-  await page.waitForTimeout(250)
-  let html = await page.content()
-  html = html.replace(/<script type="module" src="\/src\/main.tsx"><\/script>/, '')
-  html = html.replaceAll('http://127.0.0.1:4179', '').replaceAll('http://localhost:4179', '')
-  const previewNoindex = process.env.VITE_NOINDEX === '1'
-  const pageNoindex = /<meta name="robots" content="[^"]*noindex/i.test(html)
-  html = html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/, previewNoindex || pageNoindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow">')
-  const liveLang = await page.evaluate(() => document.documentElement.lang)
-  const langMatch = path.match(/^\/(en|hi|te|ml|kn|mr|bn|gu)(?:\/|$)/)
-  const htmlLang = liveLang || (langMatch ? `${langMatch[1]}-IN` : 'ta-IN')
-  html = html.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`)
-  const file = path === '/' ? join(dist, 'index.html') : join(dist, `${path.slice(1)}.html`)
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, html)
-  const dirIndex = path === '/' ? null : join(dist, path.slice(1), 'index.html')
-  if (dirIndex) {
-    mkdirSync(dirname(dirIndex), { recursive: true })
-    writeFileSync(dirIndex, html)
+
+async function worker() {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  const page = await ctx.newPage()
+  await page.route('**/*', (route) => {
+    const url = route.request().url()
+    if (url.startsWith(BASE) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue()
+    return route.abort()
+  })
+
+  while (cursor < routes.length) {
+    const path = routes[cursor++]
+    const url = BASE + (path === '/' ? '/' : path)
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 })
+    await page.waitForSelector('.site-header', { timeout: 20000 })
+    await page.waitForSelector('#main h1', { timeout: 20000 })
+    await page.waitForFunction(() => !document.querySelector('.loading'), { timeout: 12000 }).catch(() => {})
+    await page.waitForTimeout(80)
+    let html = await page.content()
+    html = html.replace(/<script type="module" src="\/src\/main.tsx"><\/script>/, '')
+    html = html.replaceAll(BASE, '').replaceAll('http://localhost:' + port, '')
+    const pageNoindex = /<meta name="robots" content="[^"]*noindex/i.test(html)
+    html = html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/, previewNoindex || pageNoindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow">')
+    const liveLang = await page.evaluate(() => document.documentElement.lang)
+    const langMatch = path.match(/^\/(en|hi|te|ml|kn|mr|bn|gu)(?:\/|$)/)
+    const htmlLang = liveLang || (langMatch ? langMatch[1] + '-IN' : 'ta-IN')
+    html = html.replace(/<html lang="[^"]*"/, '<html lang="' + htmlLang + '"')
+    const file = path === '/' ? join(dist, 'index.html') : join(dist, path.slice(1) + '.html')
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, html)
+    const dirIndex = path === '/' ? null : join(dist, path.slice(1), 'index.html')
+    if (dirIndex) {
+      mkdirSync(dirname(dirIndex), { recursive: true })
+      writeFileSync(dirIndex, html)
+    }
+    ok++
   }
-  ok++
+  await ctx.close()
 }
+
+await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()))
 await browser.close()
 server.close()
-console.log(`prerender: wrote visible HTML for ${ok} routes`)
+const secs = ((Date.now() - startedAt) / 1000).toFixed(1)
+console.log('prerender: wrote visible HTML for ' + ok + ' routes in ' + secs + 's (concurrency=' + CONCURRENCY + ')')

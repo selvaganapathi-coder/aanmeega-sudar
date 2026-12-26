@@ -502,3 +502,4 @@ footer.site .social-row-dark .social-link:hover{color:var(--footer-gold);border-
   .about-highlights li{background:transparent;border:0;box-shadow:none;border-radius:0;padding:8px 0;min-height:48px}
   .about-highlights li + li{border-top:1px dashed var(--line)}
   .about-highlights li .about-hl-text{justify-content:space-between;gap:16px}
+}

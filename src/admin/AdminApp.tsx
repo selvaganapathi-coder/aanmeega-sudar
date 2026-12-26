@@ -14,6 +14,7 @@ import ConsultationAdmin from './ConsultationAdmin.tsx'
 import InquiriesAdmin from './InquiriesAdmin.tsx'
 import SettingsAdmin from './SettingsAdmin.tsx'
 import PageViewsAdmin from './PageViewsAdmin.tsx'
+import SeoHubsAdmin from './SeoHubsAdmin.tsx'
 import { markAdminDevice } from '../lib/pageViews.ts'
 import '../styles/admin.css'
 
@@ -55,6 +56,7 @@ const TABS = [
   { to: '/admin', label: 'முகப்பு', en: 'Home', end: true },
   { to: '/admin/rasi-palan', label: 'ராசி பலன்', en: 'Palan' },
   { to: '/admin/panchangam', label: 'பஞ்சாங்கம்', en: 'Panchangam' },
+  { to: '/admin/seo-hubs', label: 'பெயர்ச்சி', en: 'Hubs' },
   { to: '/admin/blogs', label: 'கட்டுரை', en: 'Blogs' },
   { to: '/admin/videos', label: 'வீடியோ', en: 'Videos' },
   { to: '/admin/consultation', label: 'ஆலோசனை', en: 'Consult' },
@@ -125,6 +127,7 @@ export default function AdminApp() {
           <Route index element={<Dashboard />} />
           <Route path="rasi-palan" element={<RasiPalanAdmin />} />
           <Route path="panchangam" element={<PanchangamAdmin />} />
+          <Route path="seo-hubs" element={<SeoHubsAdmin />} />
           <Route path="blogs" element={<BlogsAdmin />} />
           <Route path="blogs/new" element={<BlogEditor />} />
           <Route path="blogs/:id" element={<BlogEditor />} />

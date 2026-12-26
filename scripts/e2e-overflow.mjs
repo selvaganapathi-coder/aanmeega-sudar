@@ -28,6 +28,13 @@ const routes = [
   '/hi/rasi-palan-2027',
   '/ml/rasi-palan-2027',
   '/te/panchangam',
+  '/guru-peyarchi-2027',
+  '/guru-peyarchi-2027/mesham',
+  '/rahu-ketu-peyarchi-2026-2028',
+  '/sani-peyarchi-2027-2028',
+  '/aanmeegam',
+  '/hi/guru-peyarchi-2027',
+  '/te/aanmeegam',
 ]
 const viewports = [[360, 740], [1280, 800]]
 const fabViewports = [[360, 740], [390, 844]]
@@ -54,12 +61,23 @@ for (const [w, h] of viewports) {
       await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 45000 })
     })
     await page.waitForTimeout(250)
-    const overflow = await page.evaluate(() => {
+    const info = await page.evaluate(() => {
       const doc = document.documentElement
       const body = document.body
-      return Math.max(doc.scrollWidth, body.scrollWidth) - window.innerWidth
+      const overflow = Math.max(doc.scrollWidth, body.scrollWidth) - window.innerWidth
+      if (overflow <= 2) return { overflow, culprits: [] }
+      const culprits = []
+      for (const el of document.querySelectorAll('*')) {
+        if (el.closest('.aus-bar') || el.closest('.drawer')) continue
+        const r = el.getBoundingClientRect()
+        if (r.right > window.innerWidth + 2) {
+          culprits.push(el.tagName + '.' + String(el.className).trim().replace(/\s+/g, '.') + '(r=' + Math.round(r.right) + ')')
+          if (culprits.length >= 5) break
+        }
+      }
+      return { overflow, culprits }
     })
-    if (overflow > 2) failures.push(w + 'px ' + path + ' overflow ' + overflow)
+    if (info.overflow > 2) failures.push(w + 'px ' + path + ' overflow ' + info.overflow + (info.culprits.length ? ' [' + info.culprits.join(', ') + ']' : ''))
   }
   await ctx.close()
 }

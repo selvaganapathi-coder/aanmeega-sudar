@@ -4,6 +4,7 @@ import App from './App.tsx'
 import './styles/design.css'
 import './styles/app.css'
 import './styles/polish.css'
+import './styles/peyarchi.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
