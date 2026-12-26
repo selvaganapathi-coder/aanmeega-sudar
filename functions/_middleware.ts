@@ -18,6 +18,38 @@ interface PagesEnv {
 }
 
 const HTML_CACHE = 'public, max-age=0, s-maxage=60, must-revalidate'
+
+/**
+ * Security headers. public/_headers covers static assets; worker-built responses (www redirect,
+ * sitemap rewrite, rewritten HTML) get the same values here so every response carries them.
+ * Keep CONTENT_SECURITY_POLICY identical to the one in public/_headers.
+ */
+const HSTS = 'max-age=31536000; includeSubDomains'
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' https://www.googletagmanager.com https://*.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: data:",
+  "connect-src 'self' https://wniriysjehrkypcodnuz.supabase.co wss://wniriysjehrkypcodnuz.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.google.co.in https://*.clarity.ms https://c.bing.com",
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  'upgrade-insecure-requests',
+].join('; ')
+
+function withSecurityHeaders(res: Response): Response {
+  if (res.headers.get('Strict-Transport-Security') === HSTS && res.headers.get('Content-Security-Policy') === CONTENT_SECURITY_POLICY) return res
+  const headers = new Headers(res.headers)
+  headers.set('Strict-Transport-Security', HSTS)
+  headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY)
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
+}
 const CANONICAL_HOST = 'aanmeegasudar.in'
 const DATA_TTL_SECONDS = 300
 
@@ -168,7 +200,7 @@ function rewriteDaily(res: Response, lang: Lang, today: string, row: PanRow | nu
   return rw.transform(res)
 }
 
-export const onRequest: PagesFunction<PagesEnv> = async (context) => {
+const handleRequest: PagesFunction<PagesEnv> = async (context) => {
   const url = new URL(context.request.url)
 
   if (url.hostname === `www.${CANONICAL_HOST}`) {
@@ -221,3 +253,5 @@ export const onRequest: PagesFunction<PagesEnv> = async (context) => {
   }
   return out
 }
+
+export const onRequest: PagesFunction<PagesEnv> = async (context) => withSecurityHeaders(await handleRequest(context))
