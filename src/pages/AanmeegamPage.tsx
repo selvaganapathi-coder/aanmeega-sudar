@@ -23,7 +23,7 @@ export default function AanmeegamPage() {
           <nav className="hub-breadcrumb" aria-label="Breadcrumb">
             <LLink to="/">{ui.breadcrumbHome}</LLink>
             <span aria-hidden="true">/</span>
-            <span>{lang === 'ta' ? 'ஆன்மீகம்' : 'Aanmeegam'}</span>
+            <span>{c.breadcrumbName}</span>
           </nav>
 
           <div className="hub-hero-head">

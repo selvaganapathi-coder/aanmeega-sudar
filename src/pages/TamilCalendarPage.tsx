@@ -15,6 +15,8 @@ import {
   addDaysIso,
   clampDateIso,
   formatIsoDate,
+  formatCalendarEndTime,
+  localizeClockText,
   getTamilCalendarDay,
   getTamilCalendarMonth,
   parseIsoDate,
@@ -25,6 +27,17 @@ import { tcalTerm } from '../i18n/tamilCalendarExtra.ts'
 import '../styles/tamil-calendar.css'
 
 const YEARS = [2027, 2026, 2025, 2024, 2023] as const
+const CAL_A11Y: Record<Lang, { controls: string; prevMonth: string; nextMonth: string }> = {
+  ta: { controls: 'காலண்டர் கட்டுப்பாடுகள்', prevMonth: 'முந்தைய மாதம்', nextMonth: 'அடுத்த மாதம்' },
+  en: { controls: 'Calendar controls', prevMonth: 'Previous month', nextMonth: 'Next month' },
+  hi: { controls: 'कैलेंडर नियंत्रण', prevMonth: 'पिछला महीना', nextMonth: 'अगला महीना' },
+  te: { controls: 'క్యాలెండర్ నియంత్రణలు', prevMonth: 'మునుపటి నెల', nextMonth: 'తదుపరి నెల' },
+  ml: { controls: 'കലണ്ടർ നിയന്ത്രണങ്ങൾ', prevMonth: 'മുമ്പത്തെ മാസം', nextMonth: 'അടുത്ത മാസം' },
+  kn: { controls: 'ಕ್ಯಾಲೆಂಡರ್ ನಿಯಂತ್ರಣಗಳು', prevMonth: 'ಹಿಂದಿನ ತಿಂಗಳು', nextMonth: 'ಮುಂದಿನ ತಿಂಗಳು' },
+  mr: { controls: 'कॅलेंडर नियंत्रणे', prevMonth: 'मागील महिना', nextMonth: 'पुढील महिना' },
+  bn: { controls: 'ক্যালেন্ডার নিয়ন্ত্রণ', prevMonth: 'আগের মাস', nextMonth: 'পরের মাস' },
+  gu: { controls: 'કેલેન્ડર નિયંત્રણો', prevMonth: 'પાછલો મહિનો', nextMonth: 'આગલો મહિનો' },
+}
 const MONTH_EN_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'] as const
 
 const VIRADHAM_ROWS: { key: ViradhamKey; ta: string; en: string }[] = [
@@ -118,7 +131,7 @@ export default function TamilCalendarPage() {
           </header>
 
           {/* Top Controls Bar (includes prominent Mobile/Desktop Month Calendar jump button) */}
-          <section className="tcal-controls" aria-label="Calendar controls">
+          <section className="tcal-controls" aria-label={CAL_A11Y[lang as Lang].controls}>
             <div className="tcal-nav-btns">
               <button
                 type="button"
@@ -220,8 +233,8 @@ export default function TamilCalendarPage() {
                 </div>
                 <div className="tcal-sun-strip">
                   <div className="tcal-sun-items">
-                    <span>☀ {c.sunrise}: <strong>{dayData.sunrise}</strong></span>
-                    <span>🌇 {c.sunset}: <strong>{dayData.sunset}</strong></span>
+                    <span>☀ {c.sunrise}: <strong>{localizeClockText(dayData.sunrise, lang as Lang)}</strong></span>
+                    <span>🌇 {c.sunset}: <strong>{localizeClockText(dayData.sunset, lang as Lang)}</strong></span>
                   </div>
                   <span>{loc('சென்னை IST', 'Chennai IST')}</span>
                 </div>
@@ -238,7 +251,7 @@ export default function TamilCalendarPage() {
                         
                       </span>
                       <span className="tcal-tval">
-                        {dayData.nallaNeram.morning}<br />{dayData.nallaNeram.evening}
+                        {localizeClockText(dayData.nallaNeram.morning, lang as Lang)}<br />{localizeClockText(dayData.nallaNeram.evening, lang as Lang)}
                       </span>
                     </div>
                     <div className="tcal-trow">
@@ -247,7 +260,7 @@ export default function TamilCalendarPage() {
                         
                       </span>
                       <span className="tcal-tval">
-                        {dayData.gowriNallaNeram.morning}<br />{dayData.gowriNallaNeram.evening}
+                        {localizeClockText(dayData.gowriNallaNeram.morning, lang as Lang)}<br />{localizeClockText(dayData.gowriNallaNeram.evening, lang as Lang)}
                       </span>
                     </div>
                   </div>
@@ -259,21 +272,21 @@ export default function TamilCalendarPage() {
                         {c.rahuKalam}
                         
                       </span>
-                      <span className="tcal-tval">{dayData.rahuKalam}</span>
+                      <span className="tcal-tval">{localizeClockText(dayData.rahuKalam, lang as Lang)}</span>
                     </div>
                     <div className="tcal-trow">
                       <span className="tcal-tlbl">
                         {c.yamagandam}
                         
                       </span>
-                      <span className="tcal-tval">{dayData.yamagandam}</span>
+                      <span className="tcal-tval">{localizeClockText(dayData.yamagandam, lang as Lang)}</span>
                     </div>
                     <div className="tcal-trow">
                       <span className="tcal-tlbl">
                         {c.kuligai}
                         
                       </span>
-                      <span className="tcal-tval">{dayData.kuligai}</span>
+                      <span className="tcal-tval">{localizeClockText(dayData.kuligai, lang as Lang)}</span>
                     </div>
                   </div>
                 </div>
@@ -285,7 +298,7 @@ export default function TamilCalendarPage() {
                     <div className="tcal-pv">
                       {loc((dayData.tithi.paksham?.ta ? dayData.tithi.paksham.ta + ' ' : '') + dayData.tithi.current.ta, (dayData.tithi.paksham?.en ? dayData.tithi.paksham.en + ' ' : '') + dayData.tithi.current.en)}{' '}
                       <span className="muted-note">
-                        ({isTa ? dayData.tithi.endTa + ' ' + c.untilWord : lang === 'en' ? c.untilWord + ' ' + dayData.tithi.endEn : dayData.tithi.endEn + ' ' + c.untilWord}), {c.thenWord}{' '}
+                        ({isTa ? dayData.tithi.endTa + ' ' + c.untilWord : lang === 'en' ? c.untilWord + ' ' + dayData.tithi.endEn : formatCalendarEndTime(dayData.tithi.endTa, dayData.tithi.endEn, lang as Lang) + ' ' + c.untilWord}), {c.thenWord}{' '}
                         {loc(dayData.tithi.next.ta, dayData.tithi.next.en)}
                       </span>
                     </div>
@@ -296,7 +309,7 @@ export default function TamilCalendarPage() {
                     <div className="tcal-pv">
                       {loc(dayData.nakshatra.current.ta, dayData.nakshatra.current.en)}{' '}
                       <span className="muted-note">
-                        ({isTa ? dayData.nakshatra.endTa + ' ' + c.untilWord : lang === 'en' ? c.untilWord + ' ' + dayData.nakshatra.endEn : dayData.nakshatra.endEn + ' ' + c.untilWord}), {c.thenWord}{' '}
+                        ({isTa ? dayData.nakshatra.endTa + ' ' + c.untilWord : lang === 'en' ? c.untilWord + ' ' + dayData.nakshatra.endEn : formatCalendarEndTime(dayData.nakshatra.endTa, dayData.nakshatra.endEn, lang as Lang) + ' ' + c.untilWord}), {c.thenWord}{' '}
                         {loc(dayData.nakshatra.next.ta, dayData.nakshatra.next.en)}
                       </span>
                     </div>
@@ -385,7 +398,7 @@ export default function TamilCalendarPage() {
                     <button
                       type="button"
                       className="tcal-icon-btn"
-                      aria-label="Previous month"
+                      aria-label={CAL_A11Y[lang as Lang].prevMonth}
                       disabled={!canPrevMonth}
                       onClick={() => shiftMonth(-1)}
                     >
@@ -394,7 +407,7 @@ export default function TamilCalendarPage() {
                     <button
                       type="button"
                       className="tcal-icon-btn"
-                      aria-label="Next month"
+                      aria-label={CAL_A11Y[lang as Lang].nextMonth}
                       disabled={!canNextMonth}
                       onClick={() => shiftMonth(1)}
                     >

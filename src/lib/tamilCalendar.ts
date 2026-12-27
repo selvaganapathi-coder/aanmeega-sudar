@@ -285,7 +285,7 @@ export function parseIsoDate(iso: string): { year: number; month: number; day: n
   return { year, month, day }
 }
 
-function formatISTTime(date: Date): { time12: string; taLabel: string; enLabel: string } {
+function formatISTTime(date: Date): { time12: string; taLabel: string; enLabel: string; hour: number; minute: number } {
   const { hour, minute } = toISTParts(date)
   const ampm = hour >= 12 ? 'PM' : 'AM'
   const h12 = hour % 12 === 0 ? 12 : hour % 12
@@ -300,7 +300,46 @@ function formatISTTime(date: Date): { time12: string; taLabel: string; enLabel: 
     time12,
     taLabel: taPeriod + ' ' + hh + ':' + mm + ' (' + ampm + ')',
     enLabel: time12,
+    hour,
+    minute,
   }
+}
+
+const TIME_PERIOD: Record<Lang, { morning: string; afternoon: string; evening: string; night: string }> = {
+  ta: { morning: 'காலை', afternoon: 'மதியம்', evening: 'மாலை', night: 'இரவு' },
+  en: { morning: 'AM', afternoon: 'PM', evening: 'PM', night: 'AM' },
+  hi: { morning: 'सुबह', afternoon: 'दोपहर', evening: 'शाम', night: 'रात' },
+  te: { morning: 'ఉదయం', afternoon: 'మధ్యాహ్నం', evening: 'సాయంత్రం', night: 'రాత్రి' },
+  ml: { morning: 'രാവിലെ', afternoon: 'ഉച്ചയ്ക്ക്', evening: 'വൈകുന്നേരം', night: 'രാത്രി' },
+  kn: { morning: 'ಬೆಳಿಗ್ಗೆ', afternoon: 'ಮಧ್ಯಾಹ್ನ', evening: 'ಸಂಜೆ', night: 'ರಾತ್ರಿ' },
+  mr: { morning: 'सकाळी', afternoon: 'दुपारी', evening: 'संध्याकाळी', night: 'रात्री' },
+  bn: { morning: 'সকাল', afternoon: 'দুপুর', evening: 'সন্ধ্যা', night: 'রাত' },
+  gu: { morning: 'સવારે', afternoon: 'બપોરે', evening: 'સાંજે', night: 'રાત્રે' },
+}
+
+/** Local clock label for tithi / nakshatra end times. */
+export function formatCalendarEndTime(endTa: string, endEn: string, lang: Lang): string {
+  if (lang === 'ta') return endTa
+  if (lang === 'en') return endEn
+  const m = endEn.match(/^(\d{2}):(\d{2})\s*(AM|PM)$/)
+  if (!m) return endEn
+  let hour = Number(m[1]) % 12
+  if (m[3] === 'PM') hour += 12
+  const minute = m[2]
+  const hh = m[1]
+  const period = TIME_PERIOD[lang]
+  let word = period.night
+  if (hour >= 4 && hour < 12) word = period.morning
+  else if (hour >= 12 && hour < 16) word = period.afternoon
+  else if (hour >= 16 && hour < 19) word = period.evening
+  return `${word} ${hh}:${minute}`
+}
+
+/** Replace English AM/PM markers in calendar clock ranges with the page language. */
+export function localizeClockText(text: string, lang: Lang): string {
+  if (lang === 'en') return text
+  const period = TIME_PERIOD[lang]
+  return text.replace(/\bAM\b/g, period.morning).replace(/\bPM\b/g, period.evening)
 }
 
 function findCrossingTime(

@@ -22,6 +22,7 @@ export interface AanmeegamFaq {
 
 export interface AanmeegamCopy {
   festivalColHeader?: string
+  breadcrumbName: string
   seoTitle: string
   seoDescription: string
   h1: string
@@ -119,6 +120,7 @@ const SLOKAS_TA: DevotionalCard[] = [
 function makeLocalizedAanmeegam(
   lang: Lang,
   over: {
+    breadcrumbName?: string
     seoTitle: string
     seoDescription: string
     h1: string
@@ -142,15 +144,16 @@ function makeLocalizedAanmeegam(
   },
 ): AanmeegamCopy {
   if (lang === 'ta') {
-    return { ...over, festivalColHeader: 'விரதம் / திருவிழா', monthlyViradhams: MONTHLY_TA, festivals: FESTIVALS_TA, slokas: SLOKAS_TA }
+    return { ...over, breadcrumbName: 'ஆன்மீகம்', festivalColHeader: 'விரதம் / திருவிழா', monthlyViradhams: MONTHLY_TA, festivals: FESTIVALS_TA, slokas: SLOKAS_TA }
   }
   if (lang === 'en') {
-    return { ...over, festivalColHeader: 'Viradham / Festival', monthlyViradhams: MONTHLY_EN, festivals: FESTIVALS_EN, slokas: SLOKAS_EN }
+    return { ...over, breadcrumbName: 'Aanmeegam', festivalColHeader: 'Viradham / Festival', monthlyViradhams: MONTHLY_EN, festivals: FESTIVALS_EN, slokas: SLOKAS_EN }
   }
   const pack = AANMEEGAM_LOCALES[lang as ExtraLang]
   const faqs = over.faqs.length < 2 ? [...over.faqs, pack.secondFaq] : over.faqs
   return {
     ...over,
+    breadcrumbName: pack.breadcrumbName,
     festivalColHeader: pack.festivalColHeader,
     monthlyViradhams: pack.monthlyViradhams,
     festivals: pack.festivals,
@@ -272,6 +275,7 @@ export const AANMEEGAM_COPY: Record<Lang, AanmeegamCopy> = {
     lead: '2027 ముఖ్య వ్రతాలు, పండుగలు, నిత్య స్తోత్ర పారాయణం మరియు గ్రహ గోచార పరిహారాల సమగ్ర మార్గదర్శి.',
     intro: [
       'ఆధ్యాత్మికం అంటే రోజువారీ జీవితంలో ప్రశాంతత, భక్తి మరియు ధర్మాన్ని పాటించడం. ఉదయం దీపారాధన, మాస వ్రతాలు మరియు స్తోత్ర పారాయణం మనసుకు బలాన్ని ఇస్తాయి.',
+      'ఈ కేంద్రం 2027 పండుగలు, మాస వ్రతాలు, ఇంటి ప్రార్థనలు మరియు మా పంచాంగం, 2023–2027 దినసరి క్యాలెండర్ లింకులను ఒకచోట చేర్చుతుంది.',
     ],
     viradhamHeading: 'మాసిక ముఖ్య వ్రత దినాలు',
     viradhamLead: 'ప్రదోషం, ఏకాదశి, పౌర్ణమి, అమావాస్య తేదీలను మా క్యాలెండర్‌లో చూడండి.',
@@ -305,6 +309,7 @@ export const AANMEEGAM_COPY: Record<Lang, AanmeegamCopy> = {
     lead: '2027-ലെ പ്രധാന വ്രതങ്ങൾ, ഉത്സവങ്ങൾ, നിത്യ പ്രാർത്ഥനകൾ, ഗ്രഹ മാറ്റ പരിഹാരങ്ങൾ എന്നിവ ഒരിടത്ത്.',
     intro: [
       'ആധ്യാത്മികത ദൈനംദിന ജീവിതത്തിൽ സമാധാനവും ഭക്തിയും അച്ചടക്കവും നൽകുന്നു. പ്രഭാത വിളക്ക് തെളിയിക്കലും മാസവ്രതങ്ങളും മനസ്സിന് തെളിച്ചം നൽകുന്നു.',
+      'ഈ കേന്ദ്രം 2027-ലെ ഉത്സവങ്ങൾ, മാസവ്രതങ്ങൾ, ലളിതമായ വീട്ടുപ്രാർത്ഥനകൾ, പഞ്ചാംഗവും 2023–2027 ദിനസരി കലണ്ടറും ഒരുമിച്ച് നൽകുന്നു.',
     ],
     viradhamHeading: 'മാസത്തിലെ പ്രധാന വ്രത ദിനങ്ങൾ',
     viradhamLead: 'പ്രദോഷം, ഏകാദശി, പൗർണ്ണമി, അമാവാസി തീയതികൾ കലണ്ടറിൽ കാണാം.',
@@ -338,6 +343,7 @@ export const AANMEEGAM_COPY: Record<Lang, AanmeegamCopy> = {
     lead: '2027ರ ಪ್ರಮುಖ ವ್ರತಗಳು, ಹಬ್ಬಗಳು, ದೈನಂದಿನ ಸ್ತೋತ್ರ ಪಠಣ ಮತ್ತು ಗ್ರಹ ಗೋಚಾರ ಪರಿಹಾರಗಳ ಸಮಗ್ರ ಮಾರ್ಗದರ್ಶಿ.',
     intro: [
       'ಆಧ್ಯಾತ್ಮವು ದೈನಂದಿನ ಜೀವನದಲ್ಲಿ ಶಾಂತಿ, ಶಿಸ್ತು ಮತ್ತು ಭಕ್ತಿಯನ್ನು ಬೆಳೆಸುತ್ತದೆ. ಬೆಳಗಿನ ದೀಪಾರಾಧನೆ ಮತ್ತು ಮಾಸಿಕ ವ್ರತಗಳು ಮನಸ್ಸಿಗೆ ಸ್ಪಷ್ಟತೆ ನೀಡುತ್ತವೆ.',
+      'ಈ ಕೇಂದ್ರವು 2027ರ ಹಬ್ಬಗಳು, ಮಾಸಿಕ ವ್ರತಗಳು, ಸರಳ ಮನೆ ಪ್ರಾರ್ಥನೆಗಳು ಮತ್ತು ನಮ್ಮ ಪಂಚಾಂಗ ಹಾಗೂ 2023–2027 ದೈನಂದಿನ ಕ್ಯಾಲೆಂಡರ್ ಲಿಂಕ್‌ಗಳನ್ನು ಒಟ್ಟುಗೂಡಿಸುತ್ತದೆ.',
     ],
     viradhamHeading: 'ಮಾಸಿಕ ಪ್ರಮುಖ ವ್ರತ ದಿನಗಳು',
     viradhamLead: 'ಪ್ರದೋಷ, ಏಕಾದಶಿ, ಹುಣ್ಣಿಮೆ ಮತ್ತು ಅಮಾವಾಸ್ಯೆ ದಿನಾಂಕಗಳನ್ನು ಕ್ಯಾಲೆಂಡರ್‌ನಲ್ಲಿ ನೋಡಿ.',
@@ -371,6 +377,7 @@ export const AANMEEGAM_COPY: Record<Lang, AanmeegamCopy> = {
     lead: '2027 मधील प्रमुख व्रते, सण, दैनंदिन स्तोत्रपठण आणि ग्रह गोचर उपायांचे विश्वसनीय मार्गदर्शन.',
     intro: [
       'आध्यात्म म्हणजे दैनंदिन जीवनात शांतता, कृतज्ञता आणि भक्तीची साधना. सकाळचा दिवा, मासिक व्रते आणि स्तोत्रपठण मनाला स्थैर्य देते.',
+      'हे केंद्र 2027 मधील सण, मासिक व्रते, सोप्या घरच्या प्रार्थना आणि आमचे पंचांग व 2023–2027 दैनिक कॅलेंडर दुवे एकत्र आणते.',
     ],
     viradhamHeading: 'मासिक प्रमुख व्रतदिवस',
     viradhamLead: 'प्रदोष, एकादशी, पौर्णिमा व अमावास्येच्या अचूक तारखा आमच्या कॅलेंडरमध्ये पहा.',
@@ -404,6 +411,7 @@ export const AANMEEGAM_COPY: Record<Lang, AanmeegamCopy> = {
     lead: '২০২৭ সালের প্রধান ব্রত, উৎসব, দৈনিক প্রার্থনা ও গ্রহ গোচর প্রতিকারের সম্পূর্ণ নির্দেশিকা।',
     intro: [
       'আধ্যাত্মিকতা দৈনন্দিন জীবনে শান্তি, শৃঙ্খলা ও ভক্তির পথ দেখায়। সকালের প্রদীপ, মাসিক ব্রত ও স্তোত্র পাঠ মনকে স্থির রাখে।',
+      'এই কেন্দ্র ২০২৭ সালের উৎসব, মাসিক ব্রত, সহজ ঘরোয়া প্রার্থনা এবং আমাদের পঞ্জিকা ও ২০২৩–২০২৭ দৈনিক ক্যালেন্ডারের লিংক একত্র করে।',
     ],
     viradhamHeading: 'মাসিক প্রধান ব্রত দিনগুলি',
     viradhamLead: 'প্রদোষ, একাদশী, পূর্ণিমা ও অমাবস্যার তারিখ আমাদের ক্যালেন্ডারে দেখুন।',
@@ -437,6 +445,7 @@ export const AANMEEGAM_COPY: Record<Lang, AanmeegamCopy> = {
     lead: '2027 ના મુખ્ય વ્રતો, તહેવારો, દૈનિક પૂજા-પાઠ અને ગ્રહ ગોચર ઉપાયોની વિશ્વસનીય માર્ગદર્શિકા.',
     intro: [
       'આધ્યાત્મ રોજિંદા જીવનમાં શાંતિ, શિસ્ત અને ભક્તિની સાધના છે. સવારનો દીવો, માસિક વ્રત અને સ્તોત્ર પાઠ મનને સ્થિર રાખે છે.',
+      'આ કેન્દ્ર 2027ના તહેવારો, માસિક વ્રતો, સરળ ઘરની પ્રાર્થનાઓ અને અમારા પંચાંગ તથા 2023–2027 દૈનિક કેલેન્ડરની લિંક્સ એકસાથે લાવે છે.',
     ],
     viradhamHeading: 'માસિક મુખ્ય વ્રત દિવસો',
     viradhamLead: 'પ્રદોષ, એકાદશી, પૂનમ અને અમાસની તારીખો અમારા કેલેન્ડરમાં જુઓ.',

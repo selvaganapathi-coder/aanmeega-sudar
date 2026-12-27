@@ -187,13 +187,14 @@ function MobileUsefulLinks({ onNavigate }: { onNavigate: () => void }) {
 }
 
 function BrandLockup({ className }: { className?: string }) {
+  const { brand, business } = useI18n()
   return (
     <img
       className={className}
       src="/brand/header-lockup-cream.webp"
       width={720}
       height={130}
-      alt={`${SITE.brandEn} by ${SITE.businessName} · ${SITE.businessNameTa}`}
+      alt={`${brand} · ${business} · ${SITE.brandEn} by ${SITE.businessName}`}
       decoding="async"
     />
   )

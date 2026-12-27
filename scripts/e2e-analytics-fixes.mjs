@@ -6,7 +6,9 @@ import { recordPageViewArgs } from '../src/lib/pageViewLogic.ts'
 import { fallbackTarget } from './e2e-fallback-target.mjs'
 
 const target = fallbackTarget()
-const FALLBACK = `/${target.lang}/blog/${target.slug}`
+const FALLBACK = target ? `/${target.lang}/blog/${target.slug}` : '/en/blog/sample-article-temple'
+const FALLBACK_LANG = target ? target.lang : 'en'
+const FALLBACK_SLUG = target ? target.slug : 'sample-article-temple'
 
 const PORT = process.env.PORT || '4175'
 const BASE = process.env.BASE_URL || `http://127.0.0.1:${PORT}`
@@ -123,16 +125,17 @@ try {
     const vid = localStorage.getItem('as.pv.vid')
     return { store, vid, path: location.pathname }
   })
-  const expected = recordPageViewArgs(FALLBACK, target.lang, stored.vid || '')
-  const localHit = (stored.store.daily || []).find((r) => r.path === expected.p_path && r.lang === 'en')
+  const expected = recordPageViewArgs(FALLBACK, FALLBACK_LANG, stored.vid || '')
+  const expectedLang = target ? 'en' : FALLBACK_LANG
+  const localHit = (stored.store.daily || []).find((r) => r.path === expected.p_path && r.lang === expectedLang)
   const localVisitor = (stored.store.pageVisitors || []).find((r) => r.path === expected.p_path && r.visitor_id === stored.vid)
-  const rpcHit = rpcCalls.find((c) => c.p_path === expected.p_path && c.p_lang === 'en')
+  const rpcHit = rpcCalls.find((c) => c.p_path === expected.p_path && c.p_lang === expectedLang)
   const hit = localHit || rpcHit
   const visitor = localVisitor || rpcCalls.find((c) => c.p_path === expected.p_path && c.p_visitor_id && c.p_visitor_id === stored.vid)
-  ok(stored.path === FALLBACK, 'fallback article URL stays on the language path')
-  ok(Boolean(hit), `fallback article recorded on the shared counter (${JSON.stringify(stored.store.daily)} local, ${rpcCalls.length} server calls)`)
-  ok(Boolean(visitor), 'fallback article stored the visitor id used by unique counts')
-  ok(expected.p_visitor_id === stored.vid && expected.p_path === `/blog/${target.slug}`, 'fallback payload matches the shared counter args')
+  ok(stored.path === FALLBACK, 'article URL stays on the language path')
+  ok(Boolean(hit), `article recorded on the shared counter (${JSON.stringify(stored.store.daily)} local, ${rpcCalls.length} server calls)`)
+  ok(Boolean(visitor), 'article stored the visitor id used by unique counts')
+  ok(expected.p_visitor_id === stored.vid && expected.p_path === `/blog/${FALLBACK_SLUG}`, 'article payload matches the shared counter args')
 
   await browser.close()
 } finally {

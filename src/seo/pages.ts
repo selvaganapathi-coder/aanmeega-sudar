@@ -1,6 +1,6 @@
 import { SITE } from '../config/site.ts'
 import { RASIS } from '../content/rasi.ts'
-import { POLICIES } from '../content/policies.ts'
+import { POLICIES, policyDescription, policyTitle } from '../content/policies.ts'
 import { PRICE_LIST } from '../config/services.ts'
 import { LANGS, LANG_INFO, type Lang } from '../i18n/languages.ts'
 import { localizePath } from '../i18n/paths.ts'
@@ -107,8 +107,9 @@ export function seoFor(lang: Lang, barePath: string, extra?: { title?: string; d
   }
   const policy = Object.values(POLICIES).find((p) => p.path === barePath)
   if (policy) {
-    const title = lang === 'ta' ? `${policy.titleTa} · ${SITE.brandEn}` : `${policy.titleEn} · ${SITE.brandEn}`
-    return page(lang, barePath, title, policy.descriptionEn, lang === 'ta' ? policy.titleTa : policy.titleEn, 0.3, 'yearly')
+    const id = (Object.keys(POLICIES) as (keyof typeof POLICIES)[]).find((k) => POLICIES[k].path === barePath)!
+    const heading = policyTitle(id, lang)
+    return page(lang, barePath, `${heading} · ${SITE.brandEn}`, policyDescription(id, lang), heading, 0.3, 'yearly')
   }
   if (barePath.startsWith('/blog/')) {
     return page(lang, barePath, extra?.title || `${m.navBlog} · ${SITE.brandEn}`, extra?.description || m.blogsLead, extra?.h1 || extra?.title || m.navBlog, 0.6, 'monthly', extra?.image, 'article')

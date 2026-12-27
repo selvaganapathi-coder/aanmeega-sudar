@@ -44,6 +44,17 @@ const previewNoindex = process.env.VITE_NOINDEX === '1'
 // afterwards, so the snapshot gets an evergreen "Today" label; the edge worker
 // (functions/_middleware.ts) writes the live IST date into [data-daily-date] on every request.
 const TODAY_LABEL = { ta: 'இன்று', en: 'Today', hi: 'आज', te: 'ఈరోజు', ml: 'ഇന്ന്', kn: 'ಇಂದು', mr: 'आज', bn: 'আজ', gu: 'આજે' }
+const NOSCRIPT = {
+  ta: 'Aanmeega Sudar · Mokshitha Jothidam. JavaScript தேவை.',
+  en: 'Aanmeega Sudar · Mokshitha Jothidam. Please enable JavaScript.',
+  hi: 'Aanmeega Sudar · Mokshitha Jothidam. कृपया JavaScript चालू करें।',
+  te: 'Aanmeega Sudar · Mokshitha Jothidam. దయచేసి JavaScriptను ప్రారంభించండి.',
+  ml: 'Aanmeega Sudar · Mokshitha Jothidam. ദയവായി JavaScript ഓണാക്കുക.',
+  kn: 'Aanmeega Sudar · Mokshitha Jothidam. ದಯವಿಟ್ಟು JavaScript ಅನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.',
+  mr: 'Aanmeega Sudar · Mokshitha Jothidam. कृपया JavaScript सुरू करा.',
+  bn: 'Aanmeega Sudar · Mokshitha Jothidam. অনুগ্রহ করে JavaScript চালু করুন।',
+  gu: 'Aanmeega Sudar · Mokshitha Jothidam. કૃપા કરીને JavaScript ચાલુ કરો.',
+}
 function evergreenDailyDate(html, path) {
   const m = path.match(/^\/(en|hi|te|ml|kn|mr|bn|gu)(?:\/|$)/)
   const label = TODAY_LABEL[m ? m[1] : 'ta']
@@ -79,6 +90,8 @@ async function worker() {
     const langMatch = path.match(/^\/(en|hi|te|ml|kn|mr|bn|gu)(?:\/|$)/)
     const htmlLang = liveLang || (langMatch ? langMatch[1] + '-IN' : 'ta-IN')
     html = html.replace(/<html lang="[^"]*"/, '<html lang="' + htmlLang + '"')
+    const pageLang = langMatch ? langMatch[1] : 'ta'
+    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><p style="padding:24px;font-family:sans-serif">' + NOSCRIPT[pageLang] + '</p></noscript>')
     const file = path === '/' ? join(dist, 'index.html') : join(dist, path.slice(1) + '.html')
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, html)

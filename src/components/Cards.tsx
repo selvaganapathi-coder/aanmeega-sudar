@@ -124,7 +124,7 @@ export function ConsultCard({ service, index = 0 }: { service: ConsultationServi
   const loc = priced ? getServiceLocale(priced.slug, lang) : null
   const fallback = SERVICE_ART[index % SERVICE_ART.length]
   const title = (loc ? loc.title : (lang === 'ta' ? service.titleTa : (service.titleEn || service.titleTa))).replace(/\s*[—-]\s*₹\s?\d+\s*$/, '')
-  const desc = loc ? loc.desc : (lang === 'ta' ? service.descTa : (service.descTa))
+  const desc = loc ? loc.desc : (lang === 'ta' ? service.descTa : (service.descTa || ''))
   const live = priced?.slug === 'live-consultation'
   const text = service.whatsappText || `Vanakkam ${SITE.businessName}. ${title}`
   return (
