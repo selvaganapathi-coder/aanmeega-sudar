@@ -40,6 +40,15 @@ const CONCURRENCY = Math.max(1, Math.min(8, Number(process.env.PRERENDER_CONCURR
 
 const browser = await chromium.launch()
 const previewNoindex = process.env.VITE_NOINDEX === '1'
+// The daily Rasi date pill carries the build day's forecast date. Static HTML is served for days
+// afterwards, so the snapshot gets an evergreen "Today" label; the edge worker
+// (functions/_middleware.ts) writes the live IST date into [data-daily-date] on every request.
+const TODAY_LABEL = { ta: 'இன்று', en: 'Today', hi: 'आज', te: 'ఈరోజు', ml: 'ഇന്ന്', kn: 'ಇಂದು', mr: 'आज', bn: 'আজ', gu: 'આજે' }
+function evergreenDailyDate(html, path) {
+  const m = path.match(/^\/(en|hi|te|ml|kn|mr|bn|gu)(?:\/|$)/)
+  const label = TODAY_LABEL[m ? m[1] : 'ta']
+  return html.replace(/(<p class="palan-date-pill" data-daily-date="">)[^<]*(<\/p>)/g, '$1' + label + '$2')
+}
 let cursor = 0
 let ok = 0
 
@@ -60,7 +69,7 @@ async function worker() {
     await page.waitForSelector('#main h1', { timeout: 20000 })
     await page.waitForFunction(() => !document.querySelector('.loading'), { timeout: 12000 }).catch(() => {})
     await page.waitForTimeout(80)
-    let html = await page.content()
+    let html = evergreenDailyDate(await page.content(), path)
     html = html.replace(/<script type="module" src="\/src\/main.tsx"><\/script>/, '')
     html = html.replaceAll(BASE, '').replaceAll('http://localhost:' + port, '')
     const pageNoindex = /<meta name="robots" content="[^"]*noindex/i.test(html)

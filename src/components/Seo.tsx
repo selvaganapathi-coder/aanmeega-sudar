@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { SITE } from '../config/site.ts'
 import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE } from '../seo/meta.ts'
-import { seoFor } from '../seo/pages.ts'
+import { seoFor, withLatinBrand } from '../seo/pages.ts'
 import { hreflangLinks } from '../seo/pages.ts'
 import { jsonLdFor } from '../seo/jsonld.ts'
 import { LANG_INFO, LANGS, type Lang } from '../i18n/languages.ts'
@@ -63,7 +63,7 @@ export function Seo({ title, description, image, path, type = 'website', noindex
     const htmlLang = contentLang ?? lang
     const bare = stripLangPrefix(path.startsWith('/') ? path : pathname).path
     const seo = seoFor(lang, bare === '/404' ? '/home' : bare, { title, description, image, type })
-    const t = title ? (title.includes(SITE.brandEn) || title.includes(SITE.brandTa) ? title : `${title} · ${SITE.brandEn}`) : seo.title
+    const t = withLatinBrand(lang, title ? (title.includes(SITE.brandEn) || title.includes(SITE.brandTa) ? title : `${title} · ${SITE.brandEn}`) : seo.title)
     const d = description || seo.description || DEFAULT_DESCRIPTION
     const img = image && !image.startsWith('data:') ? absUrl(image) : absUrl(seo.image || DEFAULT_OG_IMAGE)
     const canonical = absUrl(canonicalPath || seo.path)

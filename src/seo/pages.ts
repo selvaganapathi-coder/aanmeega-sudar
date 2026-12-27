@@ -39,8 +39,18 @@ export interface PageSeo {
 
 const brandLine = (lang: Lang) => `${BRAND[lang]} · ${SITE.brandEn} · ${SITE.businessName}`
 
+/**
+ * Tamil titles end with the Tamil brand "ஆன்மீகச் சுடர்". Latin-script searches such as
+ * "aanmeega" / "aanmeega sudar" cannot match Tamil script, so add the Latin brand beside it.
+ */
+export function withLatinBrand(lang: Lang, title: string): string {
+  if (lang !== 'ta' || title.includes(SITE.brandEn)) return title
+  if (title.includes(SITE.brandTa)) return title.replace(SITE.brandTa, SITE.brandTa + ' – ' + SITE.brandEn)
+  return title + ' | ' + SITE.brandTa + ' – ' + SITE.brandEn
+}
+
 function page(lang: Lang, path: string, title: string, description: string, h1: string, priority: number, changefreq: PageSeo['changefreq'], image = DEFAULT_OG_IMAGE, type: PageSeo['type'] = 'website'): PageSeo {
-  return { path: localizePath(lang, path), lang, title, description, image, type, priority, changefreq, h1 }
+  return { path: localizePath(lang, path), lang, title: withLatinBrand(lang, title), description, image, type, priority, changefreq, h1 }
 }
 
 /** Unique, keyword-rich titles and descriptions for every public route and language. */

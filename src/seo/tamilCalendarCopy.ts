@@ -71,7 +71,7 @@ const EN_WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
 const TA_WD = ['ஞா', 'தி', 'செ', 'பு', 'வி', 'வெ', 'ச'] as const
 
 const EN_BASE: TamilCalendarCopy = {
-  title: 'Tamil Daily Calendar 2023 – 2027 · Today Panchangam, Nalla Neram & Rasi Palan | Aanmeega Sudar',
+  title: 'Tamil Calendar 2027 – Panchangam, Nalla Neram & Rasi Palan | Aanmeega Sudar',
   description: 'Interactive Tamil Daily & Monthly Calendar (2023–2027) with Thirukanidham Panchangam (Chennai IST): Tithi, Nakshatram, Nalla Neram, Gowri Nalla Neram, Rahu Kalam, Chandirashtamam, daily 12-Rasi keywords, Viradham & Subha Muhurtham.',
   h1: 'Tamil Daily Calendar 2023 – 2027',
   kicker: 'Aanmeega Sudar · Thirukanidham Panchangam (Chennai IST)',
@@ -191,6 +191,7 @@ export const TAMIL_CALENDAR_COPY: Record<Lang, TamilCalendarCopy> = {
   en: EN_BASE,
   hi: {
     ...EN_BASE,
+    lead: 'तिथि, नक्षत्र, शुभ समय, राहु काल, चंद्राष्टम, 12 राशियों का संक्षिप्त राशिफल, व्रत और शुभ मुहूर्त के साथ दैनिक तमिल कैलेंडर।',
     title: 'तमिल दैनिक कैलेंडर 2023 – 2027 · आज का पंचांग, शुभ समय और राशिफल | Aanmeega Sudar',
     description: 'तमिल दैनिक व मासिक कैलेंडर (2023–2027): तिथि, नक्षत्र, शुभ समय, राहु काल, चंद्राष्टम, 12 राशि फल, व्रत और शुभ मुहूर्त (चेन्नई IST)।',
     h1: 'तमिल दैनिक कैलेंडर 2023 – 2027',
@@ -204,6 +205,7 @@ export const TAMIL_CALENDAR_COPY: Record<Lang, TamilCalendarCopy> = {
   },
   te: {
     ...EN_BASE,
+    lead: 'తిథి, నక్షత్రం, నల్ల నేరం, రాహు కాలం, చంద్రాష్టమం, 12 రాశుల సంక్షిప్త ఫలాలు, వ్రతాలు & శుభ ముహూర్తాలతో కూడిన రోజువారీ తమిళ క్యాలెండర్.',
     title: 'తమిళ దినసరి క్యాలెండర్ 2023 – 2027 · పంచాంగం, శుభ సమయం & రాశి ఫలాలు | Aanmeega Sudar',
     description: 'తమిళ దినసరి & నెలవారీ క్యాలెండర్ (2023–2027): తిథి, నక్షత్రం, నల్ల నేరం, రాహు కాలం, చంద్రాష్టమం, 12 రాశుల ఫలాలు & శుభ ముహూర్తాలు.',
     h1: 'తమిళ దినసరి క్యాలెండర్ 2023 – 2027',
@@ -217,6 +219,7 @@ export const TAMIL_CALENDAR_COPY: Record<Lang, TamilCalendarCopy> = {
   },
   ml: {
     ...EN_BASE,
+    lead: 'തിഥി, നക്ഷത്രം, നല്ല നേരം, രാഹുകാലം, ചന്ദ്രാഷ്ടമം, 12 രാശികളുടെ ചുരുക്ക ഫലം, വ്രതങ്ങൾ & ശുഭ മുഹൂർത്തം എന്നിവയടങ്ങിയ ദിവസേനയുള്ള തമിഴ് കലണ്ടർ.',
     title: 'തമിഴ് ദിനസരി കലണ്ടർ 2023 – 2027 · പഞ്ചാംഗം, നല്ല നേരം & രാശിഫലം | Aanmeega Sudar',
     description: 'തമിഴ് ദിനസരി & മാസ കലണ്ടർ (2023–2027): തിഥി, നക്ഷത്രം, നല്ല നേരം, രാഹുകാലം, ചന്ദ്രാഷ്ടമം, 12 രാശിഫലം & ശുഭമുഹൂർത്തം.',
     h1: 'തമിഴ് ദിനസരി കലണ്ടർ 2023 – 2027',
@@ -230,6 +233,7 @@ export const TAMIL_CALENDAR_COPY: Record<Lang, TamilCalendarCopy> = {
   },
   kn: {
     ...EN_BASE,
+    lead: 'ತಿಥಿ, ನಕ್ಷತ್ರ, ಶುಭ ಸಮಯ, ರಾಹು ಕಾಲ, ಚಂದ್ರಾಷ್ಟಮ, 12 ರಾಶಿಗಳ ಸಂಕ್ಷಿಪ್ತ ಭವಿಷ್ಯ, ವ್ರತಗಳು ಮತ್ತು ಶುಭ ಮುಹೂರ್ತಗಳೊಂದಿಗೆ ದೈನಂದಿನ ತಮಿಳು ಕ್ಯಾಲೆಂಡರ್.',
     title: 'ತಮಿಳು ದೈನಂದಿನ ಕ್ಯಾಲೆಂಡರ್ 2023 – 2027 · ಪಂಚಾಂಗ, ಶುಭ ಸಮಯ & ರಾಶಿ ಭವಿಷ್ಯ | Aanmeega Sudar',
     description: 'ತಮಿಳು ದೈನಂದಿನ ಮತ್ತು ಮಾಸಿಕ ಕ್ಯಾಲೆಂಡರ್ (2023–2027): ತಿಥಿ, ನಕ್ಷತ್ರ, ಒಳ್ಳೆಯ ಸಮಯ, ರಾಹು ಕಾಲ, ಚಂದ್ರಾಷ್ಟಮ, 12 ರಾಶಿ ಫಲ & ಶುಭ ಮುಹೂರ್ತ.',
     h1: 'ತಮಿಳು ದೈನಂದಿನ ಕ್ಯಾಲೆಂಡರ್ 2023 – 2027',
@@ -243,6 +247,7 @@ export const TAMIL_CALENDAR_COPY: Record<Lang, TamilCalendarCopy> = {
   },
   mr: {
     ...EN_BASE,
+    lead: 'तिथी, नक्षत्र, शुभ वेळ, राहुकाळ, चंद्राष्टम, १२ राशींचे संक्षिप्त भविष्य, व्रते आणि शुभ मुहूर्त यांसह दैनिक तमिळ दिनदर्शिका.',
     title: 'तमिळ दैनिक दिनदर्शिका 2023 – 2027 · पंचांग, शुभ वेळ आणि राशिभविष्य | Aanmeega Sudar',
     description: 'तमिळ दैनिक व मासिक दिनदर्शिका (2023–2027): तिथी, नक्षत्र, शुभ वेळ, राहू काळ, चंद्राष्टम, 12 राशी संकेत आणि शुभ मुहूर्त.',
     h1: 'तमिळ दैनिक दिनदर्शिका 2023 – 2027',
@@ -256,6 +261,7 @@ export const TAMIL_CALENDAR_COPY: Record<Lang, TamilCalendarCopy> = {
   },
   bn: {
     ...EN_BASE,
+    lead: 'তিথি, নক্ষত্র, শুভ সময়, রাহুকাল, চন্দ্রাষ্টম, ১২ রাশির সংক্ষিপ্ত রাশিফল, ব্রত ও শুভ মুহূর্তসহ দৈনিক তামিল ক্যালেন্ডার।',
     title: 'তামিল দৈনিক ক্যালেন্ডার 2023 – 2027 · পঞ্জিকা, শুভ সময় ও রাশিফল | Aanmeega Sudar',
     description: 'তামিল দৈনিক ও মাসিক ক্যালেন্ডার (2023–2027): তিথি, নক্ষত্র, শুভ সময়, রাহুকাল, চন্দ্রাষ্টম, ১২ রাশিফল এবং শুভ মুহূর্ত।',
     h1: 'তামিল দৈনিক ক্যালেন্ডার 2023 – 2027',
@@ -269,6 +275,7 @@ export const TAMIL_CALENDAR_COPY: Record<Lang, TamilCalendarCopy> = {
   },
   gu: {
     ...EN_BASE,
+    lead: 'તિથિ, નક્ષત્ર, શુભ સમય, રાહુ કાળ, ચંદ્રાષ્ટમ, ૧૨ રાશિના ટૂંકા રાશિફળ, વ્રત અને શુભ મુહૂર્ત સાથેનું દૈનિક તમિલ કેલેન્ડર.',
     title: 'તમિલ દૈનિક કેલેન્ડર 2023 – 2027 · પંચાંગ, શુભ સમય અને રાશિફળ | Aanmeega Sudar',
     description: 'તમિલ દૈનિક અને માસિક કેલેન્ડર (2023–2027): તિથિ, નક્ષત્ર, શુભ સમય, રાહુ કાળ, ચંદ્રાષ્ટમ, ૧૨ રાશિફળ અને શુભ મુહૂર્ત.',
     h1: 'તમિલ દૈનિક કેલેન્ડર 2023 – 2027',
