@@ -25,6 +25,13 @@ const samples = [
   ['hi/jathagam.html', 'hi'],
   ['en/rasi-palan.html', 'en'],
   ['te/pricing.html', 'te'],
+  ['guru-peyarchi-2027.html', 'ta'],
+  ['guru-peyarchi-2027/mesham.html', 'ta'],
+  ['rahu-ketu-peyarchi-2026-2028.html', 'ta'],
+  ['sani-peyarchi-2027-2028.html', 'ta'],
+  ['aanmeegam.html', 'ta'],
+  ['hi/guru-peyarchi-2027.html', 'hi'],
+  ['te/aanmeegam.html', 'te'],
 ]
 for (const [file, lang] of samples) {
   const p = join(dist, file)

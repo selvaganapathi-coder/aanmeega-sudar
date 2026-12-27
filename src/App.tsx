@@ -19,6 +19,9 @@ import TamilCalendarPage from './pages/TamilCalendarPage.tsx'
 import PoruthamPage from './pages/PoruthamPage.tsx'
 import { WeeklyPalanPage, MonthlyPalanPage } from './pages/PeriodPalanPage.tsx'
 import YearPalanPage from './pages/YearPalanPage.tsx'
+import { GuruPeyarchiHub, RahuKetuPeyarchiHub, SaniPeyarchiHub } from './pages/PeyarchiHubPage.tsx'
+import { GuruPeyarchiRasi, RahuKetuPeyarchiRasi, SaniPeyarchiRasi } from './pages/PeyarchiRasiPage.tsx'
+import AanmeegamPage from './pages/AanmeegamPage.tsx'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { PREFIXED_LANGS } from './i18n/languages.ts'
 import { localizePath, stripLangPrefix } from './i18n/paths.ts'
@@ -51,6 +54,13 @@ export default function App() {
               <Route path="rasi-palan/vara-palan" element={<WeeklyPalanPage />} />
               <Route path="rasi-palan/matha-palan" element={<MonthlyPalanPage />} />
               <Route path="rasi-palan-2027" element={<YearPalanPage />} />
+              <Route path="guru-peyarchi-2027" element={<GuruPeyarchiHub />} />
+              <Route path="guru-peyarchi-2027/:rasi" element={<GuruPeyarchiRasi />} />
+              <Route path="rahu-ketu-peyarchi-2026-2028" element={<RahuKetuPeyarchiHub />} />
+              <Route path="rahu-ketu-peyarchi-2026-2028/:rasi" element={<RahuKetuPeyarchiRasi />} />
+              <Route path="sani-peyarchi-2027-2028" element={<SaniPeyarchiHub />} />
+              <Route path="sani-peyarchi-2027-2028/:rasi" element={<SaniPeyarchiRasi />} />
+              <Route path="aanmeegam" element={<AanmeegamPage />} />
             <Route path="rasi-palan/:rasi" element={<RasiPalanPage />} />
               <Route path="blog" element={<BlogList />} />
               <Route path="blog/:slug" element={<BlogArticle />} />
@@ -77,6 +87,13 @@ export default function App() {
               <Route path="rasi-palan/vara-palan" element={<WeeklyPalanPage />} />
               <Route path="rasi-palan/matha-palan" element={<MonthlyPalanPage />} />
               <Route path="rasi-palan-2027" element={<YearPalanPage />} />
+              <Route path="guru-peyarchi-2027" element={<GuruPeyarchiHub />} />
+              <Route path="guru-peyarchi-2027/:rasi" element={<GuruPeyarchiRasi />} />
+              <Route path="rahu-ketu-peyarchi-2026-2028" element={<RahuKetuPeyarchiHub />} />
+              <Route path="rahu-ketu-peyarchi-2026-2028/:rasi" element={<RahuKetuPeyarchiRasi />} />
+              <Route path="sani-peyarchi-2027-2028" element={<SaniPeyarchiHub />} />
+              <Route path="sani-peyarchi-2027-2028/:rasi" element={<SaniPeyarchiRasi />} />
+              <Route path="aanmeegam" element={<AanmeegamPage />} />
               <Route path="rasi-palan/:rasi" element={<RasiPalanPage />} />
             <Route path="blog" element={<BlogList />} />
             <Route path="blog/:slug" element={<BlogArticle />} />

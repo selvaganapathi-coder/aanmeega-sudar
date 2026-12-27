@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/languages.ts'
+import type { SeoHubKey, SeoHubOverrideRecord, SeoHubScope } from './seoHubOverrides.ts'
 import type { AdminSession, ConsultationInquiry, InquiryStatus, NewInquiry, SiteSettings, BlogPost, ConsultationService, Panchangam, Period, RasiPalan, RasiSlug, Video } from './types.ts'
 
 /** Read side used by the public site. */
@@ -17,6 +18,7 @@ export interface ContentReader {
   /** Public booking inquiry (insert-only for visitors). */
   submitInquiry(i: NewInquiry): Promise<void>
   getSiteSettings(): Promise<SiteSettings | null>
+  getSeoHubOverride(hubKey: SeoHubKey, scope: SeoHubScope, lang: Lang): Promise<SeoHubOverrideRecord | null>
 }
 
 /** Write side used by the admin panel. Writes are allowed only for an admin session (RLS-enforced on Supabase). */
@@ -43,6 +45,9 @@ export interface ContentWriter {
   updateInquiryStatus(id: string, status: InquiryStatus): Promise<void>
   deleteInquiry(id: string): Promise<void>
   saveSiteSettings(s: SiteSettings): Promise<void>
+  listSeoHubOverrides(hubKey: SeoHubKey): Promise<SeoHubOverrideRecord[]>
+  saveSeoHubOverride(rec: SeoHubOverrideRecord): Promise<SeoHubOverrideRecord>
+  deleteSeoHubOverride(hubKey: SeoHubKey, scope: SeoHubScope, lang: Lang): Promise<void>
 }
 
 export interface AuthAdapter {
