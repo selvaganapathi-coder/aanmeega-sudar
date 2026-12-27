@@ -181,7 +181,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                   <img className="palan-read-art" src={rasiArt(slug, 160)} alt={name} width={64} height={64} />
                   <div>
                     <h1>{period === 'daily' ? rasiCopy(lang, slug, name, RASI_VEDIC_EN[slug], '').h1 : `${name} — ${pInfo(period).heading}`}</h1>
-                    {main && <p className="palan-date-pill">{periodDateLabel(period, main.periodStart, lang)}</p>}
+                    {main && <p className="palan-date-pill" {...(period === 'daily' ? { 'data-daily-date': '' } : {})}>{periodDateLabel(period, main.periodStart, lang)}</p>}
                     <p className="palan-credit">{SITE.businessName}</p>
                     {main?.isSample && <SampleNotice />}
                   </div>

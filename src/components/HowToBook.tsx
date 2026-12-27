@@ -1,8 +1,9 @@
-import { DELIVERY } from '../config/site.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import { SHARED_UI } from '../i18n/servicesI18n.ts'
 
 export function HowToBook() {
   const { t, lang } = useI18n()
+  const ui = SHARED_UI[lang]
   return (
     <div className="how-book">
       <h2>{t.bookWa}</h2>
@@ -16,8 +17,8 @@ export function HowToBook() {
           <span>WhatsApp</span>
         </li>
         <li>
-          <strong>{lang === 'ta' ? DELIVERY.replyTa : DELIVERY.replyEn}</strong>
-          <span>{lang === 'ta' ? DELIVERY.channelsTa : DELIVERY.channelsEn}</span>
+          <strong>{ui.withinTwoHours}</strong>
+          <span>{ui.onlineDelivery}</span>
         </li>
       </ol>
     </div>

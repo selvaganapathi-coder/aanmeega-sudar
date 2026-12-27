@@ -56,24 +56,17 @@ const sampleBuild = sitemap.includes(`${origin}/blog/sample-article-temple`) || 
 if (sampleBuild) {
   ok(sitemap.includes(`${origin}/blog/sample-article-temple`), 'sitemap includes Tamil temple article')
   ok(sitemap.includes(`${origin}/en/blog/sample-article-temple`), 'sitemap includes English temple article')
-  ok(!sitemap.includes(`${origin}/hi/blog/sample-article-temple`), 'sitemap omits missing Hindi temple article')
-  ok(sitemap.includes(`${origin}/blog/sample-article-pooja`), 'sitemap includes Tamil-only pooja article')
-  ok(!sitemap.includes(`${origin}/en/blog/sample-article-pooja`), 'sitemap omits fallback English pooja URL')
+  ok(sitemap.includes(`${origin}/hi/blog/sample-article-temple`), 'sitemap includes Hindi temple article')
+  ok(sitemap.includes(`${origin}/blog/sample-article-pooja`), 'sitemap includes Tamil pooja article')
+  ok(sitemap.includes(`${origin}/en/blog/sample-article-pooja`), 'sitemap includes English pooja article')
 
-  const fallbackArticle = join(dist, 'en/blog/sample-article-pooja.html')
-  ok(existsSync(fallbackArticle), 'fallback English pooja URL is prerendered')
-  if (existsSync(fallbackArticle)) {
-    const html = readFileSync(fallbackArticle, 'utf8')
-    ok(html.includes('noindex'), 'fallback English pooja URL is noindex')
-    ok(html.includes(`rel="canonical" href="${origin}/blog/sample-article-pooja"`), 'fallback English pooja canonical points to Tamil')
-    ok(!html.includes('Page not found'), 'fallback English pooja title is the article, not 404')
-    ok(html.includes('lang="ta-IN"') || html.includes('lang="ta"'), 'fallback English pooja html lang is Tamil')
-  }
-  ok(existsSync(join(dist, 'hi/blog/sample-article-temple.html')), 'missing Hindi temple URL is prerendered as fallback')
-  if (existsSync(join(dist, 'hi/blog/sample-article-temple.html'))) {
-    const html = readFileSync(join(dist, 'hi/blog/sample-article-temple.html'), 'utf8')
-    ok(html.includes('noindex'), 'Hindi temple fallback is noindex')
-    ok(html.includes(`rel="canonical" href="${origin}/blog/sample-article-temple"`), 'Hindi temple fallback canonical points to Tamil')
+  const hiTemple = join(dist, 'hi/blog/sample-article-temple.html')
+  ok(existsSync(hiTemple), 'Hindi temple article is prerendered')
+  if (existsSync(hiTemple)) {
+    const html = readFileSync(hiTemple, 'utf8')
+    ok(!html.includes('noindex'), 'Hindi temple article is indexable')
+    ok(html.includes(`rel="canonical" href="${origin}/hi/blog/sample-article-temple"`), 'Hindi temple canonical stays on the Hindi URL')
+    ok(html.includes('lang="hi-IN"') || html.includes('lang="hi"'), 'Hindi temple html lang is Hindi')
   }
 
   const enArticle = join(dist, 'en/blog/sample-article-temple.html')
@@ -81,7 +74,7 @@ if (sampleBuild) {
   if (existsSync(enArticle)) {
     const html = readFileSync(enArticle, 'utf8')
     ok(html.includes('hreflang="ta-IN"') && html.includes('hreflang="en-IN"'), 'English article hreflang includes Tamil and English')
-    ok(!html.includes('rel="alternate" hreflang="hi-IN"'), 'English article hreflang omits missing Hindi')
+    ok(html.includes('rel="alternate" hreflang="hi-IN"'), 'English article hreflang includes Hindi')
     ok(html.includes('hreflang="x-default"'), 'English article has x-default')
     ok(html.includes('lang="en-IN"') || html.includes('lang="en"'), 'English article sets html lang')
     ok(html.includes('"inLanguage":"en-IN"') || html.includes('"inLanguage":"en"'), 'English article JSON-LD uses English inLanguage')

@@ -4,7 +4,7 @@ import { WaIcon } from './Decor.tsx'
 
 /** Luxury founder and trust band: brand, business, owner, and one-tap contact pills. */
 export function OwnerHighlight({ className = '' }: { razorpayNote?: boolean; className?: string }) {
-  const { t, business, owner } = useI18n()
+  const { t, brand, business, owner, lang } = useI18n()
   return (
     <div className={`owner-highlight ${className}`.trim()} data-testid="owner-highlight">
       <div className="owner-highlight-grid">
@@ -17,8 +17,8 @@ export function OwnerHighlight({ className = '' }: { razorpayNote?: boolean; cla
             </svg>
           </span>
           <div>
-            <b className="owner-highlight-brand">{SITE.brandEn} · <span lang="ta">{SITE.brandTa}</span></b>
-            <span className="owner-highlight-biz">{SITE.businessName} · <span lang="ta">{business === SITE.businessNameTa ? business : SITE.businessNameTa}</span></span>
+            <b className="owner-highlight-brand">{lang === 'en' ? SITE.brandEn : `${brand} · ${SITE.brandEn}`}</b>
+            <span className="owner-highlight-biz">{lang === 'en' ? SITE.businessName : `${business} · ${SITE.businessName}`}</span>
             <span className="owner-highlight-owner">{t.founderAstrologer}: {SITE.ownerName} · {t.ownerLabel}: {owner}</span>
           </div>
         </div>

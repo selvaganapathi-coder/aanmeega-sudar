@@ -13,6 +13,7 @@ import { trackPageView } from '../lib/pageViews.ts'
 import { localizePanchangamValue } from '../i18n/lucky.ts'
 import { stripLangPrefix } from '../i18n/paths.ts'
 import { USEFUL_LINKS } from '../i18n/usefulLinks.ts'
+import { SHARED_UI } from '../i18n/servicesI18n.ts'
 import { PEYARCHI_HUBS } from '../content/peyarchiData.ts'
 
 function PageViewTracker() {
@@ -186,22 +187,23 @@ function MobileUsefulLinks({ onNavigate }: { onNavigate: () => void }) {
 }
 
 function BrandLockup({ className }: { className?: string }) {
+  const { brand, business } = useI18n()
   return (
     <img
       className={className}
       src="/brand/header-lockup-cream.webp"
       width={720}
       height={130}
-      alt={`${SITE.brandEn} by ${SITE.businessName} · ${SITE.businessNameTa}`}
+      alt={`${brand} · ${business} · ${SITE.brandEn} by ${SITE.businessName}`}
       decoding="async"
     />
   )
 }
 
-function AuspiciousItems({ items, sample }: { items: [string, string][]; sample?: string }) {
+function AuspiciousItems({ items, sample, om }: { items: [string, string][]; sample?: string; om: string }) {
   return (
     <>
-      <span className="aus-om" aria-hidden="true">ௐ</span>
+      <span className="aus-om" aria-hidden="true">{om}</span>
       {items.map(([k, v]) => (
         <span key={k} className="aus-item" {...(k === '📅' ? { 'data-today-date': '' } : {})}><b>{k}</b> {v}</span>
       ))}
@@ -252,10 +254,10 @@ function AuspiciousBar() {
     >
       <span className="aus-track" ref={trackRef}>
         <span className="aus-inner">
-          <AuspiciousItems items={items} sample={data?.isSample ? t.sampleTag : undefined} />
+          <AuspiciousItems items={items} sample={data?.isSample ? t.sampleTag : undefined} om={lang === 'ta' ? 'ௐ' : 'ॐ'} />
         </span>
         <span className="aus-inner" aria-hidden="true">
-          <AuspiciousItems items={items} sample={data?.isSample ? t.sampleTag : undefined} />
+          <AuspiciousItems items={items} sample={data?.isSample ? t.sampleTag : undefined} om={lang === 'ta' ? 'ௐ' : 'ॐ'} />
         </span>
       </span>
     </Link>
@@ -346,18 +348,19 @@ function FloatingUtils() {
   )
 }
 
-export const POLICY_LINKS: { to: string; key?: 'aboutTitle' | 'contactTitle' | 'navServices'; ta?: string; en?: string }[] = [
+export const POLICY_LINKS: { to: string; key?: 'aboutTitle' | 'contactTitle' | 'navServices'; uiKey?: 'policyTerms' | 'policyPrivacy' | 'policyRefund' | 'policyDelivery' | 'policyDisclaimer' }[] = [
   { to: '/about', key: 'aboutTitle' },
   { to: '/contact', key: 'contactTitle' },
-  { to: '/terms', ta: 'விதிமுறைகள்', en: 'Terms & Conditions' },
-  { to: '/privacy', ta: 'தனியுரிமைக் கொள்கை', en: 'Privacy Policy' },
-  { to: '/refund-policy', ta: 'பணம் திருப்பல் & ரத்து', en: 'Refund & Cancellation' },
-  { to: '/service-delivery', ta: 'சேவை வழங்கல் கொள்கை', en: 'Service Delivery Policy' },
-  { to: '/disclaimer', ta: 'பொறுப்புத் துறப்பு', en: 'Disclaimer' },
+  { to: '/terms', uiKey: 'policyTerms' },
+  { to: '/privacy', uiKey: 'policyPrivacy' },
+  { to: '/refund-policy', uiKey: 'policyRefund' },
+  { to: '/service-delivery', uiKey: 'policyDelivery' },
+  { to: '/disclaimer', uiKey: 'policyDisclaimer' },
 ]
 
 export function Footer() {
-  const { t, lp, lang } = useI18n()
+  const { t, lp, lang, brand, business } = useI18n()
+  const ui = SHARED_UI[lang]
   return (
     <footer className="site" id="site-footer">
       <div className="wrap">
@@ -370,15 +373,15 @@ export function Footer() {
               <li><Link to={lp('/')}>{t.navHome}</Link></li>
               <li><Link to={lp('/rasi-palan')}>{t.navRasi}</Link></li>
               <li><Link to={lp('/panchangam')}>{t.navPanchangam}</Link></li>
-              <li><Link to={lp('/thirumana-porutham')}>{lang === 'ta' ? 'திருமண பொருத்தம்' : 'Marriage matching'}</Link></li>
-              <li><Link to={lp('/rasi-palan/vara-palan')}>{lang === 'ta' ? 'வார ராசி பலன்' : 'Weekly rasi palan'}</Link></li>
-              <li><Link to={lp('/rasi-palan/matha-palan')}>{lang === 'ta' ? 'மாத ராசி பலன்' : 'Monthly rasi palan'}</Link></li>
+              <li><Link to={lp('/thirumana-porutham')}>{ui.marriageMatching}</Link></li>
+              <li><Link to={lp('/rasi-palan/vara-palan')}>{ui.weeklyRasi}</Link></li>
+              <li><Link to={lp('/rasi-palan/matha-palan')}>{ui.monthlyRasi}</Link></li>
               <li><Link to={lp('/tamil-calendar')}>{t.navCalendar}</Link></li>
-              <li><Link to={lp('/rasi-palan-2027')}>{lang === 'ta' ? '2027 ராசி பலன்' : '2027 rasi palan'}</Link></li>
+              <li><Link to={lp('/rasi-palan-2027')}>{ui.yearlyRasi2027}</Link></li>
               <li><Link to={lp('/guru-peyarchi-2027')}>{PEYARCHI_HUBS.guru.shortName[lang]}</Link></li>
               <li><Link to={lp('/rahu-ketu-peyarchi-2026-2028')}>{PEYARCHI_HUBS.rahuKetu.shortName[lang]}</Link></li>
               <li><Link to={lp('/sani-peyarchi-2027-2028')}>{PEYARCHI_HUBS.sani.shortName[lang]}</Link></li>
-              <li><Link to={lp('/aanmeegam')}>{lang === 'ta' ? 'ஆன்மீகம் & விரத வழிகாட்டி' : 'Aanmeegam & Spiritual Hub'}</Link></li>
+              <li><Link to={lp('/aanmeegam')}>{ui.aanmeegamHub}</Link></li>
               <li><Link to={lp('/jathagam')}>{t.navAi}</Link></li>
               <li><Link to={lp('/consultation')}>{t.navConsult}</Link></li>
               <li><Link to={lp('/pricing')}>{t.navServices}</Link></li>
@@ -391,7 +394,7 @@ export function Footer() {
             <ul>
               {POLICY_LINKS.map((l) => (
                 <li key={l.to}>
-                  <Link to={lp(l.to)}>{'key' in l && l.key ? t[l.key] : lang === 'ta' ? l.ta : l.en}</Link>
+                  <Link to={lp(l.to)}>{l.key ? t[l.key] : l.uiKey ? ui[l.uiKey] : ''}</Link>
                 </li>
               ))}
             </ul>
@@ -410,7 +413,7 @@ export function Footer() {
         </div>
       </div>
       <p className="tiny">
-        © {new Date().getFullYear()} {SITE.brandEn} · {SITE.businessName} · {SITE.ownerName} · <span lang="ta">{SITE.brandTa}</span> · <span lang="ta">{SITE.businessNameTa}</span>
+        © {new Date().getFullYear()} {brand} · {business} · {SITE.brandEn} · {SITE.businessName}
       </p>
     </footer>
   )

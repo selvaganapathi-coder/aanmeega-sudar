@@ -1,6 +1,6 @@
 import { SITE } from '../config/site.ts'
 import { RASIS } from '../content/rasi.ts'
-import { POLICIES } from '../content/policies.ts'
+import { POLICIES, policyDescription, policyTitle } from '../content/policies.ts'
 import { PRICE_LIST } from '../config/services.ts'
 import { LANGS, LANG_INFO, type Lang } from '../i18n/languages.ts'
 import { localizePath } from '../i18n/paths.ts'
@@ -39,8 +39,18 @@ export interface PageSeo {
 
 const brandLine = (lang: Lang) => `${BRAND[lang]} · ${SITE.brandEn} · ${SITE.businessName}`
 
+/**
+ * Tamil titles end with the Tamil brand "ஆன்மீகச் சுடர்". Latin-script searches such as
+ * "aanmeega" / "aanmeega sudar" cannot match Tamil script, so add the Latin brand beside it.
+ */
+export function withLatinBrand(lang: Lang, title: string): string {
+  if (lang !== 'ta' || title.includes(SITE.brandEn)) return title
+  if (title.includes(SITE.brandTa)) return title.replace(SITE.brandTa, SITE.brandTa + ' – ' + SITE.brandEn)
+  return title + ' | ' + SITE.brandTa + ' – ' + SITE.brandEn
+}
+
 function page(lang: Lang, path: string, title: string, description: string, h1: string, priority: number, changefreq: PageSeo['changefreq'], image = DEFAULT_OG_IMAGE, type: PageSeo['type'] = 'website'): PageSeo {
-  return { path: localizePath(lang, path), lang, title, description, image, type, priority, changefreq, h1 }
+  return { path: localizePath(lang, path), lang, title: withLatinBrand(lang, title), description, image, type, priority, changefreq, h1 }
 }
 
 /** Unique, keyword-rich titles and descriptions for every public route and language. */
@@ -97,8 +107,9 @@ export function seoFor(lang: Lang, barePath: string, extra?: { title?: string; d
   }
   const policy = Object.values(POLICIES).find((p) => p.path === barePath)
   if (policy) {
-    const title = lang === 'ta' ? `${policy.titleTa} · ${SITE.brandEn}` : `${policy.titleEn} · ${SITE.brandEn}`
-    return page(lang, barePath, title, policy.descriptionEn, lang === 'ta' ? policy.titleTa : policy.titleEn, 0.3, 'yearly')
+    const id = (Object.keys(POLICIES) as (keyof typeof POLICIES)[]).find((k) => POLICIES[k].path === barePath)!
+    const heading = policyTitle(id, lang)
+    return page(lang, barePath, `${heading} · ${SITE.brandEn}`, policyDescription(id, lang), heading, 0.3, 'yearly')
   }
   if (barePath.startsWith('/blog/')) {
     return page(lang, barePath, extra?.title || `${m.navBlog} · ${SITE.brandEn}`, extra?.description || m.blogsLead, extra?.h1 || extra?.title || m.navBlog, 0.6, 'monthly', extra?.image, 'article')

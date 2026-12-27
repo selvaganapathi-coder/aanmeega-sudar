@@ -40,6 +40,26 @@ const CONCURRENCY = Math.max(1, Math.min(8, Number(process.env.PRERENDER_CONCURR
 
 const browser = await chromium.launch()
 const previewNoindex = process.env.VITE_NOINDEX === '1'
+// The daily Rasi date pill carries the build day's forecast date. Static HTML is served for days
+// afterwards, so the snapshot gets an evergreen "Today" label; the edge worker
+// (functions/_middleware.ts) writes the live IST date into [data-daily-date] on every request.
+const TODAY_LABEL = { ta: 'இன்று', en: 'Today', hi: 'आज', te: 'ఈరోజు', ml: 'ഇന്ന്', kn: 'ಇಂದು', mr: 'आज', bn: 'আজ', gu: 'આજે' }
+const NOSCRIPT = {
+  ta: 'Aanmeega Sudar · Mokshitha Jothidam. JavaScript தேவை.',
+  en: 'Aanmeega Sudar · Mokshitha Jothidam. Please enable JavaScript.',
+  hi: 'Aanmeega Sudar · Mokshitha Jothidam. कृपया JavaScript चालू करें।',
+  te: 'Aanmeega Sudar · Mokshitha Jothidam. దయచేసి JavaScriptను ప్రారంభించండి.',
+  ml: 'Aanmeega Sudar · Mokshitha Jothidam. ദയവായി JavaScript ഓണാക്കുക.',
+  kn: 'Aanmeega Sudar · Mokshitha Jothidam. ದಯವಿಟ್ಟು JavaScript ಅನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.',
+  mr: 'Aanmeega Sudar · Mokshitha Jothidam. कृपया JavaScript सुरू करा.',
+  bn: 'Aanmeega Sudar · Mokshitha Jothidam. অনুগ্রহ করে JavaScript চালু করুন।',
+  gu: 'Aanmeega Sudar · Mokshitha Jothidam. કૃપા કરીને JavaScript ચાલુ કરો.',
+}
+function evergreenDailyDate(html, path) {
+  const m = path.match(/^\/(en|hi|te|ml|kn|mr|bn|gu)(?:\/|$)/)
+  const label = TODAY_LABEL[m ? m[1] : 'ta']
+  return html.replace(/(<p class="palan-date-pill" data-daily-date="">)[^<]*(<\/p>)/g, '$1' + label + '$2')
+}
 let cursor = 0
 let ok = 0
 
@@ -48,7 +68,8 @@ async function worker() {
   const page = await ctx.newPage()
   await page.route('**/*', (route) => {
     const url = route.request().url()
-    if (url.startsWith(BASE) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue()
+    const isSupabaseGet = route.request().method() === 'GET' && /^https:\/\/[^/]+\.supabase\.co\//.test(url)
+    if (url.startsWith(BASE) || url.startsWith('data:') || url.startsWith('blob:') || isSupabaseGet) return route.continue()
     return route.abort()
   })
 
@@ -60,7 +81,7 @@ async function worker() {
     await page.waitForSelector('#main h1', { timeout: 20000 })
     await page.waitForFunction(() => !document.querySelector('.loading'), { timeout: 12000 }).catch(() => {})
     await page.waitForTimeout(80)
-    let html = await page.content()
+    let html = evergreenDailyDate(await page.content(), path)
     html = html.replace(/<script type="module" src="\/src\/main.tsx"><\/script>/, '')
     html = html.replaceAll(BASE, '').replaceAll('http://localhost:' + port, '')
     const pageNoindex = /<meta name="robots" content="[^"]*noindex/i.test(html)
@@ -69,6 +90,8 @@ async function worker() {
     const langMatch = path.match(/^\/(en|hi|te|ml|kn|mr|bn|gu)(?:\/|$)/)
     const htmlLang = liveLang || (langMatch ? langMatch[1] + '-IN' : 'ta-IN')
     html = html.replace(/<html lang="[^"]*"/, '<html lang="' + htmlLang + '"')
+    const pageLang = langMatch ? langMatch[1] : 'ta'
+    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><p style="padding:24px;font-family:sans-serif">' + NOSCRIPT[pageLang] + '</p></noscript>')
     const file = path === '/' ? join(dist, 'index.html') : join(dist, path.slice(1) + '.html')
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, html)

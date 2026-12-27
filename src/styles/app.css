@@ -140,4 +140,6 @@ footer.site ul li{font-size:15px}
 .inquiry-card label { display: grid; gap: 4px; font-weight: 600; font-size: 0.95rem; }
 .inquiry-card input, .inquiry-card select, .inquiry-card textarea { font: inherit; font-size: 16px; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; }
 .inq-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.inq-grid > label { min-width: 0; }
+.inq-form select, .inq-form input, .inq-form textarea { max-width: 100%; width: 100%; box-sizing: border-box; min-width: 0; }
 .inquiry-card .btn { justify-self: start; }

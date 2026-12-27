@@ -23,11 +23,11 @@ export default function AanmeegamPage() {
           <nav className="hub-breadcrumb" aria-label="Breadcrumb">
             <LLink to="/">{ui.breadcrumbHome}</LLink>
             <span aria-hidden="true">/</span>
-            <span>{lang === 'ta' ? 'ஆன்மீகம்' : 'Aanmeegam'}</span>
+            <span>{c.breadcrumbName}</span>
           </nav>
 
           <div className="hub-hero-head">
-            <div className="hub-symbol hub-symbol-gold" aria-hidden="true">ௐ</div>
+            <div className="hub-symbol hub-symbol-gold" aria-hidden="true">{lang === 'ta' ? 'ௐ' : 'ॐ'}</div>
             <div className="hub-hero-copy">
               <p className="kicker">{c.kicker}</p>
               <h1>{c.h1}</h1>
@@ -78,7 +78,7 @@ export default function AanmeegamPage() {
                 <thead>
                   <tr>
                     <th>{ui.colDate}</th>
-                    <th>{lang === 'ta' ? 'விரதம் / திருவிழா' : 'Viradham / Festival'}</th>
+                    <th>{c.festivalColHeader || (lang === 'ta' ? 'விரதம் / திருவிழா' : 'Viradham / Festival')}</th>
                     <th>{ui.colNotes}</th>
                   </tr>
                 </thead>

@@ -8,10 +8,12 @@ import { HowToBook } from '../components/HowToBook.tsx'
 import { PRICE_LIST } from '../config/services.ts'
 import { SITE, whatsappLink } from '../config/site.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import { getServiceLocale } from '../i18n/servicesI18n.ts'
 
 export default function Jathagam() {
   const { t, lp, lang } = useI18n()
   const report = PRICE_LIST.find((s) => s.slug === 'horoscope-report') ?? PRICE_LIST[0]
+  const loc = getServiceLocale(report.slug, lang)
   const [name, setName] = useState('')
   const [birthDate, setBirthDate] = useState('')
   const [birthTime, setBirthTime] = useState('')
@@ -31,8 +33,8 @@ export default function Jathagam() {
       <section className="block" style={{ paddingTop: 8 }}>
         <div className="wrap">
           <form className="jathagam-form" onSubmit={send} data-clarity-mask="true">
-            <h2>{lang === 'ta' ? report.titleTa : report.titleEn}</h2>
-            <p>{lang === 'ta' ? report.descTa : report.descEn}</p>
+            <h2>{loc.title}</h2>
+            <p>{loc.desc}</p>
             <p><strong>₹{report.priceInr}</strong> · {SITE.brandEn} · {SITE.businessName} · {t.ownerLabel}: {SITE.ownerName}</p>
             <label>{t.name}<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></label>
             <label>{t.birthDate}<input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} required /></label>

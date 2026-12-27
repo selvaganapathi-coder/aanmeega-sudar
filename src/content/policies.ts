@@ -1,5 +1,7 @@
 import { DELIVERY, REFUND, SITE } from '../config/site.ts'
 import { PRICE_LIST } from '../config/services.ts'
+import type { Lang } from '../i18n/languages.ts'
+import { isExtraPolicyLang, POLICY_I18N } from './policiesI18n.ts'
 
 /**
  * Full text of the website-verification pages (Terms, Privacy, Refund & Cancellation,
@@ -176,4 +178,26 @@ export const POLICIES: Record<'terms' | 'privacy' | 'refund' | 'delivery' | 'dis
       { h: '5. Contact', p: [contactEn] },
     ],
   },
+}
+
+export type PolicyId = keyof typeof POLICIES
+
+export function policyTitle(id: PolicyId, lang: Lang): string {
+  const p = POLICIES[id]
+  if (lang === 'ta') return p.titleTa
+  if (lang === 'en') return p.titleEn
+  return isExtraPolicyLang(lang) ? POLICY_I18N[lang].title[id] : p.titleEn
+}
+
+export function policyDescription(id: PolicyId, lang: Lang): string {
+  const p = POLICIES[id]
+  if (lang === 'ta' || lang === 'en') return p.descriptionEn
+  return isExtraPolicyLang(lang) ? POLICY_I18N[lang].description[id] : p.descriptionEn
+}
+
+export function policySections(id: PolicyId, lang: Lang): PolicySection[] {
+  const p = POLICIES[id]
+  if (lang === 'ta') return p.ta
+  if (lang === 'en') return p.en
+  return isExtraPolicyLang(lang) ? POLICY_I18N[lang][id] : p.en
 }

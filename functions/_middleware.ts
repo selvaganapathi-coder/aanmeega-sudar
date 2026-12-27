@@ -163,7 +163,11 @@ function rewriteDaily(res: Response, lang: Lang, today: string, row: PanRow | nu
   // Date shown in the ticker follows the same rule as the browser: the panchangam's date, else today.
   const tickerDate = formatLong(row?.date ? row.date.slice(0, 10) : today, lang)
   const todayText = formatLong(today, lang)
-  let rw = new HTMLRewriter().on('[data-today-date]', {
+  let rw = new HTMLRewriter().on('[data-daily-date]', {
+    element(el) {
+      el.setInnerContent(todayText)
+    },
+  }).on('[data-today-date]', {
     element(el) {
       const isBadge = (el.getAttribute('class') || '').split(/\s+/).includes('date-badge')
       const text = isBadge ? todayText : tickerDate

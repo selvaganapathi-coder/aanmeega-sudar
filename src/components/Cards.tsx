@@ -7,6 +7,8 @@ import { LLink } from './LLink.tsx'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 import { blogAuthor, blogCategory, blogDate, blogReadTime, displayLangForPost } from '../i18n/blogDisplay.ts'
 import { MESSAGES } from '../i18n/messages.ts'
+import { getServiceLocale, SHARED_UI } from '../i18n/servicesI18n.ts'
+import type { Lang } from '../i18n/languages.ts'
 
 /** Local temple artwork used whenever a cover is missing, a placeholder, or fails to load. */
 const BLOG_ART = ['/images/blog-temple-640.webp', '/images/blog-remedies-640.webp', '/images/blog-planets-640.webp', '/images/blog-pooja-640.webp', '/images/blog-kolam-640.webp', '/images/blog-river-lamps-640.webp']
@@ -56,18 +58,31 @@ export function BlogCard({ post, showPill = true }: { post: BlogPost; showPill?:
 export const youtubeThumb = (v: Video) =>
   v.thumbnailUrl || (v.youtubeId && !v.isSample ? `https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg` : pick(VIDEO_ART, v.id || v.title))
 
-const VIDEO_TOPICS = ['ஆன்மீக உரை', 'பரிகாரம்', 'ராசி பலன்', 'பண்டிகை']
+const VIDEO_TOPICS: Record<Lang, string[]> = {
+  ta: ['ஆன்மீக உரை', 'பரிகாரம்', 'ராசி பலன்', 'பண்டிகை'],
+  en: ['Spiritual Talk', 'Remedies', 'Rasi Palan', 'Festivals'],
+  hi: ['आध्यात्मिक प्रवचन', 'उपाय', 'राशिफल', 'त्योहार'],
+  te: ['ఆధ్యాత్మిక ప్రవచనం', 'పరిహారాలు', 'రాశి ఫలాలు', 'పండుగలు'],
+  ml: ['ആത്മീയ പ്രഭാഷണം', 'പരിഹാരങ്ങൾ', 'രാശിഫലം', 'ഉത്സവങ്ങൾ'],
+  kn: ['ಆಧ್ಯಾತ್ಮಿಕ ಪ್ರವಚನ', 'ಪರಿಹಾರಗಳು', 'ರಾಶಿ ಭವಿಷ್ಯ', 'ಹಬ್ಬಗಳು'],
+  mr: ['आध्यात्मिक प्रवचन', 'उपाय', 'राशी भविष्य', 'सण'],
+  bn: ['আধ্যাত্মিক আলোচনা', 'প্রতিকার', 'রাশিফল', 'উৎসব'],
+  gu: ['આધ્યાત્મિક પ્રવચન', 'ઉપાય', 'રાશિફળ', 'તહેવારો'],
+}
 
 export function VideoCard({ video, onPlay, index }: { video: Video; onPlay?: (v: Video) => void; index?: number }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const fallback = index == null ? pick(VIDEO_ART, video.id || video.title) : VIDEO_ART[index % VIDEO_ART.length]
-  const topic = VIDEO_TOPICS[(index ?? hash(video.id || video.title)) % VIDEO_TOPICS.length]
+  const topics = VIDEO_TOPICS[lang] ?? VIDEO_TOPICS.en
+  const topic = topics[(index ?? hash(video.id || video.title)) % topics.length]
+  const displayTitle = video.isSample && lang !== 'ta' ? `${t.videosTitle} #${(index ?? 0) + 1}` : video.title
+  const displayDuration = video.isSample && lang !== 'ta' ? '00:00' : video.durationLabel
   const inner = (
     <>
       <img src={video.isSample && !video.thumbnailUrl ? fallback : youtubeThumb(video)} onError={onErr(fallback)} alt="" loading="lazy" decoding="async" width="640" height="400" />
       <span className="media-shade" />
       <span className="media-pill teal">▶ {topic}</span>
-      {video.durationLabel && <span className="media-time">{video.durationLabel}</span>}
+      {displayDuration && <span className="media-time">{displayDuration}</span>}
       <span className="play-over">
         <span className="play">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z" /></svg>
@@ -80,16 +95,16 @@ export function VideoCard({ video, onPlay, index }: { video: Video; onPlay?: (v:
     <article className="card lift">
       <div className="card-media">
         {onPlay ? (
-          <button type="button" className="media-btn" onClick={() => onPlay(video)} aria-label={video.title}>{inner}</button>
+          <button type="button" className="media-btn" onClick={() => onPlay(video)} aria-label={displayTitle}>{inner}</button>
         ) : (
-          <LLink className="media-btn" to="/videos" aria-label={video.title}>{inner}</LLink>
+          <LLink className="media-btn" to="/videos" aria-label={displayTitle}>{inner}</LLink>
         )}
       </div>
       <div className="body">
         <p className="meta">
-          YouTube{video.durationLabel ? ` · ${video.durationLabel}` : ''} {video.isSample && <SampleTag>{t.sampleTag}</SampleTag>}
+          YouTube{displayDuration ? ` · ${displayDuration}` : ''} {video.isSample && <SampleTag>{t.sampleTag}</SampleTag>}
         </p>
-        <h3>{video.title}</h3>
+        <h3>{displayTitle}</h3>
       </div>
     </article>
   )
@@ -104,9 +119,12 @@ export function matchService(s: ConsultationService) {
 
 export function ConsultCard({ service, index = 0 }: { service: ConsultationService; index?: number }) {
   const { t, lang } = useI18n()
+  const ui = SHARED_UI[lang]
   const { priced, price, image } = matchService(service)
+  const loc = priced ? getServiceLocale(priced.slug, lang) : null
   const fallback = SERVICE_ART[index % SERVICE_ART.length]
-  const title = (lang === 'ta' ? service.titleTa : (priced?.titleEn || service.titleEn || service.titleTa)).replace(/\s*[—-]\s*₹\s?\d+\s*$/, '')
+  const title = (loc ? loc.title : (lang === 'ta' ? service.titleTa : (service.titleEn || service.titleTa))).replace(/\s*[—-]\s*₹\s?\d+\s*$/, '')
+  const desc = loc ? loc.desc : (lang === 'ta' ? service.descTa : (service.descTa || ''))
   const live = priced?.slug === 'live-consultation'
   const text = service.whatsappText || `Vanakkam ${SITE.businessName}. ${title}`
   return (
@@ -116,11 +134,11 @@ export function ConsultCard({ service, index = 0 }: { service: ConsultationServi
         <span className="media-shade" />
         {price ? <span className="media-price">₹{price}</span> : null}
         <span className="media-pill">{live ? t.pillConsult : t.trustReply}</span>
-        <span className="media-foot">{live ? 'Live call · Online' : 'PDF / WhatsApp · Online'}</span>
+        <span className="media-foot">{live ? ui.liveCallOnline : `PDF / WhatsApp · ${ui.online}`}</span>
       </div>
       <div className="body">
         <h3>{title}</h3>
-        <p>{lang === 'ta' ? service.descTa : (priced?.descEn || service.descTa)}</p>
+        <p>{desc}</p>
         <a className="btn btn-wa" href={whatsappLink(text)} target="_blank" rel="noopener">
           <WaIcon /> {t.bookWa}
         </a>

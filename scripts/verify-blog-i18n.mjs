@@ -17,15 +17,20 @@ ok(!!temple && !!pooja, 'sample posts include temple and pooja articles')
 const enTemple = resolveBlogPost(temple, 'en')
 ok(!enTemple.fallback && enTemple.contentLang === 'en', 'English temple article uses the English version')
 ok(enTemple.title.includes('temple lamps'), 'English temple article shows the English title')
+ok(resolveBlogPost(temple, 'hi').title.includes('मंदिर दीप'), 'Hindi temple article shows the Hindi title')
 ok(isLangPublic(temple, 'en') && isLangPublic(temple, 'ta'), 'temple article is public in Tamil and English')
 
 const hiTemple = resolveBlogPost(temple, 'hi')
-ok(hiTemple.fallback && hiTemple.contentLang === 'ta', 'Hindi temple URL falls back to Tamil')
-ok(hiTemple.title === temple.translations.ta.title, 'fallback keeps the Tamil title')
+ok(!hiTemple.fallback && hiTemple.contentLang === 'hi', 'Hindi temple article uses the Hindi version')
+ok(isLangPublic(temple, 'hi') && isLangPublic(pooja, 'gu'), 'sample articles are public in Hindi and Gujarati')
 
-const enPooja = resolveBlogPost(pooja, 'en')
-ok(enPooja.fallback && enPooja.contentLang === 'ta', 'English pooja URL falls back to Tamil')
-ok(!isLangPublic(pooja, 'en'), 'pooja article has no public English version')
+const tamilOnly = {
+  ...pooja,
+  translations: { ta: pooja.translations.ta },
+}
+const enPooja = resolveBlogPost(tamilOnly, 'en')
+ok(enPooja.fallback && enPooja.contentLang === 'ta', 'English URL of a Tamil-only article falls back to Tamil')
+ok(!isLangPublic(tamilOnly, 'en'), 'Tamil-only article has no public English version')
 
 const fallbackSeo = articleSeoDecision({ pageLang: 'en', slug: 'sample-article-pooja', availableLangs: ['ta'], fallback: true })
 ok(fallbackSeo.noindex === true, 'fallback article is noindex')
@@ -33,17 +38,17 @@ ok(fallbackSeo.canonicalPath === '/blog/sample-article-pooja', 'fallback canonic
 ok(fallbackSeo.contentLang === 'ta', 'fallback html/content language is Tamil')
 ok(fallbackSeo.hreflangLangs.join(',') === 'ta', 'fallback hreflang lists only existing languages')
 
-const nativeSeo = articleSeoDecision({ pageLang: 'en', slug: 'sample-article-temple', availableLangs: ['ta', 'en'], fallback: false })
+const nativeSeo = articleSeoDecision({ pageLang: 'en', slug: 'sample-article-temple', availableLangs: ['ta', 'en', 'hi'], fallback: false })
 ok(nativeSeo.noindex === false, 'translated article stays indexable')
 ok(nativeSeo.canonicalPath === '/en/blog/sample-article-temple', 'translated article canonical stays on the English URL')
 ok(nativeSeo.hreflangLangs.includes('ta') && nativeSeo.hreflangLangs.includes('en'), 'translated article hreflang includes Tamil and English')
 
 const origin = 'https://aanmeegasudar.in'
-const articleAlts = articleHreflangLinks('sample-article-temple', origin, ['ta', 'en'])
+const articleAlts = articleHreflangLinks('sample-article-temple', origin, ['ta', 'en', 'hi', 'te', 'ml', 'kn', 'mr', 'bn', 'gu'])
 ok(articleAlts.some((a) => a.hreflang === 'ta-IN' && a.href === `${origin}/blog/sample-article-temple`), 'article hreflang includes Tamil URL')
 ok(articleAlts.some((a) => a.hreflang === 'en-IN' && a.href === `${origin}/en/blog/sample-article-temple`), 'article hreflang includes English URL')
 ok(articleAlts.some((a) => a.hreflang === 'x-default' && a.href === `${origin}/blog/sample-article-temple`), 'article x-default points to Tamil')
-ok(!articleAlts.some((a) => a.hreflang === 'hi-IN'), 'article hreflang omits missing Hindi')
+ok(articleAlts.some((a) => a.hreflang === 'hi-IN'), 'article hreflang includes Hindi when that version is published')
 
 const staticAlts = hreflangLinks('/blog', origin)
 ok(staticAlts.some((a) => a.hreflang === 'hi-IN') && staticAlts.some((a) => a.hreflang === 'gu-IN'), 'blog list pages keep 9-language hreflang')
@@ -51,15 +56,11 @@ ok(staticAlts.some((a) => a.hreflang === 'hi-IN') && staticAlts.some((a) => a.hr
 const routes = localizedPostRoutes(samplePosts())
 const paths = routes.map((r) => r.path)
 ok(paths.includes('/blog/sample-article-temple') && paths.includes('/en/blog/sample-article-temple'), 'sitemap routes include Tamil and English temple URLs')
-ok(!paths.includes('/hi/blog/sample-article-temple'), 'sitemap routes omit missing Hindi temple URL')
-ok(paths.includes('/blog/sample-article-pooja') && !paths.includes('/en/blog/sample-article-pooja'), 'sitemap routes omit fallback English pooja URL')
+ok(paths.includes('/hi/blog/sample-article-temple'), 'sitemap routes include Hindi temple URL')
+ok(paths.includes('/blog/sample-article-pooja') && paths.includes('/en/blog/sample-article-pooja'), 'sitemap routes include translated pooja URLs')
 const fallbacks = localizedFallbackRoutes(samplePosts())
-const fallbackPaths = fallbacks.map((r) => r.path)
-ok(fallbackPaths.includes('/en/blog/sample-article-pooja'), 'fallback prerender list includes English pooja URL')
-ok(fallbackPaths.includes('/hi/blog/sample-article-temple'), 'fallback prerender list includes Hindi temple URL')
-ok(!fallbackPaths.includes('/en/blog/sample-article-temple'), 'fallback prerender list skips existing English temple URL')
-ok(fallbacks.every((r) => r.noindex && r.canonicalPath?.startsWith('/blog/')), 'fallback routes are noindex with Tamil canonical')
-ok(articleSitemapLangs(['ta', 'en']).join(',') === 'ta,en', 'sitemap langs keep published versions only')
+ok(fallbacks.length === 0, 'fully translated sample articles produce no fallback routes')
+ok(articleSitemapLangs(['ta', 'en', 'hi']).join(',') === 'ta,en,hi', 'sitemap langs keep published versions only')
 ok(routes.filter((r) => r.path === '/en/blog/sample-article-temple')[0]?.contentLang === 'en', 'English prerender route uses English inLanguage')
 ok(routes.every((r) => r.hreflangLangs?.includes('ta')), 'every article route keeps Tamil in hreflang')
 
