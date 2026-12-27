@@ -1,5 +1,5 @@
 export { RasiChip, RasiIcon } from './RasiIcon.tsx'
-import { SAMPLE_LABEL } from '../content/rasi.ts'
+import { useI18n } from '../i18n/I18nProvider.tsx'
 
 export function Toranam() {
   return (
@@ -66,7 +66,7 @@ export function SampleTag({ children = 'மாதிரி உரை' }: { child
 
 /** The mandatory label on every sample prediction. */
 export function SampleNotice() {
-  return <span className="sample-tag sample-strong">{SAMPLE_LABEL}</span>
+  return <span className="sample-tag sample-strong">{useI18n().t.sampleBanner}</span>
 }
 
 export function SectionHead({ kicker, title, lead }: { kicker: string; title: string; lead?: string }) {

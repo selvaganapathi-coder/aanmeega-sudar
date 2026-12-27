@@ -6,11 +6,13 @@ import { PEYARCHI_HUBS, PEYARCHI_KEYS, PEYARCHI_PATHS, PEYARCHI_UI, type Peyarch
 import { buildRasiPeyarchiGuide } from '../content/peyarchiEngine.ts'
 import { rasiName } from '../i18n/rasiNames.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import { SHARED_UI } from '../i18n/servicesI18n.ts'
 import { peyarchiHubSeo } from '../seo/peyarchiSeo.ts'
 import { useSeoHubOverride } from '../lib/useSeoHubOverride.ts'
 
 export function PeyarchiHubPage({ peyarchiKey }: { peyarchiKey: PeyarchiKey }) {
-  const { lang } = useI18n()
+  const { lang, t } = useI18n()
+  const shared = SHARED_UI[lang]
   const hub = PEYARCHI_HUBS[peyarchiKey]
   const ui = PEYARCHI_UI[lang]
   const seo = peyarchiHubSeo(peyarchiKey, lang)
@@ -185,13 +187,13 @@ export function PeyarchiHubPage({ peyarchiKey }: { peyarchiKey: PeyarchiKey }) {
                 </LLink>
               ))}
               <LLink className="hub-link-pill" to="/aanmeegam">
-                {lang === 'ta' ? 'ஆன்மீகம் & விரத வழிகாட்டி' : 'Aanmeegam & Spiritual Hub'}
+                {shared.aanmeegamHub}
               </LLink>
               <LLink className="hub-link-pill" to="/rasi-palan-2027">
-                {lang === 'ta' ? '2027 வருட ராசி பலன்' : '2027 Rasi Palan'}
+                {shared.yearlyRasi2027}
               </LLink>
               <LLink className="hub-link-pill" to="/tamil-calendar">
-                {lang === 'ta' ? 'தமிழ் தினசரி காலண்டர்' : 'Tamil Daily Calendar'}
+                {t.navCalendar}
               </LLink>
             </div>
           </div>

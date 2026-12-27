@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/languages.ts'
+import { AANMEEGAM_LOCALES, type ExtraLang } from './aanmeegamLocales.ts'
 
 export interface FestivalRow {
   month: string
@@ -20,6 +21,7 @@ export interface AanmeegamFaq {
 }
 
 export interface AanmeegamCopy {
+  festivalColHeader?: string
   seoTitle: string
   seoDescription: string
   h1: string
@@ -139,12 +141,21 @@ function makeLocalizedAanmeegam(
     faqs: AanmeegamFaq[]
   },
 ): AanmeegamCopy {
-  const isTa = lang === 'ta'
+  if (lang === 'ta') {
+    return { ...over, festivalColHeader: 'விரதம் / திருவிழா', monthlyViradhams: MONTHLY_TA, festivals: FESTIVALS_TA, slokas: SLOKAS_TA }
+  }
+  if (lang === 'en') {
+    return { ...over, festivalColHeader: 'Viradham / Festival', monthlyViradhams: MONTHLY_EN, festivals: FESTIVALS_EN, slokas: SLOKAS_EN }
+  }
+  const pack = AANMEEGAM_LOCALES[lang as ExtraLang]
+  const faqs = over.faqs.length < 2 ? [...over.faqs, pack.secondFaq] : over.faqs
   return {
     ...over,
-    monthlyViradhams: isTa ? MONTHLY_TA : MONTHLY_EN,
-    festivals: isTa ? FESTIVALS_TA : FESTIVALS_EN,
-    slokas: isTa ? SLOKAS_TA : SLOKAS_EN,
+    festivalColHeader: pack.festivalColHeader,
+    monthlyViradhams: pack.monthlyViradhams,
+    festivals: pack.festivals,
+    slokas: pack.slokas,
+    faqs,
   }
 }
 

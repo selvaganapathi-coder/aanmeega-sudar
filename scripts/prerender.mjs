@@ -57,7 +57,8 @@ async function worker() {
   const page = await ctx.newPage()
   await page.route('**/*', (route) => {
     const url = route.request().url()
-    if (url.startsWith(BASE) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue()
+    const isSupabaseGet = route.request().method() === 'GET' && /^https:\/\/[^/]+\.supabase\.co\//.test(url)
+    if (url.startsWith(BASE) || url.startsWith('data:') || url.startsWith('blob:') || isSupabaseGet) return route.continue()
     return route.abort()
   })
 

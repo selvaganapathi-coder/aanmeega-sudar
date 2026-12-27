@@ -7,13 +7,15 @@ import { PEYARCHI_HUBS, PEYARCHI_KEYS, PEYARCHI_PATHS, PEYARCHI_UI, type Peyarch
 import { buildRasiPeyarchiGuide } from '../content/peyarchiEngine.ts'
 import { rasiName } from '../i18n/rasiNames.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
+import { SHARED_UI } from '../i18n/servicesI18n.ts'
 import { peyarchiRasiSeo } from '../seo/peyarchiSeo.ts'
 import { useSeoHubOverride } from '../lib/useSeoHubOverride.ts'
 import NotFound from './NotFound.tsx'
 
 export function PeyarchiRasiPage({ peyarchiKey }: { peyarchiKey: PeyarchiKey }) {
   const { rasi: raw } = useParams()
-  const { lang } = useI18n()
+  const { lang, t } = useI18n()
+  const shared = SHARED_UI[lang]
   const validSlug = isRasiSlug(raw) ? raw : 'mesham'
   const ov = useSeoHubOverride(peyarchiKey, validSlug, lang)
 
@@ -182,7 +184,7 @@ export function PeyarchiRasiPage({ peyarchiKey }: { peyarchiKey: PeyarchiKey }) 
             <h3>{ui.relatedLinks} — {guide.rasiLabel}</h3>
             <div className="hub-links-row">
               <LLink className="hub-link-pill" to={'/rasi-palan/' + raw}>
-                {guide.rasiLabel} · {lang === 'ta' ? 'இன்றைய ராசி பலன்' : 'Daily Rasi Palan'}
+                {guide.rasiLabel} · {t.navRasi}
               </LLink>
               {otherKeys.map((k) => (
                 <LLink key={k} className="hub-link-pill" to={PEYARCHI_PATHS[k] + '/' + raw}>
@@ -190,7 +192,7 @@ export function PeyarchiRasiPage({ peyarchiKey }: { peyarchiKey: PeyarchiKey }) 
                 </LLink>
               ))}
               <LLink className="hub-link-pill" to="/aanmeegam">
-                {lang === 'ta' ? 'ஆன்மீகம் & விரத வழிகாட்டி' : 'Aanmeegam Hub'}
+                {shared.aanmeegamHub}
               </LLink>
             </div>
           </div>

@@ -21,6 +21,7 @@ import {
   type ViradhamKey,
 } from '../lib/tamilCalendar.ts'
 import { TAMIL_CALENDAR_COPY } from '../seo/tamilCalendarCopy.ts'
+import { tcalTerm } from '../i18n/tamilCalendarExtra.ts'
 import '../styles/tamil-calendar.css'
 
 const YEARS = [2027, 2026, 2025, 2024, 2023] as const
@@ -42,9 +43,10 @@ const VIRADHAM_ROWS: { key: ViradhamKey; ta: string; en: string }[] = [
 ]
 
 export default function TamilCalendarPage() {
-  const { lp, lang } = useI18n()
+  const { lp, lang, business } = useI18n()
   const c = TAMIL_CALENDAR_COPY[lang as Lang] ?? TAMIL_CALENDAR_COPY.ta
   const isTa = lang === 'ta'
+  const loc = (ta: string | undefined, en: string) => tcalTerm(ta, en, lang as Lang)
   const [searchParams, setSearchParams] = useSearchParams()
 
   const todayIso = useMemo(() => clampDateIso(todayIST()), [])
@@ -96,8 +98,8 @@ export default function TamilCalendarPage() {
   const canNextMonth = !(parsed.year === MAX_YEAR && parsed.month === 12)
 
   const monthTitle = c.months[parsed.month - 1] + ' ' + parsed.year
-  const tamilMonthsSpan = monthData.tamilMonthsSpanned.map((m) => (isTa ? m.ta : m.en)).join(' – ')
-  const tamilYearsSpan = monthData.tamilYearsSpanned.map((y) => (isTa ? y.ta : y.en)).join(' / ')
+  const tamilMonthsSpan = monthData.tamilMonthsSpanned.map((m) => loc(m.ta, m.en)).join(' – ')
+  const tamilYearsSpan = monthData.tamilYearsSpanned.map((y) => loc(y.ta, y.en)).join(' / ')
 
   const formatShortDate = (d: number) => String(d).padStart(2, '0') + '-' + MONTH_EN_SHORT[parsed.month - 1]
 
@@ -200,9 +202,9 @@ export default function TamilCalendarPage() {
                       <span className="mon">{MONTH_EN_SHORT[dayData.month - 1]} {dayData.year}</span>
                     </div>
                     <div className="tcal-tamil-block">
-                      <div className="yr">{dayData.tamilYear.ta} · {dayData.tamilYear.en}</div>
-                      <h2 className="tm">{dayData.tamilMonth.ta} {dayData.tamilDay}</h2>
-                      <div className="wk">{dayData.weekday.ta} · {dayData.weekday.en}</div>
+                      <div className="yr">{loc(dayData.tamilYear.ta, dayData.tamilYear.en)}</div>
+                      <h2 className="tm">{loc(dayData.tamilMonth.ta, dayData.tamilMonth.en)} {dayData.tamilDay}</h2>
+                      <div className="wk">{loc(dayData.weekday.ta, dayData.weekday.en)}</div>
                     </div>
                   </div>
                   {dayData.specialBadges.length > 0 && (
@@ -210,7 +212,7 @@ export default function TamilCalendarPage() {
                       {dayData.specialBadges.slice(0, 2).map((b, i) => (
                         <span key={i} className="tcal-special-pill">
                           {b.type === 'karinaal' ? '⚠ ' : b.type === 'muhurtham' ? '💍 ' : '✦ '}
-                          {isTa ? b.ta : b.en}
+                          {loc(b.ta, b.en)}
                         </span>
                       ))}
                     </div>
@@ -221,7 +223,7 @@ export default function TamilCalendarPage() {
                     <span>☀ {c.sunrise}: <strong>{dayData.sunrise}</strong></span>
                     <span>🌇 {c.sunset}: <strong>{dayData.sunset}</strong></span>
                   </div>
-                  <span>{isTa ? 'சென்னை IST' : 'Chennai IST'}</span>
+                  <span>{loc('சென்னை IST', 'Chennai IST')}</span>
                 </div>
               </div>
 
@@ -233,7 +235,7 @@ export default function TamilCalendarPage() {
                     <div className="tcal-trow">
                       <span className="tcal-tlbl">
                         {c.nallaNeram}
-                        {isTa && <small>Nalla Neram</small>}
+                        
                       </span>
                       <span className="tcal-tval">
                         {dayData.nallaNeram.morning}<br />{dayData.nallaNeram.evening}
@@ -242,7 +244,7 @@ export default function TamilCalendarPage() {
                     <div className="tcal-trow">
                       <span className="tcal-tlbl">
                         {c.gowriNallaNeram}
-                        {isTa && <small>Gowri Nalla Neram</small>}
+                        
                       </span>
                       <span className="tcal-tval">
                         {dayData.gowriNallaNeram.morning}<br />{dayData.gowriNallaNeram.evening}
@@ -255,21 +257,21 @@ export default function TamilCalendarPage() {
                     <div className="tcal-trow">
                       <span className="tcal-tlbl">
                         {c.rahuKalam}
-                        {isTa && <small>Raahu Kaalam</small>}
+                        
                       </span>
                       <span className="tcal-tval">{dayData.rahuKalam}</span>
                     </div>
                     <div className="tcal-trow">
                       <span className="tcal-tlbl">
                         {c.yamagandam}
-                        {isTa && <small>Yemagandam</small>}
+                        
                       </span>
                       <span className="tcal-tval">{dayData.yamagandam}</span>
                     </div>
                     <div className="tcal-trow">
                       <span className="tcal-tlbl">
                         {c.kuligai}
-                        {isTa && <small>Kuligai</small>}
+                        
                       </span>
                       <span className="tcal-tval">{dayData.kuligai}</span>
                     </div>
@@ -279,38 +281,38 @@ export default function TamilCalendarPage() {
                 {/* Detailed Panchangam Grid */}
                 <div className="tcal-pgrid">
                   <div className="tcal-pcell">
-                    <div className="tcal-pk">{c.tithi} {isTa && <small>Tithi</small>}</div>
+                    <div className="tcal-pk">{c.tithi}</div>
                     <div className="tcal-pv">
-                      {isTa ? dayData.tithi.paksham?.ta + ' ' + dayData.tithi.current.ta : dayData.tithi.paksham?.en + ' ' + dayData.tithi.current.en}{' '}
+                      {loc((dayData.tithi.paksham?.ta ? dayData.tithi.paksham.ta + ' ' : '') + dayData.tithi.current.ta, (dayData.tithi.paksham?.en ? dayData.tithi.paksham.en + ' ' : '') + dayData.tithi.current.en)}{' '}
                       <span className="muted-note">
-                        ({isTa ? dayData.tithi.endTa + ' ' + c.untilWord : c.untilWord + ' ' + dayData.tithi.endEn}), {c.thenWord}{' '}
-                        {isTa ? dayData.tithi.next.ta : dayData.tithi.next.en}
+                        ({isTa ? dayData.tithi.endTa + ' ' + c.untilWord : lang === 'en' ? c.untilWord + ' ' + dayData.tithi.endEn : dayData.tithi.endEn + ' ' + c.untilWord}), {c.thenWord}{' '}
+                        {loc(dayData.tithi.next.ta, dayData.tithi.next.en)}
                       </span>
                     </div>
                   </div>
 
                   <div className="tcal-pcell">
-                    <div className="tcal-pk">{c.nakshatram} {isTa && <small>Nakshatram</small>}</div>
+                    <div className="tcal-pk">{c.nakshatram}</div>
                     <div className="tcal-pv">
-                      {isTa ? dayData.nakshatra.current.ta : dayData.nakshatra.current.en}{' '}
+                      {loc(dayData.nakshatra.current.ta, dayData.nakshatra.current.en)}{' '}
                       <span className="muted-note">
-                        ({isTa ? dayData.nakshatra.endTa + ' ' + c.untilWord : c.untilWord + ' ' + dayData.nakshatra.endEn}), {c.thenWord}{' '}
-                        {isTa ? dayData.nakshatra.next.ta : dayData.nakshatra.next.en}
+                        ({isTa ? dayData.nakshatra.endTa + ' ' + c.untilWord : lang === 'en' ? c.untilWord + ' ' + dayData.nakshatra.endEn : dayData.nakshatra.endEn + ' ' + c.untilWord}), {c.thenWord}{' '}
+                        {loc(dayData.nakshatra.next.ta, dayData.nakshatra.next.en)}
                       </span>
                     </div>
                   </div>
 
                   <div className="tcal-pcell">
-                    <div className="tcal-pk">{c.sraardhaTithi} {isTa && <small>Sraardha Tithi</small>}</div>
+                    <div className="tcal-pk">{c.sraardhaTithi}</div>
                     <div className="tcal-pv">
-                      {isTa ? dayData.sraardhaTithi.paksham.ta + ' ' + dayData.sraardhaTithi.ta : dayData.sraardhaTithi.paksham.en + ' ' + dayData.sraardhaTithi.en}
+                      {loc(dayData.sraardhaTithi.paksham.ta + ' ' + dayData.sraardhaTithi.ta, dayData.sraardhaTithi.paksham.en + ' ' + dayData.sraardhaTithi.en)}
                     </div>
                   </div>
 
                   <div className="tcal-pcell">
-                    <div className="tcal-pk">{c.lagnam} {isTa && <small>Sunrise Lagnam</small>}</div>
+                    <div className="tcal-pk">{c.lagnam}</div>
                     <div className="tcal-pv">
-                      {isTa ? dayData.lagnam.rasi.ta + ' லக்னம்' : dayData.lagnam.rasi.en + ' Lagnam'}{' '}
+                      {loc(dayData.lagnam.rasi.ta + ' லக்னம்', dayData.lagnam.rasi.en + ' Lagnam')}{' '}
                       <span className="muted-note">
                         · {c.remainingNazhigai} {String(dayData.lagnam.nazhigai).padStart(2, '0')} {c.vinadi} {String(dayData.lagnam.vinadi).padStart(2, '0')}
                       </span>
@@ -318,27 +320,27 @@ export default function TamilCalendarPage() {
                   </div>
 
                   <div className="tcal-pcell">
-                    <div className="tcal-pk">{c.chandirashtamam} {isTa && <small>Chandirashtamam</small>}</div>
+                    <div className="tcal-pk">{c.chandirashtamam}</div>
                     <div className="tcal-pv">
-                      {isTa ? dayData.chandirashtamam.rasi.ta : dayData.chandirashtamam.rasi.en}{' '}
-                      <span className="muted-note">({isTa ? dayData.chandirashtamam.stars.ta : dayData.chandirashtamam.stars.en})</span>
+                      {loc(dayData.chandirashtamam.rasi.ta, dayData.chandirashtamam.rasi.en)}{' '}
+                      <span className="muted-note">({loc(dayData.chandirashtamam.stars.ta, dayData.chandirashtamam.stars.en)})</span>
                     </div>
                   </div>
 
                   <div className="tcal-pcell">
-                    <div className="tcal-pk">{c.naalAndSoolam} {isTa && <small>Naal & Soolam</small>}</div>
+                    <div className="tcal-pk">{c.naalAndSoolam}</div>
                     <div className="tcal-pv">
-                      {isTa ? dayData.naal.ta : dayData.naal.en}{' '}
+                      {loc(dayData.naal.ta, dayData.naal.en)}{' '}
                       <span className="muted-note">
-                        · {c.soolamLabel}: {isTa ? dayData.soolam.ta : dayData.soolam.en} · {c.parigaramLabel}: {isTa ? dayData.parigaram.ta : dayData.parigaram.en}
+                        · {c.soolamLabel}: {loc(dayData.soolam.ta, dayData.soolam.en)} · {c.parigaramLabel}: {loc(dayData.parigaram.ta, dayData.parigaram.en)}
                       </span>
                     </div>
                   </div>
 
                   <div className="tcal-pcell full">
-                    <div className="tcal-pk">{c.subakariyam} {isTa && <small>Subakariyam</small>}</div>
+                    <div className="tcal-pk">{c.subakariyam}</div>
                     <div className="tcal-pv">
-                      <span className="muted-note">{isTa ? dayData.subakariyam.ta : dayData.subakariyam.en}</span>
+                      <span className="muted-note">{loc(dayData.subakariyam.ta, dayData.subakariyam.en)}</span>
                     </div>
                   </div>
                 </div>
@@ -366,7 +368,7 @@ export default function TamilCalendarPage() {
 
                 <div className="tcal-sheet-foot">
                   <span>※ {c.sheetNote}</span>
-                  <span>{isTa ? 'மோக்ஷிதா ஜோதிடம்' : 'Mokshitha Jothidam'}</span>
+                  <span>{business}</span>
                 </div>
               </div>
             </article>
@@ -418,15 +420,15 @@ export default function TamilCalendarPage() {
                     const hasPournami = d.viradhams.some((v) => v.key === 'pournami')
                     const hasHoliday = d.govtHolidays.length > 0 || d.festivals.length > 0
                     const tagText = d.festivals[0]
-                      ? (isTa ? d.festivals[0].ta : d.festivals[0].en)
+                      ? loc(d.festivals[0].ta, d.festivals[0].en)
                       : d.govtHolidays[0]
-                        ? (isTa ? d.govtHolidays[0].ta : d.govtHolidays[0].en)
+                        ? loc(d.govtHolidays[0].ta, d.govtHolidays[0].en)
                         : hasAmavasai
-                          ? (isTa ? 'அமாவாசை' : 'Amavasai')
+                          ? c.legend.amavasai
                           : hasPournami
-                            ? (isTa ? 'பௌர்ணமி' : 'Pournami')
+                            ? c.legend.pournami
                             : d.isKariNaal
-                              ? (isTa ? 'கரிநாள்' : 'Kari')
+                              ? c.legend.karinaal
                               : ''
 
                     return (
@@ -454,7 +456,7 @@ export default function TamilCalendarPage() {
                         </div>
                         <div>
                           {tagText && <div className="d-tag">{tagText}</div>}
-                          <div className="ta-d">{d.tamilMonth.shortTa} {d.tamilDay}</div>
+                          <div className="ta-d">{loc(d.tamilMonth.shortTa, d.tamilMonth.en.slice(0, 3))} {d.tamilDay}</div>
                         </div>
                       </button>
                     )
@@ -501,7 +503,7 @@ export default function TamilCalendarPage() {
                 <ul className="tcal-sum-list">
                   {VIRADHAM_ROWS.filter((r) => monthData.viradhamLists[r.key].length > 0).map((r) => (
                     <li key={r.key}>
-                      <span className="tcal-sum-name">{isTa ? r.ta : r.en}</span>
+                      <span className="tcal-sum-name">{loc(r.ta, r.en)}</span>
                       <span className="tcal-sum-dates">
                         {monthData.viradhamLists[r.key].map((item) => (
                           <button
@@ -532,13 +534,13 @@ export default function TamilCalendarPage() {
                       .sort((a, b) => a.day - b.day)
                       .map((ev, idx) => (
                         <li key={ev.iso + '-' + idx}>
-                          <span className="tcal-sum-name">{isTa ? ev.labelTa : ev.labelEn}</span>
+                          <span className="tcal-sum-name">{loc(ev.labelTa, ev.labelEn ?? '')}</span>
                           <button
                             type="button"
                             className="tcal-date-link red"
                             onClick={() => selectIso(ev.iso, true)}
                           >
-                            {formatShortDate(ev.day)} ({isTa ? ev.weekday.shortTa : ev.weekday.shortEn})
+                            {formatShortDate(ev.day)} ({loc(ev.weekday.ta, ev.weekday.shortEn).slice(0, isTa ? 2 : 3)})
                           </button>
                         </li>
                       ))}
@@ -559,9 +561,9 @@ export default function TamilCalendarPage() {
                           className="tcal-date-link"
                           onClick={() => selectIso(m.iso, true)}
                         >
-                          {formatShortDate(m.day)} ({isTa ? m.weekday.shortTa : m.weekday.shortEn})
+                          {formatShortDate(m.day)} ({loc(m.weekday.ta, m.weekday.shortEn).slice(0, isTa ? 2 : 3)})
                         </button>
-                        <span className="tcal-date-link green">{isTa ? m.labelTa : m.labelEn}</span>
+                        <span className="tcal-date-link green">{loc(m.labelTa, m.labelEn ?? '')}</span>
                       </li>
                     ))}
                   </ul>
@@ -580,8 +582,8 @@ export default function TamilCalendarPage() {
             <div className="tcal-months-grid">
               {TAMIL_MONTHS.map((m, idx) => (
                 <div className="tcal-mcard" key={m.en}>
-                  <strong>{idx + 1}. {m.ta} ({m.en})</strong>
-                  <span>{isTa ? m.season.ta : m.season.en}</span>
+                  <strong>{idx + 1}. {loc(m.ta, m.en)}</strong>
+                  <span>{loc(m.season.ta, m.season.en)}</span>
                   <small>{m.gregorianSpan}</small>
                 </div>
               ))}

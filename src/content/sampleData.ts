@@ -40,7 +40,7 @@ export function sampleRasiPalan(today = todayIST()): RasiPalan[] {
         rasi: r.slug,
         period: p.key,
         periodStart: starts[p.key],
-        body: `${SAMPLE_LABEL} — இங்கே ${r.ta} ராசிக்கான ${p.heading} வரும். இது உண்மையான கணிப்பு அல்ல; வடிவமைப்பைப் பார்க்க மட்டுமே.`,
+        body: `மாதிரி உள்ளடக்கம் — இங்கே ${r.ta} ராசிக்கான ${p.heading} வரும். இது உண்மையான கணிப்பு அல்ல; வடிவமைப்பைப் பார்க்க மட்டுமே.`,
         translations,
         luckyNumber: 'மாதிரி எண்',
         luckyColour: 'மாதிரி நிறம்',
