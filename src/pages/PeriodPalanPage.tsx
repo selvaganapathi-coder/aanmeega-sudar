@@ -9,7 +9,8 @@ import { addDays, formatLong } from '../lib/dates.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 import type { Lang } from '../i18n/languages.ts'
 import { MONTHLY_SEO, WEEKLY_SEO, YEAR_SEO } from '../seo/guideCopy.ts'
-import { PALAN_FALLBACK_NOTE, resolveRasiBody } from '../content/rasiI18n.ts'
+import { PALAN_FALLBACK_NOTE, resolveRasiBody, resolveRasiCategories } from '../content/rasiI18n.ts'
+import { ChandrashtamamBadge, PalanBreakdown } from '../components/PalanBreakdown.tsx'
 
 function monthLabel(start: string, lang: string): string {
   const [y, m] = start.split('-').map(Number)
@@ -27,7 +28,7 @@ export default function PeriodPalanPage({ period }: { period: 'weekly' | 'monthl
     ? formatLong(start, lang) + ' – ' + formatLong(addDays(start, 6), lang)
     : monthLabel(start, lang)
   const bySlug = new Map((data ?? []).map((p) => [p.rasi, p]))
-  const hasFallback = RASIS.some((r) => resolveRasiBody(bySlug.get(r.slug), l).fallback)
+  const hasFallback = RASIS.some((r) => resolveRasiBody(bySlug.get(r.slug), l).fallback || resolveRasiCategories(bySlug.get(r.slug), l).fallback)
   return (
     <>
       <Seo path={lp(path)} />
@@ -51,7 +52,9 @@ export default function PeriodPalanPage({ period }: { period: 'weekly' | 'monthl
                       {' '}
                       <LLink to={'/rasi-palan/' + r.slug + ('?period=' + period)}>{name}</LLink>
                     </h2>
+                    <ChandrashtamamBadge entry={entry} />
                     <p lang={resolved.fallback ? 'ta' : undefined}>{resolved.text || (loading ? '' : t.palanSoon)}</p>
+                    <PalanBreakdown entry={entry} compact />
                   </div>
                 </article>
               )

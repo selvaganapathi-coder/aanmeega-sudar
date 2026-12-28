@@ -6,18 +6,53 @@ export type RasiSlug =
 
 export type Period = 'daily' | 'weekly' | 'monthly'
 
+export const RASI_CATEGORY_KEYS = ['health', 'money', 'relationship', 'career', 'education', 'remedy'] as const
+export type RasiCategoryKey = (typeof RASI_CATEGORY_KEYS)[number]
+export const RASI_RATED_CATEGORY_KEYS = ['health', 'money', 'relationship', 'career'] as const
+export type RasiRatedCategoryKey = (typeof RASI_RATED_CATEGORY_KEYS)[number]
+
+export interface RasiRatedCategory {
+  text: string
+  /** Integer 1–5. */
+  rating: number
+}
+
+export interface RasiTextCategory {
+  text: string
+}
+
+/** Tamil category-wise forecast. Null/undefined keeps older overview-only rows working. */
+export interface RasiCategories {
+  health: RasiRatedCategory
+  money: RasiRatedCategory
+  relationship: RasiRatedCategory
+  career: RasiRatedCategory
+  education: RasiTextCategory
+  remedy: RasiTextCategory
+}
+
+export type RasiCategoryTexts = Partial<Record<RasiCategoryKey, string>>
+
 export interface RasiPalan {
   rasi: RasiSlug
   period: Period
   /** ISO date (YYYY-MM-DD): the day, the Monday of the week, or the 1st of the month. */
   periodStart: string
   body: string
-  /** Optional localized forecast texts keyed by non-Tamil language code. */
+  /** Optional localized overview texts keyed by non-Tamil language code. */
   translations?: Partial<Record<Lang, string>>
   luckyNumber?: string
   luckyColour?: string
   luckyDirection?: string
   isSample: boolean
+  /** Tamil category-wise breakdown. Absent on legacy rows. */
+  categories?: RasiCategories | null
+  /** Localized category prose keyed by non-Tamil language. Ratings stay on `categories`. */
+  categoryTranslations?: Partial<Record<Lang, RasiCategoryTexts>>
+  chandrashtamam?: boolean
+  /** Tamil Chandrashtamam window, mainly for weekly rows. */
+  chandrashtamamDays?: string
+  chandrashtamamDaysTranslations?: Partial<Record<Lang, string>>
 }
 
 export interface Panchangam {
