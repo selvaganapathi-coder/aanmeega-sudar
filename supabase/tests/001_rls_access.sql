@@ -94,6 +94,13 @@ begin
   if palan_draft <> 0 then
     raise exception 'anon must not see draft palan, got %', palan_draft;
   end if;
+  -- Legacy overview-only rows keep categories NULL and chandrashtamam false.
+  if exists (
+    select 1 from public.rasi_palan
+    where published and categories is null and chandrashtamam is distinct from false
+  ) then
+    raise exception 'legacy published palan rows must keep chandrashtamam default false';
+  end if;
   if pan_pub < 1 then
     raise exception 'anon should see published panchangam, got %', pan_pub;
   end if;

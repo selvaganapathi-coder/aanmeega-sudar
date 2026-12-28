@@ -1,4 +1,4 @@
-import { cleanRasiTranslations, parseRasiTranslations } from './rasiI18n.ts'
+import { parseRasiCategories, parseRasiTranslationPack, serializeRasiTranslations } from './rasiI18n.ts'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { ContentRepo } from './repo.ts'
 import type { SeoHubKey, SeoHubOverrideData, SeoHubOverrideRecord, SeoHubScope } from './seoHubOverrides.ts'
@@ -41,14 +41,25 @@ export function createSupabaseRepo(url: string, anonKey: string): ContentRepo {
   const publicUrl = (pathOrUrl: string) =>
     !pathOrUrl ? '' : /^(https?:|data:|\/)/.test(pathOrUrl) ? pathOrUrl : sb.storage.from('images').getPublicUrl(pathOrUrl).data.publicUrl
 
-  const toPalan = (r: Row): RasiPalan => ({
-    rasi: r.rasi as RasiSlug, period: r.period as Period, periodStart: s(r.start_date), body: s(r.text_ta),
-    translations: parseRasiTranslations(r.translations),
-    luckyNumber: so(r.lucky_number), luckyColour: so(r.lucky_colour_ta), luckyDirection: so(r.lucky_direction_ta), isSample: looksSample(r.text_ta),
-  })
+  const toPalan = (r: Row): RasiPalan => {
+    const pack = parseRasiTranslationPack(r.translations)
+    return {
+      rasi: r.rasi as RasiSlug, period: r.period as Period, periodStart: s(r.start_date), body: s(r.text_ta),
+      translations: pack.translations,
+      categoryTranslations: pack.categoryTranslations,
+      chandrashtamamDaysTranslations: pack.chandrashtamamDaysTranslations,
+      categories: parseRasiCategories(r.categories),
+      chandrashtamam: r.chandrashtamam === true,
+      chandrashtamamDays: so(r.chandrashtamam_days_ta),
+      luckyNumber: so(r.lucky_number), luckyColour: so(r.lucky_colour_ta), luckyDirection: so(r.lucky_direction_ta), isSample: looksSample(r.text_ta),
+    }
+  }
   const fromPalan = (p: RasiPalan): Row => ({
     rasi: p.rasi, period: p.period, start_date: p.periodStart, end_date: endDate(p.period, p.periodStart), text_ta: p.body,
-    translations: cleanRasiTranslations(p.translations),
+    translations: serializeRasiTranslations(p),
+    categories: p.categories ?? null,
+    chandrashtamam: p.chandrashtamam === true,
+    chandrashtamam_days_ta: nul(p.chandrashtamamDays),
     lucky_number: nul(p.luckyNumber), lucky_colour_ta: nul(p.luckyColour), lucky_direction_ta: nul(p.luckyDirection), published: true,
   })
   const toPan = (r: Row): Panchangam => ({

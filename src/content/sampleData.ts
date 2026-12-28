@@ -1,4 +1,4 @@
-import type { BlogPost, BlogTranslation, ConsultationService, Panchangam, RasiPalan, Video } from './types.ts'
+import type { BlogPost, BlogTranslation, ConsultationService, Panchangam, RasiCategories, RasiPalan, Video } from './types.ts'
 import { resolveBlogPost } from './blogI18n.ts'
 import { PRICE_LIST } from '../config/services.ts'
 import { bookingMessage } from '../config/booking.ts'
@@ -7,10 +7,13 @@ import { PREFIXED_LANGS, type Lang } from '../i18n/languages.ts'
 import { MESSAGES } from '../i18n/messages.ts'
 import { rasiName } from '../i18n/rasiNames.ts'
 import { addDays, startOfMonth, startOfWeek, todayIST } from '../lib/dates.ts'
+import { weekRasiPalan } from './rasiPalanWeek.ts'
 
 /**
  * Built-in sample content, used until Supabase is connected.
- * Every prediction and panchangam value is placeholder text, labelled "மாதிரி உள்ளடக்கம் / Sample content".
+ * Panchangam and out-of-week palan rows stay labelled sample placeholders.
+ * Daily and weekly palan for 28 Dec 2026 – 3 Jan 2027 use the Mokshitha Jothidam week dataset
+ * so the category-wise UI can render without a live database.
  * Service names and prices are the owner's real price list (6 Dec 2026).
  */
 
@@ -25,11 +28,103 @@ const SAMPLE_PALAN_TEXT: Record<Exclude<Lang, 'ta'>, (sign: string, heading: str
   gu: (sign, heading) => `નમૂના સામગ્રી — અહીં ${sign} રાશિનું ${heading} દેખાશે. આ વાસ્તવિક આગાહી નથી, ફક્ત લેઆઉટ જોવા માટે છે.`,
 }
 
+const SAMPLE_CATEGORIES_TA: RasiCategories = {
+  health: { text: 'மாதிரி உள்ளடக்கம் — ஆரோக்கியப் பலன் இங்கே வரும்.', rating: 3 },
+  money: { text: 'மாதிரி உள்ளடக்கம் — பணம் / நிதிப் பலன் இங்கே வரும்.', rating: 3 },
+  relationship: { text: 'மாதிரி உள்ளடக்கம் — உறவு / குடும்பப் பலன் இங்கே வரும்.', rating: 3 },
+  career: { text: 'மாதிரி உள்ளடக்கம் — தொழில் / வேலைப் பலன் இங்கே வரும்.', rating: 3 },
+  education: { text: 'மாதிரி உள்ளடக்கம் — கல்விப் பலன் இங்கே வரும்.' },
+  remedy: { text: 'மாதிரி உள்ளடக்கம் — ஆன்மீகப் பரிகாரம் இங்கே வரும்.' },
+}
+
+const SAMPLE_CATEGORY_I18N: Record<Exclude<Lang, 'ta'>, RasiCategories> = {
+  en: {
+    health: { text: 'Sample content — the health forecast will appear here.', rating: 3 },
+    money: { text: 'Sample content — the money forecast will appear here.', rating: 3 },
+    relationship: { text: 'Sample content — the relationship forecast will appear here.', rating: 3 },
+    career: { text: 'Sample content — the career forecast will appear here.', rating: 3 },
+    education: { text: 'Sample content — the education forecast will appear here.' },
+    remedy: { text: 'Sample content — the spiritual remedy will appear here.' },
+  },
+  hi: {
+    health: { text: 'नमूना सामग्री — स्वास्थ्य फल यहाँ दिखेगा।', rating: 3 },
+    money: { text: 'नमूना सामग्री — धन फल यहाँ दिखेगा।', rating: 3 },
+    relationship: { text: 'नमूना सामग्री — संबंध फल यहाँ दिखेगा।', rating: 3 },
+    career: { text: 'नमूना सामग्री — करियर फल यहाँ दिखेगा।', rating: 3 },
+    education: { text: 'नमूना सामग्री — शिक्षा फल यहाँ दिखेगा।' },
+    remedy: { text: 'नमूना सामग्री — आध्यात्मिक उपाय यहाँ दिखेगा।' },
+  },
+  te: {
+    health: { text: 'నమూనా సమాచారం — ఆరోగ్య ఫలం ఇక్కడ కనిపిస్తుంది.', rating: 3 },
+    money: { text: 'నమూనా సమాచారం — ధన ఫలం ఇక్కడ కనిపిస్తుంది.', rating: 3 },
+    relationship: { text: 'నమూనా సమాచారం — సంబంధాల ఫలం ఇక్కడ కనిపిస్తుంది.', rating: 3 },
+    career: { text: 'నమూనా సమాచారం — వృత్తి ఫలం ఇక్కడ కనిపిస్తుంది.', rating: 3 },
+    education: { text: 'నమూనా సమాచారం — విద్యా ఫలం ఇక్కడ కనిపిస్తుంది.' },
+    remedy: { text: 'నమూనా సమాచారం — ఆధ్యాత్మిక పరిహారం ఇక్కడ కనిపిస్తుంది.' },
+  },
+  ml: {
+    health: { text: 'സാമ്പിൾ ഉള്ളടക്കം — ആരോഗ്യ ഫലം ഇവിടെ കാണാം.', rating: 3 },
+    money: { text: 'സാമ്പിൾ ഉള്ളടക്കം — ധന ഫലം ഇവിടെ കാണാം.', rating: 3 },
+    relationship: { text: 'സാമ്പിൾ ഉള്ളടക്കം — ബന്ധ ഫലം ഇവിടെ കാണാം.', rating: 3 },
+    career: { text: 'സാമ്പിൾ ഉള്ളടക്കം — തൊഴിൽ ഫലം ഇവിടെ കാണാം.', rating: 3 },
+    education: { text: 'സാമ്പിൾ ഉള്ളടക്കം — വിദ്യാഭ്യാസ ഫലം ഇവിടെ കാണാം.' },
+    remedy: { text: 'സാമ്പിൾ ഉള്ളടക്കം — ആത്മീയ പരിഹാരം ഇവിടെ കാണാം.' },
+  },
+  kn: {
+    health: { text: 'ಮಾದರಿ ವಿಷಯ — ಆರೋಗ್ಯ ಫಲ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.', rating: 3 },
+    money: { text: 'ಮಾದರಿ ವಿಷಯ — ಹಣಕಾಸು ಫಲ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.', rating: 3 },
+    relationship: { text: 'ಮಾದರಿ ವಿಷಯ — ಸಂಬಂಧ ಫಲ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.', rating: 3 },
+    career: { text: 'ಮಾದರಿ ವಿಷಯ — ವೃತ್ತಿ ಫಲ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.', rating: 3 },
+    education: { text: 'ಮಾದರಿ ವಿಷಯ — ಶಿಕ್ಷಣ ಫಲ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.' },
+    remedy: { text: 'ಮಾದರಿ ವಿಷಯ — ಆಧ್ಯಾತ್ಮಿಕ ಪರಿಹಾರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.' },
+  },
+  mr: {
+    health: { text: 'नमुना मजकूर — आरोग्य भविष्य येथे दिसेल.', rating: 3 },
+    money: { text: 'नमुना मजकूर — आर्थिक भविष्य येथे दिसेल.', rating: 3 },
+    relationship: { text: 'नमुना मजकूर — नातेसंबंध भविष्य येथे दिसेल.', rating: 3 },
+    career: { text: 'नमुना मजकूर — करिअर भविष्य येथे दिसेल.', rating: 3 },
+    education: { text: 'नमुना मजकूर — शिक्षण भविष्य येथे दिसेल.' },
+    remedy: { text: 'नमुना मजकूर — आध्यात्मिक उपाय येथे दिसेल.' },
+  },
+  bn: {
+    health: { text: 'নমুনা বিষয়বস্তু — স্বাস্থ্য ফল এখানে দেখা যাবে।', rating: 3 },
+    money: { text: 'নমুনা বিষয়বস্তু — অর্থ ফল এখানে দেখা যাবে।', rating: 3 },
+    relationship: { text: 'নমুনা বিষয়বস্তু — সম্পর্কের ফল এখানে দেখা যাবে।', rating: 3 },
+    career: { text: 'নমুনা বিষয়বস্তু — কর্মফল এখানে দেখা যাবে।', rating: 3 },
+    education: { text: 'নমুনা বিষয়বস্তু — শিক্ষার ফল এখানে দেখা যাবে।' },
+    remedy: { text: 'নমুনা বিষয়বস্তু — আধ্যাত্মিক প্রতিকার এখানে দেখা যাবে।' },
+  },
+  gu: {
+    health: { text: 'નમૂના સામગ્રી — આરોગ્ય ફળ અહીં દેખાશે.', rating: 3 },
+    money: { text: 'નમૂના સામગ્રી — નાણાકીય ફળ અહીં દેખાશે.', rating: 3 },
+    relationship: { text: 'નમૂના સામગ્રી — સંબંધ ફળ અહીં દેખાશે.', rating: 3 },
+    career: { text: 'નમૂના સામગ્રી — કારકિર્દી ફળ અહીં દેખાશે.', rating: 3 },
+    education: { text: 'નમૂના સામગ્રી — શિક્ષણ ફળ અહીં દેખાશે.' },
+    remedy: { text: 'નમૂના સામગ્રી — આધ્યાત્મિક ઉપાય અહીં દેખાશે.' },
+  },
+}
+
+function sampleCategoryTranslations(): RasiPalan['categoryTranslations'] {
+  const out: NonNullable<RasiPalan['categoryTranslations']> = {}
+  for (const l of PREFIXED_LANGS) {
+    const c = SAMPLE_CATEGORY_I18N[l as Exclude<Lang, 'ta'>]
+    out[l] = {
+      health: c.health.text, money: c.money.text, relationship: c.relationship.text,
+      career: c.career.text, education: c.education.text, remedy: c.remedy.text,
+    }
+  }
+  return out
+}
+
 export function sampleRasiPalan(today = todayIST()): RasiPalan[] {
   const starts = { daily: today, weekly: startOfWeek(today), monthly: startOfMonth(today) }
-  const out: RasiPalan[] = []
+  const week = weekRasiPalan()
+  const weekKeys = new Set(week.map((p) => `${p.rasi}|${p.period}|${p.periodStart}`))
+  const out: RasiPalan[] = [...week]
   for (const r of RASIS) {
     for (const p of PERIODS) {
+      const key = `${r.slug}|${p.key}|${starts[p.key]}`
+      if (weekKeys.has(key)) continue
       const translations: Partial<Record<Lang, string>> = {}
       for (const l of PREFIXED_LANGS) {
         const m = MESSAGES[l]
@@ -42,6 +137,8 @@ export function sampleRasiPalan(today = todayIST()): RasiPalan[] {
         periodStart: starts[p.key],
         body: `மாதிரி உள்ளடக்கம் — இங்கே ${r.ta} ராசிக்கான ${p.heading} வரும். இது உண்மையான கணிப்பு அல்ல; வடிவமைப்பைப் பார்க்க மட்டுமே.`,
         translations,
+        categories: SAMPLE_CATEGORIES_TA,
+        categoryTranslations: sampleCategoryTranslations(),
         luckyNumber: 'மாதிரி எண்',
         luckyColour: 'மாதிரி நிறம்',
         luckyDirection: 'மாதிரி திசை',

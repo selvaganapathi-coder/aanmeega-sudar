@@ -52,7 +52,11 @@ lazy-loaded, so the sample build doesn't ship it. No secrets are committed; see 
 | --- | --- | --- |
 | `rasi_palan.rasi / period / start_date` | `rasi / period / periodStart` | Upsert on `(rasi, period, start_date)`. Weekly start = Monday; monthly start = 1st. |
 | `rasi_palan.end_date` | — | Computed by the frontend on save (same day / +6 days / last day of month). |
-| `rasi_palan.text_ta` | `body` | |
+| `rasi_palan.text_ta` | `body` | Tamil overview. |
+| `rasi_palan.categories` | category cards | Optional JSONB. `health` / `money` / `relationship` / `career` `{ text, rating 1–5 }`; `education` / `remedy` `{ text }`. `NULL` on legacy overview-only rows. |
+| `rasi_palan.chandrashtamam` | Chandrashtamam badge | Boolean, default `false`. |
+| `rasi_palan.chandrashtamam_days_ta` | weekly Chandrashtamam window | Optional Tamil text. |
+| `rasi_palan.translations` | overview + categories | Legacy value is a string overview. New value is `{ overview, categories, chandrashtamam_days }` per language. |
 | `rasi_palan.lucky_number / lucky_colour_ta / lucky_direction_ta` | lucky tiles | Optional. |
 | `rasi_palan.published` | — | Admin saves with `published = true` (no draft palan in v1). |
 | `panchangam.date, thithi, nakshatram, yogam, rahu_kalam, yamagandam, nalla_neram, notes, published` | same | Home strip shows thithi, nakshatram, rahu kalam, nalla neram. Upsert on `date`. |

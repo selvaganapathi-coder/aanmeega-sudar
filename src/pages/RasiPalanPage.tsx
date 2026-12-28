@@ -16,7 +16,8 @@ import { SITE } from '../config/site.ts'
 import { CONTENT_MODE } from '../content/index.ts'
 import { useI18n } from '../i18n/I18nProvider.tsx'
 import { localizeLuckyColour, localizeLuckyDirection, localizeLuckyNumber, luckySwatch } from '../i18n/lucky.ts'
-import { PALAN_FALLBACK_NOTE, resolveRasiBody } from '../content/rasiI18n.ts'
+import { PALAN_FALLBACK_NOTE, resolveRasiBody, resolveRasiCategories } from '../content/rasiI18n.ts'
+import { ChandrashtamamBadge, PalanBreakdown } from '../components/PalanBreakdown.tsx'
 
 const isPeriod = (p: string | null): p is Period => p === 'daily' || p === 'weekly' || p === 'monthly'
 
@@ -66,6 +67,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
   const others = periods.filter((p) => p.key !== period)
   const main: RasiPalan | null | undefined = data?.[period]
   const mainResolved = resolveRasiBody(main, lang)
+  const mainCats = resolveRasiCategories(main, lang)
   const pInfo = (k: Period) => periods.find((p) => p.key === k)!
   const name = rasi(slug)
   const idx = RASIS.findIndex((r) => r.slug === slug)
@@ -186,9 +188,10 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                     {main?.isSample && <SampleNotice />}
                   </div>
                 </header>
-                {mainResolved.fallback && PALAN_FALLBACK_NOTE[lang] && (
+                {(mainResolved.fallback || mainCats.fallback) && PALAN_FALLBACK_NOTE[lang] && (
                   <p className="muted small" data-palan-fallback="">{PALAN_FALLBACK_NOTE[lang]}</p>
                 )}
+                <ChandrashtamamBadge entry={main} />
                 {mainResolved.text && (
                   <p className="palan-glance" lang={mainResolved.fallback ? 'ta' : undefined}><strong>{t.atAGlance}</strong>{glanceOf(mainResolved.text)}</p>
                 )}
@@ -203,6 +206,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                     <div className="tile c-teal"><div className="k">{t.luckyDirection}</div><div className="v">{localizeLuckyDirection(main.luckyDirection, lang) || '—'}</div></div>
                   </div>
                 )}
+                <PalanBreakdown entry={main} />
                 <div className="palan-other">
                   <h3>{t.otherPeriods}</h3>
                   {others.map((p) => {
@@ -216,7 +220,9 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                         </summary>
                         <section className="palan-entry">
                           {e?.isSample && <SampleNotice />}
+                          <ChandrashtamamBadge entry={e} />
                           <p lang={er.fallback ? 'ta' : undefined}>{er.text || t.palanSoon}</p>
+                          <PalanBreakdown entry={e} compact />
                         </section>
                       </details>
                     )
