@@ -379,7 +379,7 @@ export const SHARED_UI: Record<Lang, SharedUiStrings> = {
     marriageMatching: 'Marriage matching',
     weeklyRasi: 'Weekly rasi palan',
     monthlyRasi: 'Monthly rasi palan',
-    yearlyRasi2027: '2027 rasi palan',
+    yearlyRasi2027: '2027 Rasi Palan',
     aanmeegamHub: 'Aanmeegam & Spiritual Hub',
     policyTerms: 'Terms & Conditions',
     policyPrivacy: 'Privacy Policy',

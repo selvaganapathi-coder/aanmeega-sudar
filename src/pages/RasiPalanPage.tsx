@@ -6,6 +6,8 @@ import { RASI_VEDIC_EN } from '../i18n/rasiNames.ts'
 import { ErrorNote, Loading, SampleNotice } from '../components/Decor.tsx'
 import { ShareButtons } from '../components/ShareButtons.tsx'
 import { RelatedLinks } from '../components/Faq.tsx'
+import { LLink } from '../components/LLink.tsx'
+import { SHARED_UI } from '../i18n/servicesI18n.ts'
 import { RasiCard } from '../components/RasiCard.tsx'
 import { rasiArt } from '../content/rasi.ts'
 import { useContent } from '../lib/useContent.ts'
@@ -128,6 +130,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                   <RasiCard key={r.slug} rasi={r} period={period} eager={i < 6} />
                 ))}
               </div>
+              <p className="more-link"><LLink className="btn btn-ghost" to="/rasi-palan-2027">{SHARED_UI[lang].yearlyRasi2027}</LLink></p>
             </>
           ) : (
           <>
@@ -230,6 +233,7 @@ function Inner({ slug, period, isRoot, setPeriod, copied, setCopied }: {
                 </div>
               </>
             )}
+            <p className="more-link"><LLink className="btn btn-ghost" to={'/rasi-palan-2027#' + slug}>{rasi(slug)} — {SHARED_UI[lang].yearlyRasi2027}</LLink></p>
             <ShareButtons rasi={RASI_BY_SLUG[slug]} period={period} entry={main} url={shareUrl} onCopy={copy} copied={copied} />
             <nav className="rasi-step" aria-label={t.chooseRasi}>
               <Link className="btn btn-ghost" to={hrefFor(prev.slug)}>← {t.prevRasi}: {rasi(prev.slug)}</Link>
