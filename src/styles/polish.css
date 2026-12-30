@@ -531,3 +531,35 @@ footer.site .social-row-dark .social-link:hover{color:var(--footer-gold);border-
   .about-highlights li + li{border-top:1px dashed var(--line)}
   .about-highlights li .about-hl-text{justify-content:space-between;gap:16px}
 }
+/* 2027 yearly Rasi Palan (Mokshitha Jothidam) */
+.year-credit{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:999px;background:#FFF4DC;border:1px solid var(--line);color:var(--gold-text);font-weight:700;font-size:15px}
+.year-vakya{margin:14px 0 22px;padding:14px 16px;border-left:4px solid var(--gold);background:var(--surface-warm);border-radius:12px}
+.year-vakya h3{margin:0 0 6px;font-size:17px;color:var(--heading)}
+.year-vakya p{margin:0;font-size:16px;line-height:1.75}
+.year-jump{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px}
+.year-jump-pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:15.5px;text-decoration:none}
+.year-jump-pill img{border-radius:50%}
+.year-jump-pill:hover,.year-jump-pill:focus-visible{border-color:var(--gold)}
+.year-rasi-list{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.year-rasi{scroll-margin-top:84px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:20px;padding:18px 16px 14px;min-width:0;box-shadow:0 2px 10px rgba(80,50,10,.05)}
+.year-rasi-head{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.year-rasi-head img{border-radius:50%;flex:0 0 auto}
+.year-rasi-head h2{margin:0;font-size:clamp(21px,3vw,26px);color:var(--heading);overflow-wrap:anywhere}
+.year-rasi-overview{margin:0 0 6px;font-size:17px;line-height:1.8;color:var(--ink);overflow-wrap:anywhere}
+.year-rasi .palan-cat h4{margin:0;font-size:16.5px;color:var(--heading);overflow-wrap:anywhere}
+.year-months{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:4px 0 4px}
+.year-month-group{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface-warm);min-width:0}
+.year-month-group h4{margin:0 0 8px;font-size:16px;color:var(--heading)}
+.year-month-group ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.year-month-group li{padding:5px 12px;border-radius:999px;font-weight:700;font-size:15px;background:#fff;border:1px solid var(--line)}
+.year-month-group.good li{background:#EAF6EC;border-color:#BFE0C6;color:#1F6A34}
+.year-month-group.careful li{background:#FDEFEA;border-color:#F0CDBF;color:#8E1C28}
+.year-lucky{grid-template-columns:repeat(3,minmax(0,1fr))}
+.year-rasi-more{margin:6px 0 0;font-weight:700}
+@media (min-width:720px){
+  .year-rasi{padding:24px 26px 18px}
+  .year-months{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:420px){
+  .year-lucky{grid-template-columns:minmax(0,1fr)}
+}
