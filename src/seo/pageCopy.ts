@@ -15,8 +15,8 @@ export interface PageCopy {
 type ByLang = Record<Lang, PageCopy>
 
 export const HOME_COPY: ByLang = {
-  ta: { title: 'இன்றைய பஞ்சாங்கம், ராசி பலன், ஜாதகம் | ஆன்மீகச் சுடர்', description: 'இன்றைய தமிழ் பஞ்சாங்கம், திதி, நட்சத்திரம், நல்ல நேரம், ராகு காலம், 12 ராசி பலன் மற்றும் ஜாதக ஆலோசனை – மோக்ஷிதா ஜோதிடம்.', h1: 'இன்றைய பஞ்சாங்கம் & ராசி பலன் – ஆன்மீகச் சுடர்' },
-  en: { title: 'Today’s Panchangam, Rasi Palan, Jathagam | Aanmeega Sudar', description: 'Today’s Tamil panchangam, tithi, nakshatra, nalla neram, Rahu kalam, horoscope for 12 signs and jathagam consultation – Mokshitha Jothidam.', h1: 'Today’s Panchangam & Horoscope – Aanmeega Sudar' },
+  ta: { title: 'இன்றைய பஞ்சாங்கம், ராசி பலன், ஜாதகம் | ஆன்மீகச் சுடர்', description: 'இன்றைய தமிழ் பஞ்சாங்கம், நல்ல நேரம், ராகு காலம், 12 ராசிகளுக்கான இன்றைய ராசி பலன் (Rasi Palan), 2027 ராசி பலன்கள் மற்றும் ஜாதக ஆலோசனை – மோக்ஷிதா ஜோதிடம்.', h1: 'இன்றைய பஞ்சாங்கம் & ராசி பலன் – ஆன்மீகச் சுடர்' },
+  en: { title: 'Rasi Palan Today, Panchangam & Jathagam | Aanmeega Sudar', description: 'Read Rasi Palan today for all 12 signs and explore 2027 Rasi Palangal. Check today’s Tamil panchangam, nalla neram and Rahu kalam – Mokshitha Jothidam.', h1: 'Today’s Panchangam & Horoscope – Aanmeega Sudar' },
   hi: { title: 'आज का पंचांग, राशिफल, कुंडली | Aanmeega Sudar', description: 'आज का तमिल पंचांग, तिथि, नक्षत्र, शुभ समय, राहु काल, 12 राशियों का राशिफल और कुंडली परामर्श – Mokshitha Jothidam।', h1: 'आज का पंचांग और राशिफल – Aanmeega Sudar' },
   te: { title: 'నేటి పంచాంగం, రాశి ఫలాలు, జాతకం | Aanmeega Sudar', description: 'నేటి తమిళ పంచాంగం, తిథి, నక్షత్రం, శుభ సమయం, రాహు కాలం, 12 రాశుల ఫలాలు మరియు జాతక సంప్రదింపు – Mokshitha Jothidam.', h1: 'నేటి పంచాంగం & రాశి ఫలాలు – Aanmeega Sudar' },
   ml: { title: 'ഇന്നത്തെ പഞ്ചാംഗം, രാശിഫലം, ജാതകം | Aanmeega Sudar', description: 'ഇന്നത്തെ തമിഴ് പഞ്ചാംഗം, തിഥി, നക്ഷത്രം, ശുഭസമയം, രാഹുകാലം, 12 രാശിഫലം, ജാതക ആലോചന – Mokshitha Jothidam.', h1: 'ഇന്നത്തെ പഞ്ചാംഗം & രാശിഫലം – Aanmeega Sudar' },
@@ -27,15 +27,15 @@ export const HOME_COPY: ByLang = {
 }
 
 export const RASI_HUB_COPY: ByLang = {
-  ta: { title: 'இன்றைய ராசி பலன் – 12 ராசிகளுக்கும் தினசரி பலன் | ஆன்மீகச் சுடர்', description: 'இன்றைய ராசி பலன் தமிழில்: மேஷம் முதல் மீனம் வரை 12 ராசிகளுக்கும் இன்றைய பலன், அதிர்ஷ்ட எண், நிறம். வார, மாத பலனும் இங்கே.', h1: 'இன்றைய ராசி பலன் – 12 ராசிகள்' },
-  en: { title: 'Today’s Rasi Palan – Daily Horoscope for 12 Signs | Aanmeega Sudar', description: 'Today’s Tamil rasi palan: daily horoscope for all 12 signs from Mesham (Aries) to Meenam (Pisces), with lucky number and colour. Weekly and monthly forecasts too.', h1: 'Today’s Rasi Palan – 12 Signs' },
-  hi: { title: 'आज का राशिफल – 12 राशियों का दैनिक फल | Aanmeega Sudar', description: 'आज का तमिल राशिफल: मेष से मीन तक 12 राशियों का आज का फल, लकी नंबर और रंग। साप्ताहिक और मासिक फल भी यहीं।', h1: 'आज का राशिफल – 12 राशियाँ' },
-  te: { title: 'నేటి రాశి ఫలాలు – 12 రాశుల రోజువారీ ఫలం | Aanmeega Sudar', description: 'నేటి తమిళ రాశి ఫలాలు: మేషం నుంచి మీనం వరకు 12 రాశుల నేటి ఫలం, అదృష్ట సంఖ్య, రంగు. వార, నెల ఫలాలు కూడా ఇక్కడే.', h1: 'నేటి రాశి ఫలాలు – 12 రాశులు' },
-  ml: { title: 'ഇന്നത്തെ രാശിഫലം – 12 രാശികളുടെ ദിനഫലം | Aanmeega Sudar', description: 'ഇന്നത്തെ തമിഴ് രാശിഫലം: മേടം മുതൽ മീനം വരെ 12 രാശികളുടെ ഇന്നത്തെ ഫലം, ഭാഗ്യ നമ്പർ, നിറം. ആഴ്ച, മാസ ഫലവും ഇവിടെ.', h1: 'ഇന്നത്തെ രാശിഫലം – 12 രാശികൾ' },
-  kn: { title: 'ಇಂದಿನ ರಾಶಿ ಭವಿಷ್ಯ – 12 ರಾಶಿಗಳ ದೈನಂದಿನ ಫಲ | Aanmeega Sudar', description: 'ಇಂದಿನ ತಮಿಳು ರಾಶಿ ಭವಿಷ್ಯ: ಮೇಷದಿಂದ ಮೀನದವರೆಗೆ 12 ರಾಶಿಗಳ ಇಂದಿನ ಫಲ, ಅದೃಷ್ಟ ಸಂಖ್ಯೆ, ಬಣ್ಣ. ವಾರ, ಮಾಸಿಕ ಫಲವೂ ಇಲ್ಲಿದೆ.', h1: 'ಇಂದಿನ ರಾಶಿ ಭವಿಷ್ಯ – 12 ರಾಶಿಗಳು' },
-  mr: { title: 'आजचे राशिभविष्य – १२ राशींचे दैनिक भविष्य | Aanmeega Sudar', description: 'आजचे तमिळ राशिभविष्य: मेष ते मीन १२ राशींचे आजचे भविष्य, लकी नंबर, रंग. साप्ताहिक आणि मासिक भविष्यही येथे.', h1: 'आजचे राशिभविष्य – १२ राशी' },
-  bn: { title: 'আজকের রাশিফল – ১২ রাশির দৈনিক ফল | Aanmeega Sudar', description: 'আজকের তামিল রাশিফল: মেষ থেকে মীন ১২ রাশির আজকের ফল, লাকি নম্বর, রং। সাপ্তাহিক ও মাসিক ফলও এখানে।', h1: 'আজকের রাশিফল – ১২ রাশি' },
-  gu: { title: 'આજનું રાશિફળ – 12 રાશિનું દૈનિક ફળ | Aanmeega Sudar', description: 'આજનું તમિલ રાશિફળ: મેષથી મીન સુધી 12 રાશિનું આજનું ફળ, લકી નંબર, રંગ. સાપ્તાહિક અને માસિક ફળ પણ અહીં.', h1: 'આજનું રાશિફળ – 12 રાશિ' },
+  ta: { title: 'இன்றைய ராசி பலன் – 12 ராசிகளுக்கும் தினசரி பலன் | ஆன்மீகச் சுடர்', description: 'இன்றைய ராசி பலன் தமிழில் (Rasi Palan Today): மேஷம் முதல் மீனம் வரை 12 ராசிகளுக்கும் இன்றைய பலன், அதிர்ஷ்ட எண், நிறம். வார, மாத பலனும் இங்கே.', h1: 'இன்றைய ராசி பலன் – 12 ராசிகள்' },
+  en: { title: 'Rasi Palan Today – Daily Horoscope for 12 Signs | Aanmeega Sudar', description: 'Rasi Palan today: daily horoscope for all 12 signs from Mesham (Aries) to Meenam (Pisces), with lucky number and colour. Weekly and monthly forecasts too.', h1: 'Today’s Rasi Palan – 12 Signs' },
+  hi: { title: 'आज का राशिफल हिंदी में – 12 राशियों का दैनिक फल | Aanmeega Sudar', description: 'आज का राशिफल (Aaj Ka Rashifal) हिंदी में: मेष से मीन तक 12 राशियों का आज का फल, लकी नंबर और रंग। साप्ताहिक और मासिक फल भी यहीं।', h1: 'आज का राशिफल – 12 राशियाँ' },
+  te: { title: 'ఈరోజు రాశి ఫలాలు తెలుగులో – 12 రాశుల రోజువారీ ఫలం | Aanmeega Sudar', description: 'ఈరోజు రాశి ఫలాలు తెలుగులో: మేషం నుంచి మీనం వరకు 12 రాశుల నేటి ఫలం, అదృష్ట సంఖ్య, రంగు. వార, నెల ఫలాలు కూడా ఇక్కడే.', h1: 'నేటి రాశి ఫలాలు – 12 రాశులు' },
+  ml: { title: 'ഇന്നത്തെ രാശിഫലം മലയാളത്തിൽ – 12 രാശികളുടെ ദിനഫലം | Aanmeega Sudar', description: 'ഇന്നത്തെ രാശിഫലം മലയാളത്തിൽ: മേടം മുതൽ മീനം വരെ 12 രാശികളുടെ ഇന്നത്തെ ഫലം, ഭാഗ്യ നമ്പർ, നിറം. ആഴ്ച, മാസ ഫലവും ഇവിടെ.', h1: 'ഇന്നത്തെ രാശിഫലം – 12 രാശികൾ' },
+  kn: { title: 'ಇಂದಿನ ರಾಶಿ ಭವಿಷ್ಯ ಕನ್ನಡದಲ್ಲಿ – 12 ರಾಶಿಗಳ ದೈನಂದಿನ ಫಲ | Aanmeega Sudar', description: 'ಇಂದಿನ ರಾಶಿ ಭವಿಷ್ಯ ಕನ್ನಡದಲ್ಲಿ: ಮೇಷದಿಂದ ಮೀನದವರೆಗೆ 12 ರಾಶಿಗಳ ಇಂದಿನ ಫಲ, ಅದೃಷ್ಟ ಸಂಖ್ಯೆ, ಬಣ್ಣ. ವಾರ, ಮಾಸಿಕ ಫಲವೂ ಇಲ್ಲಿದೆ.', h1: 'ಇಂದಿನ ರಾಶಿ ಭವಿಷ್ಯ – 12 ರಾಶಿಗಳು' },
+  mr: { title: 'आजचे राशिभविष्य मराठी – १२ राशींचे दैनिक भविष्य | Aanmeega Sudar', description: 'आजचे राशिभविष्य मराठीत: मेष ते मीन १२ राशींचे आजचे भविष्य, लकी नंबर, रंग. साप्ताहिक आणि मासिक भविष्यही येथे.', h1: 'आजचे राशिभविष्य – १२ राशी' },
+  bn: { title: 'আজকের রাশিফল বাংলায় – ১২ রাশির দৈনিক ফল | Aanmeega Sudar', description: 'আজকের রাশিফল (Ajker Rashifal) বাংলায়: মেষ থেকে মীন ১২ রাশির আজকের ফল, লাকি নম্বর, রং। সাপ্তাহিক ও মাসিক ফলও এখানে।', h1: 'আজকের রাশিফল – ১২ রাশি' },
+  gu: { title: 'દૈનિક રાશિફળ ગુજરાતીમાં – 12 રાશિનું આજનું ફળ | Aanmeega Sudar', description: 'આજનું રાશિફળ ગુજરાતીમાં: મેષથી મીન સુધી 12 રાશિનું આજનું ફળ, લકી નંબર, રંગ. સાપ્તાહિક અને માસિક ફળ પણ અહીં.', h1: 'આજનું રાશિફળ – 12 રાશિ' },
 }
 
 export const JATHAGAM_COPY: ByLang = {
@@ -95,7 +95,7 @@ export function rasiCopy(lang: Lang, slug: RasiSlug, name: string, vedic: string
         h1: `${name} Rasi Palan Today`,
       }
     case 'hi':
-      return { title: `${name} राशिफल आज – दैनिक, साप्ताहिक, मासिक | ${brand}`, description: `${name} राशिफल आज: करियर, धन, परिवार, स्वास्थ्य, लकी नंबर, रंग, दिशा। इस सप्ताह और इस महीने का ${name} राशिफल भी।`, h1: `${name} राशिफल आज` }
+      return { title: `${name} राशि आज का राशिफल – दैनिक, साप्ताहिक, मासिक | ${brand}`, description: `${name} राशिफल आज: करियर, धन, परिवार, स्वास्थ्य, लकी नंबर, रंग, दिशा। इस सप्ताह और इस महीने का ${name} राशिफल भी।`, h1: `${name} राशिफल आज` }
     case 'te':
       return { title: `${name} రాశి ఫలం ఈరోజు – రోజువారీ, వార, నెల | ${brand}`, description: `${name} రాశి ఫలం ఈరోజు: ఉద్యోగం, డబ్బు, కుటుంబం, ఆరోగ్యం, అదృష్ట సంఖ్య, రంగు, దిక్కు. ఈ వారం, ఈ నెల ${name} ఫలం కూడా.`, h1: `${name} రాశి ఫలం ఈరోజు` }
     case 'ml':
@@ -105,7 +105,7 @@ export function rasiCopy(lang: Lang, slug: RasiSlug, name: string, vedic: string
     case 'mr':
       return { title: `${name} राशिभविष्य आज – दैनिक, साप्ताहिक, मासिक | ${brand}`, description: `${name} राशिभविष्य आज: करिअर, पैसा, कुटुंब, आरोग्य, लकी नंबर, रंग, दिशा. या आठवड्याचे आणि या महिन्याचे ${name} भविष्यही.`, h1: `${name} राशिभविष्य आज` }
     case 'bn':
-      return { title: `${name} রাশিফল আজ – দৈনিক, সাপ্তাহিক, মাসিক | ${brand}`, description: `${name} রাশিফল আজ: কর্মজীবন, অর্থ, পরিবার, স্বাস্থ্য, লাকি নম্বর, রং, দিক। এই সপ্তাহ ও এই মাসের ${name} রাশিফলও।`, h1: `${name} রাশিফল আজ` }
+      return { title: `${name} রাশি আজকের দিন কেমন যাবে – আজকের রাশিফল | ${brand}`, description: `${name} রাশিফল আজ: কর্মজীবন, অর্থ, পরিবার, স্বাস্থ্য, লাকি নম্বর, রং, দিক। এই সপ্তাহ ও এই মাসের ${name} রাশিফলও।`, h1: `${name} রাশিফল আজ` }
     case 'gu':
       return { title: `${name} રાશિફળ આજે – દૈનિક, સાપ્તાહિક, માસિક | ${brand}`, description: `${name} રાશિફળ આજે: કારકિર્દી, પૈસા, પરિવાર, સ્વાસ્થ્ય, લકી નંબર, રંગ, દિશા. આ અઠવાડિયા અને આ મહિનાનું ${name} રાશિફળ પણ.`, h1: `${name} રાશિફળ આજે` }
   }
